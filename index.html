@@ -428,5 +428,44 @@ const loadingTimer=setInterval(function(){
 },65);
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://ndbnnoevvskznunqgbha.supabase.co";
+const SUPABASE_KEY = "sb_publishable_J13PPY8HrlPH1CHOOS4Xbg_srEpf35N";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+ async function saveUser(telegramId, username) {
+  const { error } = await supabaseClient
+    .from('users')
+    .upsert({
+      telegram_id: String(telegramId),
+      username: username || 'User'
+    }, { onConflict: 'telegram_id' });
+
+  if (error) {
+    console.error(error);
+    return false;
+  }
+  return true;
+}
+
+async function registerTelegramUser() {
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+
+  if (!tgUser) {
+    console.log("Telegram user not found");
+    return;
+  }
+
+  await saveUser(tgUser.id, tgUser.username);
+}
+
+registerTelegramUser();
+</script>
+
 </body>
 </html>
