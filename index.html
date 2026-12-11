@@ -1,1 +1,432 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202e80">
+<title>Luxury Cash</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090e1c;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:16px 15px 90px;
+}
+button{cursor:pointer}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:20px;
+}
+.logo{font-size:22px;font-weight:bold;color:#ffd45c}
+.card{
+ background:linear-gradient(140deg,#202e50,#111a30);
+ border:1px solid #344568;
+ border-radius:17px;
+ padding:18px;
+ margin-bottom:15px;
+}
+.balance{
+ font-size:32px;
+ color:#ffd45c;
+ font-weight:bold;
+ margin:12px 0;
+}
+.small{color:#aab7d0;font-size:13px}
+h3{margin:8px 0 15px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:11px;
+}
+button{
+ border:1px solid #3b4e76;
+ border-radius:13px;
+ padding:15px 8px;
+ font-size:14px;
+ font-weight:bold;
+ background:#202e50;
+ color:white;
+}
+button:active{transform:scale(.97)}
+.gold{
+ background:#ffd45c;
+ color:#101525;
+ border:0;
+}
+.action{width:100%;margin-top:10px}
+.page{display:none}
+.page.active{display:block}
+.nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:#111a30;
+ border-top:1px solid #344568;
+ display:flex;
+ justify-content:space-around;
+ padding:10px 2px;
+ z-index:10;
+}
+.nav button{
+ background:transparent;
+ border:0;
+ padding:7px 2px;
+ font-size:11px;
+ flex:1;
+}
+.nav button span{
+ display:block;
+ font-size:19px;
+ margin-bottom:4px;
+}
+input{
+ width:100%;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid #405477;
+ background:#101a30;
+ color:white;
+ margin:8px 0;
+}
+
+/* LOADING SCREEN */
+#splash{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:linear-gradient(145deg,#202e80 0%,#4335a8 55%,#b52b91 100%);
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ padding:25px;
+}
+.crown{
+ width:110px;
+ height:110px;
+ border-radius:50%;
+ background:linear-gradient(135deg,#ff9c24,#ed368c);
+ display:grid;
+ place-items:center;
+ font-size:48px;
+ box-shadow:0 0 35px #8b9bff80;
+ margin-bottom:105px;
+}
+.splash-title{
+ font-size:34px;
+ font-weight:900;
+ margin-bottom:12px;
+}
+.progress{
+ width:90%;
+ height:15px;
+ background:#ffffff45;
+ border-radius:20px;
+ overflow:hidden;
+}
+.progress-fill{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#ffeb3b,#ff9800);
+ border-radius:20px;
+}
+#percent{
+ font-size:30px;
+ font-weight:bold;
+ margin-top:20px;
+}
+#loadingText{
+ margin-top:20px;
+ font-size:17px;
+ color:#eee;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="splash">
+ <div class="crown">👑</div>
+ <div class="splash-title">LUXURY CASH 💚</div>
+ <div class="progress">
+  <div class="progress-fill" id="progressFill"></div>
+ </div>
+ <div id="percent">0%</div>
+ <div id="loadingText">ব্যালেন্স ও তথ্য লোড হচ্ছে...</div>
+</div>
+
+<header>
+ <div class="logo">👑 LUXURY CASH</div>
+ <div>💎</div>
+</header>
+
+<!-- HOME -->
+<div id="home" class="page active">
+
+ <div class="card">
+  <div class="small">TOTAL BALANCE</div>
+  <div class="balance" id="balance">0 Points</div>
+  <div class="small">Welcome to Luxury Cash</div>
+ </div>
+
+ <div class="card">
+  <h3>🎁 Daily Reward</h3>
+  <p class="small">Collect your daily reward.</p>
+  <button class="gold action" onclick="daily()">Claim Daily Reward</button>
+ </div>
+
+ <h3>Earn Rewards</h3>
+
+ <div class="grid">
+  <button onclick="openPage('quiz')">🧠 Quiz</button>
+  <button onclick="openPage('telegram')">✈️ Telegram</button>
+  <button onclick="openPage('spin')">🎡 Lucky Spin</button>
+  <button onclick="openPage('video')">🎬 Watch Video</button>
+  <button onclick="openPage('search')">🔎 Web Search</button>
+  <button onclick="openPage('scratch')">🎁 Scratch</button>
+  <button onclick="openPage('refer')">👥 Invite Friends</button>
+  <button onclick="openPage('leaderboard')">🏆 Leaderboard</button>
+ </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page">
+ <div class="card">
+  <h3>🧠 Quiz</h3>
+  <p>বাংলাদেশের রাজধানী কোনটি?</p>
+  <button class="action" onclick="answer(false)">চট্টগ্রাম</button>
+  <button class="action" onclick="answer(true)">ঢাকা</button>
+  <button class="action" onclick="answer(false)">রাজশাহী</button>
+  <p id="quizmsg" class="small"></p>
+ </div>
+</div>
+
+<!-- TELEGRAM -->
+<div id="telegram" class="page">
+ <div class="card">
+  <h3>✈️ Telegram Tasks</h3>
+  <p class="small">Visit our Telegram bot.</p>
+  <button class="gold action" onclick="openTelegram()">Open Telegram Bot</button>
+  <p class="small">Task verification will be connected later.</p>
+ </div>
+</div>
+
+<!-- SPIN -->
+<div id="spin" class="page">
+ <div class="card">
+  <h3>🎡 Lucky Spin</h3>
+  <div style="font-size:65px;text-align:center">🎡</div>
+  <button class="gold action" onclick="spin()">SPIN NOW</button>
+  <p id="spinmsg"></p>
+ </div>
+</div>
+
+<!-- VIDEO -->
+<div id="video" class="page">
+ <div class="card">
+  <h3>🎬 Watch Video</h3>
+  <p class="small">Approved video tasks will appear here after provider setup.</p>
+  <button class="action" onclick="alert('No video task available yet')">Check Video Tasks</button>
+ </div>
+</div>
+
+<!-- SEARCH -->
+<div id="search" class="page">
+ <div class="card">
+  <h3>🔎 Web Search</h3>
+  <input id="searchtext" placeholder="Enter search text">
+  <button class="gold action" onclick="searchWeb()">Search Web</button>
+ </div>
+</div>
+
+<!-- SCRATCH -->
+<div id="scratch" class="page">
+ <div class="card">
+  <h3>🎁 Scratch Reward</h3>
+  <p>Tap below to reveal a demo reward.</p>
+  <button class="gold action" onclick="scratch()">Reveal Reward</button>
+  <p id="scratchmsg"></p>
+ </div>
+</div>
+
+<!-- REFER -->
+<div id="refer" class="page">
+ <div class="card">
+  <h3>👥 Invite Friends</h3>
+  <p class="small">Share your bot link with friends.</p>
+  <input id="refLink" readonly>
+  <button class="gold action" onclick="copyRefer()">Copy Invite Link</button>
+  <button class="action" onclick="shareRefer()">Share Link</button>
+  <p class="small">Referral rewards require server verification.</p>
+ </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="page">
+ <div class="card">
+  <h3>🏆 Leaderboard</h3>
+  <p class="small">Leaderboard will appear after connecting the database.</p>
+ </div>
+</div>
+
+<!-- WALLET -->
+<div id="wallet" class="page">
+ <div class="card">
+  <h3>💰 My Wallet</h3>
+  <div class="balance" id="walletBalance">0 Points</div>
+  <p class="small">Withdrawal is not activated yet.</p>
+  <button class="action" onclick="alert('Withdrawal system will be activated after backend setup')">Withdraw</button>
+ </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+ <div class="card">
+  <h3>👤 My Profile</h3>
+  <p id="name">Name: Guest</p>
+  <p id="uid">Telegram ID: Not available</p>
+  <p id="profileBalance">Balance: 0 Points</p>
+ </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="nav">
+ <button onclick="openPage('home')"><span>🏠</span>Home</button>
+ <button onclick="openPage('quiz')"><span>🎯</span>Tasks</button>
+ <button onclick="openPage('refer')"><span>👥</span>Refer</button>
+ <button onclick="openPage('wallet')"><span>💰</span>Wallet</button>
+ <button onclick="openPage('profile')"><span>👤</span>Profile</button>
+</div>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+let points=0;
+let dailyUsed=false;
+let spinUsed=false;
+let quizUsed=false;
+let scratchUsed=false;
+
+function update(){
+ document.getElementById('balance').innerText=points+' Points';
+ document.getElementById('walletBalance').innerText=points+' Points';
+ document.getElementById('profileBalance').innerText='Balance: '+points+' Points';
+}
+
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+ document.getElementById(id).classList.add('active');
+}
+
+function addPoints(n){
+ points+=n;
+ update();
+}
+
+function daily(){
+ if(dailyUsed)return alert('Daily reward already claimed in this session');
+ dailyUsed=true;
+ addPoints(5);
+ alert('Demo reward: +5 points');
+}
+
+function answer(correct){
+ if(quizUsed)return alert('Quiz already completed in this session');
+ if(correct){
+  quizUsed=true;
+  addPoints(5);
+  document.getElementById('quizmsg').innerText='Correct! Demo +5 points';
+ }else{
+  document.getElementById('quizmsg').innerText='Incorrect answer. Try again.';
+ }
+}
+
+function spin(){
+ if(spinUsed)return alert('Spin already used in this session');
+ spinUsed=true;
+ let n=Math.floor(Math.random()*10)+1;
+ addPoints(n);
+ document.getElementById('spinmsg').innerText='Demo result: '+n+' points';
+}
+
+function scratch(){
+ if(scratchUsed)return alert('Already revealed in this session');
+ scratchUsed=true;
+ addPoints(3);
+ document.getElementById('scratchmsg').innerText='Demo reward: +3 points';
+}
+
+function searchWeb(){
+ let q=document.getElementById('searchtext').value.trim();
+ if(q){
+  window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank');
+ }
+}
+
+function openTelegram(){
+ tg.openTelegramLink('https://t.me/Luxury_X_bot');
+}
+
+let user=tg.initDataUnsafe?.user;
+
+if(user){
+ document.getElementById('name').innerText='Name: '+(user.first_name||'User');
+ document.getElementById('uid').innerText='Telegram ID: '+user.id;
+}
+
+let link='https://t.me/Luxury_X_bot?start=ref';
+document.getElementById('refLink').value=link;
+
+function copyRefer(){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(link).then(()=>{
+   alert('Link copied');
+  }).catch(()=>alert(link));
+ }else{
+  alert(link);
+ }
+}
+
+function shareRefer(){
+ let url='https://t.me/share/url?url='+encodeURIComponent(link);
+ tg.openTelegramLink(url);
+}
+
+update();
+
+/* LOADING ANIMATION */
+let loadingProgress=0;
+
+const loadingTimer=setInterval(function(){
+ loadingProgress+=2;
+
+ if(loadingProgress>100)loadingProgress=100;
+
+ document.getElementById('progressFill').style.width=loadingProgress+'%';
+ document.getElementById('percent').innerText=loadingProgress+'%';
+
+ if(loadingProgress>=100){
+  clearInterval(loadingTimer);
+  setTimeout(function(){
+   document.getElementById('splash').style.display='none';
+  },400);
+ }
+},65);
+</script>
+
+</body>
+</html>
