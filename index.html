@@ -4,48 +4,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
 <title>Luxury Cash</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10172e;color:white;font-family:Arial,sans-serif;padding-bottom:75px}
-header{background:#202e80;padding:20px;text-align:center;font-size:23px;font-weight:bold}
-.container{padding:15px}
-.card{background:#202b50;border-radius:14px;padding:17px;margin-bottom:14px}
-.balance{text-align:center;background:linear-gradient(135deg,#283da5,#7045bd)}
-.balance h1{font-size:32px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{background:#526dff;color:white;border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%;margin:5px 0}
-input,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:0}
-.page{display:none}.page.active{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;background:#202b50;display:flex;padding:7px}
-nav button{background:none;margin:0}
-.small{color:#c2cbe7;font-size:13px}
+:root{--bg:#0b1020;--panel:#151e35;--panel2:#1c2945;--primary:#735cff;--text:#fff;--muted:#aab5d0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:linear-gradient(120deg,#302078,#6548d8);padding:23px 16px;text-align:center;font-size:23px;font-weight:800;letter-spacing:1px;border-radius:0 0 22px 22px;box-shadow:0 5px 22px #0005}
+.container{padding:16px;max-width:600px;margin:auto}
+.card{background:var(--panel);border:1px solid #ffffff12;border-radius:19px;padding:19px;margin-bottom:15px;box-shadow:0 7px 20px #0002}
+.balance{background:linear-gradient(135deg,#4934b5,#8057e8);text-align:center;padding:25px 15px;border:0}
+.balance h1{font-size:36px;margin:12px 0;font-weight:800}
+.balance p{margin:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid button{min-height:94px;background:var(--panel2);border:1px solid #ffffff12;border-radius:17px;font-size:15px;line-height:1.5;padding:14px 8px}
+button{background:var(--primary);color:white;border:0;border-radius:12px;padding:14px;font-weight:bold;width:100%;font-size:14px;cursor:pointer;margin:5px 0}
+button:active{transform:scale(.97)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:10px 5px;background:#151e35;border-top:1px solid #ffffff18;z-index:10}
+nav button{background:transparent;width:auto;flex:1;padding:10px 3px;font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.small{color:var(--muted);font-size:13px}
+input,select{width:100%;padding:14px;margin:8px 0;border-radius:11px;border:1px solid #ffffff20;background:#101a30;color:white;font-size:15px}
+h2,h3{margin-top:5px}
 </style>
 </head>
+
 <body>
 <header>👑 LUXURY CASH</header>
+
 <div class="container">
 
 <section id="home" class="page active">
 <div class="card balance">
 <p>💰 MY BALANCE</p>
 <h1 id="balance">৳0.00</h1>
-<p class="small">Luxury Cash Account</p>
+<p class="small">Your Luxury Cash Account</p>
 </div>
+
 <div class="card">
 <h3>👤 MY ACCOUNT</h3>
 <p id="name">Loading...</p>
 <p id="uid"></p>
 <p id="status">Telegram login checking...</p>
 </div>
+
 <div class="grid">
-<button onclick="openPage('daily')">🎁 Daily Reward</button>
-<button onclick="openPage('invite')">👥 Referral</button>
-<button onclick="openPage('wallet')">💳 Wallet</button>
-<button onclick="openPage('history')">📜 History</button>
-<button onclick="openPage('leaderboard')">🏆 Leaderboard</button>
-<button onclick="openPage('admin')">⚙️ Admin</button>
+<button onclick="openPage('daily')">🎁<br>Daily Reward</button>
+<button onclick="openPage('invite')">👥<br>Invite Friends</button>
+<button onclick="openPage('wallet')">💳<br>My Wallet</button>
+<button onclick="openPage('history')">📜<br>History</button>
+<button onclick="openPage('leaderboard')">🏆<br>Leaderboard</button>
+<button onclick="openPage('admin')">⚙️<br>Admin Panel</button>
 </div>
 </section>
 
@@ -70,15 +82,15 @@ nav button{background:none;margin:0}
 
 <section id="wallet" class="page">
 <div class="card">
-<h2>💳 Withdrawal Request</h2>
-<p>Minimum: ৳55</p>
+<h2>💳 My Wallet</h2>
+<p>Minimum Withdrawal: ৳55</p>
 <input id="amount" type="number" placeholder="Amount in BDT">
 <select id="method">
 <option value="bkash">bKash</option>
 <option value="nagad">Nagad</option>
 </select>
 <input id="accountNumber" placeholder="Payment account number">
-<button onclick="withdraw()">Submit Request</button>
+<button onclick="withdraw()">Submit Withdrawal Request</button>
 <p id="withdrawMsg"></p>
 <p class="small">অনুরোধ জমা হওয়া মানেই টাকা পাঠানো নয়।</p>
 </div>
@@ -110,10 +122,10 @@ nav button{background:none;margin:0}
 </div>
 
 <nav>
-<button onclick="openPage('home')">🏠 Home</button>
-<button onclick="openPage('daily')">🎁 Daily</button>
-<button onclick="openPage('wallet')">💳 Wallet</button>
-<button onclick="openPage('history')">📜 History</button>
+<button onclick="openPage('home')">🏠<br>Home</button>
+<button onclick="openPage('daily')">🎁<br>Daily</button>
+<button onclick="openPage('wallet')">💳<br>Wallet</button>
+<button onclick="openPage('history')">📜<br>History</button>
 </nav>
 
 <script>
@@ -154,16 +166,15 @@ async function login(){
   document.getElementById("status").innerText="Telegram Bot থেকে Mini App খুলুন।";
   return;
  }
- tg.ready();tg.expand();
+ tg.ready();
+ tg.expand();
  initData=tg.initData;
  try{
   const result=await api("login");
   telegramUser=result.user;
   account=result.account;
-  document.getElementById("name").innerText=
-   "Name: "+(telegramUser.first_name||"User");
-  document.getElementById("uid").innerText=
-   "Telegram ID: "+telegramUser.id;
+  document.getElementById("name").innerText="Name: "+(telegramUser.first_name||"User");
+  document.getElementById("uid").innerText="Telegram ID: "+telegramUser.id;
   document.getElementById("status").innerText="Verified";
   showBalance();
   loadReferral();
@@ -195,8 +206,7 @@ async function loadReferral(){
  try{
   const r=await api("account");
   account=r.account;
-  document.getElementById("refCode").innerText=
-   account.referral_code||"কোড পাওয়া যায়নি";
+  document.getElementById("refCode").innerText=account.referral_code||"কোড পাওয়া যায়নি";
  }catch(e){}
 }
 
@@ -204,9 +214,7 @@ function copyReferral(){
  const code=document.getElementById("refCode").innerText;
  const link="https://t.me/Luxury_X_bot?start="+code;
  if(navigator.clipboard){
-  navigator.clipboard.writeText(link)
-   .then(()=>alert("Referral link copied"))
-   .catch(()=>alert(link));
+  navigator.clipboard.writeText(link).then(()=>alert("Referral link copied")).catch(()=>alert(link));
  }else{alert(link);}
 }
 
