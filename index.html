@@ -4,44 +4,536 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>Luxury Cash</title>
+<meta name="theme-color" content="#20bd63">
+<title>BD Luxury Cash</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-*{box-sizing:border-box}
-:root{--bg:#0b1020;--panel:#151e35;--panel2:#1c2945;--primary:#735cff;--text:#fff;--muted:#aab5d0}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
-header{background:linear-gradient(120deg,#302078,#6548d8);padding:23px 16px;text-align:center;font-size:23px;font-weight:800;letter-spacing:1px;border-radius:0 0 22px 22px;box-shadow:0 5px 22px #0005}
-.container{padding:16px;max-width:600px;margin:auto}
-.card{background:var(--panel);border:1px solid #ffffff12;border-radius:19px;padding:19px;margin-bottom:15px;box-shadow:0 7px 20px #0002}
-.balance{background:linear-gradient(135deg,#4934b5,#8057e8);text-align:center;padding:25px 15px;border:0}
-.balance h1{font-size:36px;margin:12px 0;font-weight:800}
-.balance p{margin:5px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.grid button{min-height:94px;background:var(--panel2);border:1px solid #ffffff12;border-radius:17px;font-size:15px;line-height:1.5;padding:14px 8px}
-button{background:var(--primary);color:white;border:0;border-radius:12px;padding:14px;font-weight:bold;width:100%;font-size:14px;cursor:pointer;margin:5px 0}
-button:active{transform:scale(.97)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:10px 5px;background:#151e35;border-top:1px solid #ffffff18;z-index:10}
-nav button{background:transparent;width:auto;flex:1;padding:10px 3px;font-size:12px}
-.page{display:none}
-.page.active{display:block}
-.small{color:var(--muted);font-size:13px}
-input,select{width:100%;padding:14px;margin:8px 0;border-radius:11px;border:1px solid #ffffff20;background:#101a30;color:white;font-size:15px}
-h2,h3{margin-top:5px}
+*{
+ box-sizing:border-box;
+}
+
+:root{
+ --green:#20bd63;
+ --green-dark:#07964c;
+ --bg:#effaf3;
+ --white:#ffffff;
+ --text:#173b2a;
+ --muted:#81948a;
+ --border:#e7f1e9;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ padding-bottom:95px;
+}
+
+header{
+ background:var(--green);
+ color:white;
+ padding:20px 16px;
+ font-size:24px;
+ font-weight:900;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ box-shadow:0 4px 14px #0001;
+}
+
+.header-small{
+ font-size:12px;
+ font-weight:500;
+ opacity:.9;
+}
+
+.container{
+ max-width:650px;
+ margin:auto;
+ padding:15px;
+}
+
+.page{
+ display:none;
+}
+
+.page.active{
+ display:block;
+}
+
+.card{
+ background:white;
+ border-radius:23px;
+ padding:20px;
+ margin-bottom:17px;
+ box-shadow:0 5px 20px #0b6c3210;
+ border:1px solid #eaf3ec;
+}
+
+.profile-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.avatar{
+ width:55px;
+ height:55px;
+ border-radius:50%;
+ background:#d8f6e4;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:27px;
+}
+
+.profile-name{
+ font-size:17px;
+ font-weight:800;
+}
+
+.small{
+ color:var(--muted);
+ font-size:13px;
+}
+
+.balance{
+ background:linear-gradient(135deg,#1fc565,#07994d);
+ color:white;
+ text-align:center;
+ padding:23px;
+}
+
+.balance h1{
+ font-size:37px;
+ margin:12px 0;
+}
+
+.balance p{
+ margin:6px 0;
+}
+
+.balance-btn{
+ background:white;
+ color:#07964c;
+ width:auto;
+ padding:10px 24px;
+ border-radius:25px;
+}
+
+.section-title{
+ font-size:19px;
+ font-weight:900;
+ margin:5px 0 17px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:13px 8px;
+}
+
+.service{
+ border:0;
+ background:transparent;
+ padding:0;
+ margin:0;
+ color:var(--text);
+ font-size:12px;
+ font-weight:bold;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:8px;
+}
+
+.service-icon{
+ width:65px;
+ height:65px;
+ border-radius:20px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:29px;
+ box-shadow:0 5px 12px #0001;
+ border:1px solid #ffffff;
+}
+
+.orange{background:#fff0d8;color:#e98b16}
+.blue{background:#e0f3ff;color:#249ad4}
+.green{background:#dff8e9;color:#139957}
+.red{background:#ffe4e7;color:#dc4352}
+.purple{background:#eee4ff;color:#8451db}
+.teal{background:#ddf8f3;color:#1aab95}
+.yellow{background:#fff5d8;color:#d7a31b}
+.pink{background:#ffe7f4;color:#d8529b}
+
+.banner{
+ background:linear-gradient(120deg,#087d42,#20c965);
+ color:white;
+ border-radius:22px;
+ padding:22px;
+ margin-bottom:17px;
+ overflow:hidden;
+}
+
+.banner h2{
+ font-size:23px;
+ margin:0 0 8px;
+}
+
+.banner p{
+ margin:0;
+ font-size:13px;
+ opacity:.9;
+}
+
+button{
+ cursor:pointer;
+ font-family:inherit;
+}
+
+.action{
+ background:var(--green);
+ color:white;
+ border:0;
+ padding:14px;
+ width:100%;
+ border-radius:14px;
+ font-weight:bold;
+ margin:6px 0;
+}
+
+.action.secondary{
+ background:#e8f8ee;
+ color:#078c47;
+}
+
+.daily-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.daily-icon{
+ font-size:32px;
+}
+
+.daily-btn{
+ background:#ffbd24;
+ color:#533700;
+ border:0;
+ padding:13px 18px;
+ border-radius:25px;
+ font-weight:bold;
+}
+
+.days{
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+ margin-top:20px;
+}
+
+.day{
+ flex:1;
+ text-align:center;
+ border:2px solid #d9eee0;
+ border-radius:50%;
+ width:38px;
+ height:38px;
+ line-height:34px;
+ font-weight:bold;
+ color:#168e4d;
+}
+
+.day.done{
+ background:#18ad59;
+ color:white;
+ border-color:#18ad59;
+}
+
+.grid2{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+
+.menu-card{
+ background:#f0f8f3;
+ border:0;
+ padding:24px 10px;
+ border-radius:18px;
+ text-align:center;
+ font-weight:bold;
+ color:#204d35;
+ font-size:15px;
+}
+
+.menu-card span{
+ display:block;
+ font-size:25px;
+ margin-bottom:10px;
+}
+
+input,select{
+ width:100%;
+ padding:14px;
+ border-radius:12px;
+ border:1px solid #dcebe0;
+ margin:8px 0;
+ background:white;
+ color:#173b2a;
+ font-size:15px;
+}
+
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:white;
+ border-top:1px solid #e5efe7;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ padding:9px 4px;
+ padding-bottom:calc(9px + env(safe-area-inset-bottom));
+ z-index:100;
+ box-shadow:0 -5px 20px #00000008;
+}
+
+nav button{
+ flex:1;
+ border:0;
+ background:transparent;
+ color:#809489;
+ font-weight:bold;
+ font-size:11px;
+ padding:7px 2px;
+}
+
+nav button span{
+ display:block;
+ font-size:23px;
+ margin-bottom:4px;
+}
+
+nav button.active{
+ color:#12a853;
+}
+
+nav button.home-active span{
+ background:#20bd63;
+ color:white;
+ border-radius:50%;
+ width:62px;
+ height:62px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ margin:-29px auto 4px;
+ border:5px solid white;
+ box-shadow:0 3px 15px #20bd6355;
+ font-size:26px;
+}
+
+.message{
+ color:#178c4b;
+ font-size:14px;
+}
+
 </style>
 </head>
 
 <body>
-<header>👑 LUXURY CASH</header>
+
+<header>
+ <div>
+  🍀 LUXURY CASH
+  <div class="header-small">Earn • Rewards • Community</div>
+ </div>
+ <div onclick="openPage('profile')" style="font-size:25px;cursor:pointer">👤</div>
+</header>
 
 <div class="container">
 
+<!-- HOME -->
+
 <section id="home" class="page active">
+
+<div class="card profile-top">
+ <div style="display:flex;align-items:center;gap:12px">
+  <div class="avatar">👤</div>
+  <div>
+   <div class="profile-name" id="homeName">Welcome!</div>
+   <div class="small">Luxury Cash Member</div>
+  </div>
+ </div>
+ <button class="action secondary" style="width:auto;border-radius:30px" onclick="openPage('wallet')">৳ Balance</button>
+</div>
+
 <div class="card balance">
-<p>💰 MY BALANCE</p>
-<h1 id="balance">৳0.00</h1>
-<p class="small">Your Luxury Cash Account</p>
+ <p>💰 MY BALANCE</p>
+ <h1 id="balance">৳0.00</h1>
+ <p>Your Luxury Cash Account</p>
+ <button class="balance-btn" onclick="openPage('wallet')">💳 View Wallet</button>
+</div>
+
+<div class="banner">
+ <h2>🎉 Earn More Rewards!</h2>
+ <p>Complete activities and explore available rewards.</p>
+</div>
+
+<div class="card">
+
+<div class="profile-top">
+ <div class="section-title">👑 Earning Services</div>
+ <span class="small">8 Services</span>
+</div>
+
+<div class="grid">
+
+<button class="service" onclick="openPage('quiz')">
+ <span class="service-icon orange">🧮</span>
+ Math Quiz
+</button>
+
+<button class="service" onclick="openPage('telegram')">
+ <span class="service-icon blue">✈️</span>
+ Telegram
+</button>
+
+<button class="service" onclick="openPage('spin')">
+ <span class="service-icon green">🎡</span>
+ Lucky Spin
+</button>
+
+<button class="service" onclick="openPage('video')">
+ <span class="service-icon red">▶️</span>
+ Video
+</button>
+
+<button class="service" onclick="openPage('search')">
+ <span class="service-icon purple">🌐</span>
+ Web Search
+</button>
+
+<button class="service" onclick="openPage('scratch')">
+ <span class="service-icon teal">🎟️</span>
+ Scratch
+</button>
+
+<button class="service" onclick="openPage('invite')">
+ <span class="service-icon pink">👥</span>
+ Invite
+</button>
+
+<button class="service" onclick="openPage('leaderboard')">
+ <span class="service-icon yellow">🏆</span>
+ Leaderboard
+</button>
+
+</div>
+</div>
+
+<div class="card">
+ <div class="section-title">🎁 7 Days Daily Reward</div>
+
+ <div class="daily-row">
+  <div>
+   <b>Daily Bonus</b>
+   <p class="small">প্রতিদিন রিওয়ার্ড সংগ্রহ করুন</p>
+  </div>
+  <button class="daily-btn" onclick="openPage('daily')">✓ Collect</button>
+ </div>
+
+ <div class="days">
+  <div class="day done">✓</div>
+  <div class="day done">✓</div>
+  <div class="day">৩</div>
+  <div class="day">৪</div>
+  <div class="day">৫</div>
+  <div class="day">৬</div>
+  <div class="day">👑</div>
+ </div>
+</div>
+
+</section>
+
+<!-- DAILY -->
+
+<section id="daily" class="page">
+<div class="card">
+<h2>🎁 Daily Reward</h2>
+<p>প্রতিদিনের রিওয়ার্ড: ৳3</p>
+<button class="action" onclick="claimDaily()">Collect Daily Reward</button>
+<p id="dailyMsg" class="message"></p>
+</div>
+</section>
+
+<!-- REFER -->
+
+<section id="invite" class="page">
+<div class="card">
+<h2>👥 Invite Friends</h2>
+<p>তোমার Referral Code:</p>
+<h3 id="refCode">লোড হচ্ছে...</h3>
+<button class="action" onclick="copyReferral()">🔗 Copy Referral Link</button>
+<p class="small">রেফারেল পুরস্কার সার্ভারের নিয়ম অনুযায়ী যাচাই হবে।</p>
+</div>
+</section>
+
+<!-- WALLET -->
+
+<section id="wallet" class="page">
+<div class="card balance">
+<p>💰 MY WALLET</p>
+<h1 id="walletBalance">৳0.00</h1>
+<p>Available Balance</p>
+</div>
+
+<div class="card">
+<h2>💳 Withdraw</h2>
+<p>Minimum Withdrawal: ৳55</p>
+<input id="amount" type="number" placeholder="Amount in BDT">
+
+<select id="method">
+<option value="bkash">bKash</option>
+<option value="nagad">Nagad</option>
+</select>
+
+<input id="accountNumber" placeholder="Payment account number">
+
+<button class="action" onclick="withdraw()">Submit Withdrawal Request</button>
+<p id="withdrawMsg" class="message"></p>
+<p class="small">অনুরোধ জমা হওয়া মানেই টাকা পাঠানো নয়।</p>
+</div>
+</section>
+
+<!-- HISTORY -->
+
+<section id="history" class="page">
+<div class="card">
+<h2>📜 Transaction History</h2>
+<button class="action secondary" onclick="loadHistory()">Refresh History</button>
+<div id="historyList">লোড হচ্ছে...</div>
+</div>
+</section>
+
+<!-- PROFILE -->
+
+<section id="profile" class="page">
+<div class="card balance">
+<div class="avatar" style="margin:auto">👤</div>
+<h2 id="profileName">My Profile</h2>
+<h1 id="profileBalance">৳0.00</h1>
+<p>Luxury Cash Account</p>
 </div>
 
 <div class="card">
@@ -51,58 +543,17 @@ h2,h3{margin-top:5px}
 <p id="status">Telegram login checking...</p>
 </div>
 
-<div class="grid">
-<button onclick="openPage('daily')">🎁<br>Daily Reward</button>
-<button onclick="openPage('invite')">👥<br>Invite Friends</button>
-<button onclick="openPage('wallet')">💳<br>My Wallet</button>
-<button onclick="openPage('history')">📜<br>History</button>
-<button onclick="openPage('leaderboard')">🏆<br>Leaderboard</button>
-<button onclick="openPage('admin')">⚙️<br>Admin Panel</button>
+<div class="grid2">
+<button class="menu-card" onclick="openPage('daily')"><span>🎁</span>Daily Reward</button>
+<button class="menu-card" onclick="openPage('invite')"><span>👥</span>Invite Friends</button>
+<button class="menu-card" onclick="openPage('wallet')"><span>💳</span>My Wallet</button>
+<button class="menu-card" onclick="openPage('history')"><span>📜</span>History</button>
+<button class="menu-card" onclick="openPage('leaderboard')"><span>🏆</span>Leaderboard</button>
+<button class="menu-card" onclick="openPage('admin')"><span>⚙️</span>Admin Panel</button>
 </div>
 </section>
 
-<section id="daily" class="page">
-<div class="card">
-<h2>🎁 Daily Reward</h2>
-<p>প্রতিদিনের রিওয়ার্ড: ৳3</p>
-<button onclick="claimDaily()">Claim Daily Reward</button>
-<p id="dailyMsg"></p>
-</div>
-</section>
-
-<section id="invite" class="page">
-<div class="card">
-<h2>👥 Invite Friends</h2>
-<p>তোমার Referral Code:</p>
-<h3 id="refCode">লোড হচ্ছে...</h3>
-<button onclick="copyReferral()">Copy Referral Link</button>
-<p class="small">রেফারেল পুরস্কার সার্ভারের নিয়ম অনুযায়ী যাচাই হবে।</p>
-</div>
-</section>
-
-<section id="wallet" class="page">
-<div class="card">
-<h2>💳 My Wallet</h2>
-<p>Minimum Withdrawal: ৳55</p>
-<input id="amount" type="number" placeholder="Amount in BDT">
-<select id="method">
-<option value="bkash">bKash</option>
-<option value="nagad">Nagad</option>
-</select>
-<input id="accountNumber" placeholder="Payment account number">
-<button onclick="withdraw()">Submit Withdrawal Request</button>
-<p id="withdrawMsg"></p>
-<p class="small">অনুরোধ জমা হওয়া মানেই টাকা পাঠানো নয়।</p>
-</div>
-</section>
-
-<section id="history" class="page">
-<div class="card">
-<h2>📜 Transaction History</h2>
-<button onclick="loadHistory()">Refresh History</button>
-<div id="historyList">লোড হচ্ছে...</div>
-</div>
-</section>
+<!-- LEADERBOARD -->
 
 <section id="leaderboard" class="page">
 <div class="card">
@@ -111,24 +562,94 @@ h2,h3{margin-top:5px}
 </div>
 </section>
 
+<!-- ADMIN -->
+
 <section id="admin" class="page">
 <div class="card">
 <h2>⚙️ Admin Panel</h2>
-<button onclick="loadPending()">Pending Withdrawals</button>
+<button class="action" onclick="loadPending()">Pending Withdrawals</button>
 <div id="pendingList"></div>
+</div>
+</section>
+
+<!-- SERVICE PLACEHOLDERS -->
+
+<section id="quiz" class="page">
+<div class="card">
+<h2>🧮 Math Quiz</h2>
+<p>Quiz service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
+</div>
+</section>
+
+<section id="telegram" class="page">
+<div class="card">
+<h2>✈️ Telegram Tasks</h2>
+<p>Telegram task service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
+</div>
+</section>
+
+<section id="spin" class="page">
+<div class="card">
+<h2>🎡 Lucky Spin</h2>
+<p>Lucky Spin service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
+</div>
+</section>
+
+<section id="video" class="page">
+<div class="card">
+<h2>▶️ Videos</h2>
+<p>Video service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
+</div>
+</section>
+
+<section id="search" class="page">
+<div class="card">
+<h2>🌐 Web Search</h2>
+<p>Web Search service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
+</div>
+</section>
+
+<section id="scratch" class="page">
+<div class="card">
+<h2>🎟️ Scratch Card</h2>
+<p>Scratch service এখনো সংযুক্ত করা হয়নি।</p>
+<button class="action secondary" onclick="openPage('home')">Back Home</button>
 </div>
 </section>
 
 </div>
 
+<!-- BOTTOM NAVIGATION -->
+
 <nav>
-<button onclick="openPage('home')">🏠<br>Home</button>
-<button onclick="openPage('daily')">🎁<br>Daily</button>
-<button onclick="openPage('wallet')">💳<br>Wallet</button>
-<button onclick="openPage('history')">📜<br>History</button>
+<button onclick="openPage('quiz')" data-page="quiz">
+<span>☷</span>Task
+</button>
+
+<button onclick="openPage('invite')" data-page="invite">
+<span>👥</span>Refer
+</button>
+
+<button onclick="openPage('home')" data-page="home" class="active home-active">
+<span>⌂</span>Home
+</button>
+
+<button onclick="openPage('wallet')" data-page="wallet">
+<span>💳</span>Wallet
+</button>
+
+<button onclick="openPage('profile')" data-page="profile">
+<span>👤</span>Profile
+</button>
 </nav>
 
 <script>
+
 const FUNCTION_URL="https://ndbnnoevvskznunqgbha.supabase.co/functions/v1/clever-responder";
 const API_KEY="sb_publishable_J13PPY8HrlPH1CHOOS4Xbg_srEpf35N";
 
@@ -138,152 +659,299 @@ let telegramUser=null;
 let account=null;
 
 function openPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ const page=document.getElementById(id);
+
+ if(page){
+  page.classList.add("active");
+ }
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
+  b.classList.remove("home-active");
+ });
+
+ const nav=document.querySelector('nav button[data-page="'+id+'"]');
+
+ if(nav){
+  nav.classList.add("active");
+  if(id==="home") nav.classList.add("home-active");
+ }
+
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function api(action,extra={}){
+
  if(!initData) throw new Error("Telegram login প্রয়োজন");
+
  const r=await fetch(FUNCTION_URL,{
   method:"POST",
-  headers:{"Content-Type":"application/json","apikey":API_KEY},
+  headers:{
+   "Content-Type":"application/json",
+   "apikey":API_KEY
+  },
   body:JSON.stringify({action,initData,...extra})
  });
+
  const data=await r.json();
- if(!r.ok || !data.success) throw new Error(data.error||"Request failed");
+
+ if(!r.ok || !data.success){
+  throw new Error(data.error||"Request failed");
+ }
+
  return data;
 }
 
 function showBalance(){
+
  if(account){
-  document.getElementById("balance").innerText=
-   "৳"+((Number(account.balance_paisa)||0)/100).toFixed(2);
+
+  const amount="৳"+((Number(account.balance_paisa)||0)/100).toFixed(2);
+
+  document.getElementById("balance").innerText=amount;
+  document.getElementById("walletBalance").innerText=amount;
+  document.getElementById("profileBalance").innerText=amount;
  }
 }
 
 async function login(){
+
  if(!tg || !tg.initData){
-  document.getElementById("status").innerText="Telegram Bot থেকে Mini App খুলুন।";
+
+  document.getElementById("status").innerText=
+   "Telegram Bot থেকে Mini App খুলুন।";
+
   return;
  }
+
  tg.ready();
  tg.expand();
+
  initData=tg.initData;
+
  try{
+
   const result=await api("login");
+
   telegramUser=result.user;
   account=result.account;
-  document.getElementById("name").innerText="Name: "+(telegramUser.first_name||"User");
+
+  const name=telegramUser.first_name||"User";
+
+  document.getElementById("name").innerText="Name: "+name;
+  document.getElementById("homeName").innerText="Hello, "+name;
+  document.getElementById("profileName").innerText=name;
   document.getElementById("uid").innerText="Telegram ID: "+telegramUser.id;
   document.getElementById("status").innerText="Verified";
+
   showBalance();
+
   loadReferral();
+
  }catch(e){
+
   document.getElementById("status").innerText=e.message;
  }
 }
 
 async function refreshAccount(){
+
  const r=await api("account");
+
  account=r.account;
+
  showBalance();
 }
 
 async function claimDaily(){
+
  const el=document.getElementById("dailyMsg");
+
  try{
+
   const r=await api("daily_reward");
+
   if(r.result?.success){
+
    el.innerText="Daily reward ৳3 যোগ হয়েছে।";
+
    await refreshAccount();
+
   }else{
+
    el.innerText=r.result?.message||"আজকের Reward নেওয়া হয়েছে।";
   }
- }catch(e){el.innerText=e.message;}
+
+ }catch(e){
+
+  el.innerText=e.message;
+ }
 }
 
 async function loadReferral(){
+
  try{
+
   const r=await api("account");
+
   account=r.account;
-  document.getElementById("refCode").innerText=account.referral_code||"কোড পাওয়া যায়নি";
+
+  document.getElementById("refCode").innerText=
+   account.referral_code||"কোড পাওয়া যায়নি";
+
+  showBalance();
+
  }catch(e){}
 }
 
 function copyReferral(){
+
  const code=document.getElementById("refCode").innerText;
+
  const link="https://t.me/Luxury_X_bot?start="+code;
+
  if(navigator.clipboard){
-  navigator.clipboard.writeText(link).then(()=>alert("Referral link copied")).catch(()=>alert(link));
- }else{alert(link);}
+
+  navigator.clipboard.writeText(link)
+   .then(()=>alert("Referral link copied"))
+   .catch(()=>alert(link));
+
+ }else{
+
+  alert(link);
+ }
 }
 
 async function withdraw(){
+
  const el=document.getElementById("withdrawMsg");
+
  const amount=Number(document.getElementById("amount").value);
  const method=document.getElementById("method").value;
  const accountNumber=document.getElementById("accountNumber").value.trim();
+
  if(!Number.isFinite(amount)||amount<55){
+
   el.innerText="Minimum withdrawal ৳55";
   return;
  }
- if(!accountNumber){el.innerText="Account number দিন";return;}
+
+ if(!accountNumber){
+
+  el.innerText="Account number দিন";
+  return;
+ }
+
  try{
+
   const r=await api("withdraw",{
    amount_paisa:Math.round(amount*100),
-   method,account_number:accountNumber
+   method,
+   account_number:accountNumber
   });
+
   if(r.result?.success){
+
    el.innerText="Request submitted. ID: "+r.result.withdrawal_id;
+
    await refreshAccount();
+
   }else{
+
    el.innerText=r.result?.message||"Request failed";
   }
- }catch(e){el.innerText=e.message;}
+
+ }catch(e){
+
+  el.innerText=e.message;
+ }
 }
 
 async function loadHistory(){
+
  const el=document.getElementById("historyList");
+
  try{
+
   const r=await api("history");
+
   const rows=r.transactions||[];
+
   el.innerHTML=rows.length?rows.map(x=>
    `<p>${safe(x.description||x.type)} — ৳${(Number(x.amount_paisa)/100).toFixed(2)}</p>`
   ).join(""):"কোনো Transaction নেই";
- }catch(e){el.innerText=e.message;}
+
+ }catch(e){
+
+  el.innerText=e.message;
+ }
 }
 
 async function loadPending(){
+
  const el=document.getElementById("pendingList");
+
  try{
+
   const r=await api("admin_pending");
+
   const rows=r.withdrawals||[];
+
   el.innerHTML=rows.length?rows.map(x=>
-   `<div class="card"><p>ID: ${x.id}</p>
+   `<div class="card">
+   <p>ID: ${safe(x.id)}</p>
    <p>User: ${safe(x.telegram_id)}</p>
    <p>Amount: ৳${(Number(x.amount_paisa)/100).toFixed(2)}</p>
    <p>Method: ${safe(x.method)}</p>
-   <button onclick="review(${x.id},'approved')">Approve</button>
-   <button onclick="review(${x.id},'rejected')">Reject</button></div>`
+   <button class="action" onclick="review(${Number(x.id)},'approved')">Approve</button>
+   <button class="action secondary" onclick="review(${Number(x.id)},'rejected')">Reject</button>
+   </div>`
   ).join(""):"Pending request নেই";
- }catch(e){el.innerText=e.message;}
+
+ }catch(e){
+
+  el.innerText=e.message;
+ }
 }
 
 async function review(id,decision){
+
  try{
-  const r=await api("admin_review",{withdrawal_id:id,decision});
+
+  const r=await api("admin_review",{
+   withdrawal_id:id,
+   decision
+  });
+
   alert(r.result?.success?"Review completed":"Review failed");
+
   loadPending();
- }catch(e){alert(e.message);}
+
+ }catch(e){
+
+  alert(e.message);
+ }
 }
 
 function safe(value){
+
  return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
 login();
+
 </script>
+
 </body>
 </html>
