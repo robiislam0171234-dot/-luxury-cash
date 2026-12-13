@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>লাকি স্পিন হুইল</title>
+    <!-- টেলিগ্রাম মিনি অ্যাপ SDK (সঠিক লিংক) -->
+    <script src="https://telegram.org"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+            user-select: none;
+        }
+        body {
+            background-color: #f3f1f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        /* উপরের হেডার বাটনগুলো */
+        .top-bar {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .pill-btn {
+            background: #ffffff;
+            border: 1.5px solid #e2dcf5;
+            padding: 7px 16px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d264b;
+            box-shadow: 0 2px 6px rgba(74, 20, 140, 0.05);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        /* মূল কার্ড */
+        .main-card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border: 2px solid #d8cff7;
+            border-radius: 24px;
+            padding: 22px 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(74, 20, 140, 0.06);
+        }
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1f1a38;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #6b6584;
+            margin-bottom: 22px;
+        }
+        /* স্পিন হুইল কন্টেইনার */
+        .wheel-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* উপরের কালো তীর চিহ্ন */
+        .pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 24px solid #1a152e;
+            z-index: 10;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+        /* ঘূর্ণায়মান চাকা */
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #5112c2;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            /* ছবির ৪টি রঙের কোয়াড্রেন্ট */
+            background: conic-gradient(
+                #4b13b8 0deg 90deg,     /* উপরে ডানে: ৳১ */
+                #ffdf1e 90deg 180deg,   /* নিচে ডানে: ৳২ */
+                #8052e8 180deg 270deg,  /* নিচে বামে: ৳৩ */
+                #3a0e96 270deg 360deg   /* উপরে বামে: ৳৪ */
+            );
+            box-shadow: 0 5px 15px rgba(58, 14, 150, 0.25);
+        }
+        /* চাকার ভেতরের লেখা */
+        .segment-text {
+            position: absolute;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .t1 { top: 48px; right: 52px; transform: rotate(45deg); }
+        .t2 { bottom: 48px; right: 52px; transform: rotate(135deg); color: #222; }
+        .t3 { bottom: 48px; left: 52px; transform: rotate(225deg); }
+        .t4 { top: 48px; left: 52px; transform: rotate(315deg); }
+
+        /* চাকার মাঝখানের সাদা বৃত্ত */
+        .center-circle {
+            position: absolute;
+            width: 54px;
+            height: 54px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #3a0e96;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+        /* নিচের ছোট ব্যাজগুলো (৳১ ৳২ ৳৩ ৳৪) */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            background: #f5f2fc;
+            border: 1px solid #dfd7f7;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #3d3561;
+        }
+        /* অ্যাকশন বাটন */
+        .spin-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #5e17eb, #3a0e96);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(94, 23, 235, 0.3);
+            transition: 0.2s;
+        }
+        .spin-btn:active {
+            transform: scale(0.98);
+        }
+        .spin-btn:disabled {
+            background: #e5e7eb;
+            color: #8c919e;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- উপরের নেভিগেশন ও স্পিন কাউন্টার -->
+    <div class="top-bar">
+        <button class="pill-btn" onclick="goHome()">← হোম পেজ</button>
+        <div class="pill-btn">⚡ বাকি স্পিন: <span id="spinCount">২ / ২</span></div>
+    </div>
+
+    <!-- মেইন স্পিন কার্ড -->
+    <div class="main-card">
+        <div class="title">🎡 লাকি স্পিন হুইল</div>
+        <div class="subtitle">চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</div>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="segment-text t1">৳১</div>
+                <div class="segment-text t2">৳২</div>
+                <div class="segment-text t3">৳৩</div>
+                <div class="segment-text t4">৳৪</div>
+            </div>
+            <div class="center-circle">৳</div>
+        </div>
+
+        <div class="badges">
+            <div class="badge">৳১</div>
+            <div class="badge">৳২</div>
+            <div class="badge">৳৩</div>
+            <div class="badge">৳৪</div>
+        </div>
+
+        <button class="spin-btn" id="spinBtn" onclick="startSpin()">স্পিন করুন</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        if (tg) {
+            tg.expand(); // মিনি অ্যাপ ফুল স্ক্রিন করবে
+        }
+
+        const maxSpins = 2;
+        let spinsLeft = maxSpins;
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // বাংলা সংখ্যায় কনভার্ট করার ফাংশন
+        function toBanglaNum(num) {
+            const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return num.toString().replace(/\d/g, d => banglaDigits[d]);
+        }
+
+        // UI আপডেট ফাংশন
+        function updateUI() {
+            document.getElementById('spinCount').innerText = `${toBanglaNum(spinsLeft)} / ${toBanglaNum(maxSpins)}`;
+            const btn = document.getElementById('spinBtn');
+            if (spinsLeft <= 0) {
+                btn.disabled = true;
+                btn.innerText = "🕒 আজকের লিমিট শেষ";
+            }
+        }
+
+        // স্পিন শুরু করার ফাংশন
+        function startSpin() {
+            if (isSpinning || spinsLeft <= 0) return;
+            isSpinning = true;
+            
+            const btn = document.getElementById('spinBtn');
+            btn.disabled = true;
+            btn.innerText = "চাকা ঘুরছে...";
+
+            // ৪টি পুরস্কারের লিস্ট (0: ৳১, 1: ৳২, 2: ৳৩, 3: ৳৪)
+            const prizes =;
+            const randomIndex = Math.floor(Math.random() * prizes.length);
+            const wonAmount = prizes[randomIndex];
+
+            // কোন ডিগ্রিতে থামবে তার সঠিক হিসাব
+            const targetAngles =; 
+            const extraSpins = 360 * 5; // ৫ বার পুরো ঘুরবে
+            const finalAngle = extraSpins + targetAngles[randomIndex];
+            
+            currentRotation += finalAngle - (currentRotation % 360);
+            document.getElementById('wheel').style.transform = `rotate(${currentRotation}deg)`;
+
+            // ৪ সেকেন্ড পর রেজাল্ট দেখাবে
+            setTimeout(() => {
+                isSpinning = false;
+                spinsLeft--;
+                
+                // টেলিগ্রাম পপ-আপ বা ব্রাউজার অ্যালার্ট
+                if (tg && tg.showAlert) {
+                    tg.showAlert(`অভিনন্দন! আপনি ৳${toBanglaNum(wonAmount)} বোনাস জিতেছেন!`);
+                } else {
+                    alert(`অভিনন্দন! আপনি ৳${toBanglaNum(wonAmount)} বোনাস জিতেছেন!`);
+                }
+
+                if (spinsLeft > 0) {
+                    btn.disabled = false;
+                    btn.innerText = "স্পিন করুন";
+                }
+                updateUI();
+            }, 4100);
+        }
+
+        // হোম পেজে ফিরে যাওয়ার ফাংশন
+        function goHome() {
+            window.location.href = "index.html"; // আপনার মেইন হোম পেজের ফাইলের নাম দিন
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
