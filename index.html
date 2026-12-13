@@ -230,6 +230,40 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .round-notice{width:53px;height:53px}
  .avatar{width:68px;height:68px}
 }
+ /* নতুন ওয়ালেট ডিজাইন CSS */
+.w-card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 16px #0000000a;border:1px solid #ece8f6}
+.w-top-badges{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.w-badge-gray{background:#f3f4f6;color:#374151;font-size:12px;font-weight:bold;padding:6px 12px;border-radius:20px}
+.w-badge-teal{background:#e6f7f4;color:#0d9488;font-size:12px;font-weight:bold;padding:6px 12px;border-radius:20px}
+.w-big-bal{font-size:32px;font-weight:900;color:#1f2937;margin:10px 0 14px}
+.w-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.w-stat-box{border:1px solid #e5e7eb;border-radius:14px;padding:12px;background:#fafafa}
+.w-stat-label{font-size:12px;color:#6b7280;margin:0}
+.w-stat-val{font-size:16px;font-weight:900;color:#111827;margin:4px 0 0}
+
+.w-notice-yellow{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#78350f;font-weight:bold;line-height:1.5;margin:14px 0}
+
+.w-sec-title{font-size:15px;font-weight:900;color:#1f2937;margin:14px 0 10px;display:flex;align-items:center;gap:6px}
+.w-method-card{position:relative;background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.w-method-card.selected{border:2px solid #16a085;background:#f8fffd}
+.w-check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:#16a085;color:#fff;font-size:12px;font-weight:bold;display:none;align-items:center;justify-content:center}
+.w-method-card.selected .w-check{display:flex}
+.w-icon-bkash{width:56px;height:56px;border-radius:14px;background:#1ea88f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:8px}
+.w-icon-nagad{width:56px;height:56px;border-radius:14px;border:1px solid #fee2e2;color:#f15a24;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;margin-bottom:8px}
+
+.w-limit-bar{display:flex;justify-content:space-between;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:bold;color:#374151;margin-bottom:14px}
+.w-limit-pill{background:#fff;padding:5px 10px;border-radius:8px;box-shadow:0 1px 3px #0000000d}
+.w-label{display:block;font-size:13px;font-weight:bold;color:#374151;margin-bottom:4px}
+.w-input{width:100%;padding:13px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;font-size:15px;font-weight:bold;margin:0 0 12px}
+.w-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.w-quick-btn{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;font-size:13px;font-weight:bold;color:#374151}
+.w-submit-btn{width:100%;border:0;border-radius:13px;background:#f59e0b;color:#fff;padding:14px;font-size:15px;font-weight:900;box-shadow:0 4px 12px #f59e0b40}
+
+.w-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.w-tab{border:0;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:bold;background:#f3f4f6;color:#4b5563;white-space:nowrap}
+.w-tab.active{background:#16a085;color:#fff}
+.w-hist-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #f3f4f6;font-size:13px}
+
 </style>
 </head>
 
@@ -395,28 +429,86 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <p id="inviteMsg" class="message"></p>
  </div>
 </section>
-
+ 
 <section id="wallet" class="page">
- <div class="card" style="background:#512dbb;color:white;text-align:center">
-  <h3>💰 MY WALLET</h3>
-  <h1 id="walletBalance">৳0.00</h1>
-  <p>Available Balance</p>
+<!-- ১. ব্যালেন্স কার্ড -->
+ <div class="w-card">
+  <div class="w-top-badges">
+   <span class="w-badge-gray">🛡️ আজকের কাজ ওয়ালেট</span>
+   <span class="w-badge-teal">✔ ফ্রি চার্জ</span>
+  </div>
+  <div class="w-big-bal" id="walletBalance">৳0.00</div>
+  <div class="w-grid-2">
+   <div class="w-stat-box">
+    <p class="w-stat-label">পেন্ডিং উইথড্র</p>
+    <p class="w-stat-val" id="pendingWithdraw">৳0.00</p>
+   </div>
+   <div class="w-stat-box">
+    <p class="w-stat-label">মোট সফল ক্যাশআউট</p>
+    <p class="w-stat-val" id="successCashout">৳0.00</p>
+   </div>
+  </div>
  </div>
- <div class="card">
-  <h2>💳 Withdraw</h2>
-  <p>Minimum Withdrawal: ৳55</p>
-  <input id="amount" type="number" min="55" step="0.01" placeholder="Amount in BDT">
-  <select id="method">
-   <option value="bkash">bKash</option>
-   <option value="nagad">Nagad</option>
-  </select>
-  <input id="accountNumber" type="tel" placeholder="Payment account number">
-  <button class="action" onclick="withdraw()">Submit Withdrawal Request</button>
-  <p id="withdrawMsg" class="message"></p>
+
+ <!-- ২. হলুদ নোটিশ বক্স -->
+ <div class="w-notice-yellow">
+  <span style="font-size:18px">📢</span>
+  <span>উইথড্র করার ২৪ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন 🎁 উইথড্র টাকার পরিমাণ থেকে 5 টাকা চার্জ কাটা হবে ✅</span>
  </div>
- <div class="card">
-  <button class="action secondary" onclick="openPage('history')">📜 Transaction History</button>
+
+ <!-- ৩. পেমেন্ট মেথড কার্ড (বিকাশ ও নগদ) -->
+ <div class="w-sec-title">💳 পেমেন্ট মেথড</div>
+ <div class="w-grid-2">
+  <div id="methodCardBkash" class="w-method-card selected" onclick="selectPayMethod('bkash')">
+   <span class="w-check">✓</span>
+   <div class="w-icon-bkash">🚀</div>
+   <b style="color:#16a085;font-size:14px">বিকাশ</b>
+  </div>
+  <div id="methodCardNagad" class="w-method-card" onclick="selectPayMethod('nagad')">
+   <span class="w-check">✓</span>
+   <div class="w-icon-nagad">নগদ</div>
+   <b style="color:#f15a24;font-size:14px">নগদ</b>
+  </div>
  </div>
+
+ <!-- ৪. উইথড্র ফর্ম (আপনার আসল ID সহ) -->
+ <div class="w-card">
+  <div class="w-limit-bar">
+   <span class="w-limit-pill">📑 টাস্ক: ২/২</span>
+   <span class="w-limit-pill">📅 দৈনিক লিমিট: ৩ বার</span>
+  </div>
+
+  <!-- আপনার আগের JS কোডের জন্য লুকানো method ফিল্ড -->
+  <input type="hidden" id="method" value="bkash">
+
+  <label class="w-label" id="accLabel">বিকাশ পার্সোনাল নম্বর</label>
+  <input id="accountNumber" class="w-input" type="tel" placeholder="বিকাশ নম্বর লিখুন">
+
+  <label class="w-label">উত্তোলন পরিমাণ (সর্বনিম্ন ৳৫৫)</label>
+  <input id="amount" class="w-input" type="number" min="55" step="0.01" value="55" placeholder="টাকার পরিমাণ লিখুন">
+
+  <div class="w-quick-grid">
+   <button type="button" class="w-quick-btn" onclick="document.getElementById('amount').value=55">৳৫৫</button>
+   <button type="button" class="w-quick-btn" onclick="document.getElementById('amount').value=100">৳১০০</button>
+   <button type="button" class="w-quick-btn" onclick="setAllBalance()">সব টাকা</button>
+  </div>
+
+  <button type="button" class="w-submit-btn" onclick="withdraw()">ক্যাশআউট করুন →</button>
+  <p id="withdrawMsg" class="message" style="margin-top:10px;text-align:center;font-weight:bold"></p>
+ </div>
+
+ <!-- ৫. লেনদেন হিস্ট্রি (নিচেই ফিল্টারসহ) -->
+ <div class="w-card">
+  <div class="w-sec-title" style="margin-top:0">🕒 লেনদেন হিস্ট্রি</div>
+  <div class="w-tabs">
+   <button type="button" class="w-tab active" onclick="filterWalletHistory('all', this)">সব</button>
+   <button type="button" class="w-tab" onclick="filterWalletHistory('approved', this)">সফল</button>
+   <button type="button" class="w-tab" onclick="filterWalletHistory('pending', this)">পেন্ডিং</button>
+   <button type="button" class="w-tab" onclick="filterWalletHistory('rejected', this)">বাতিল</button>
+  </div>
+  <div id="walletHistoryBox" class="small">লোড হচ্ছে...</div>
+ </div>
+
 </section>
 
 <section id="profile" class="page">
@@ -463,7 +555,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <section id="quiz" class="page">
  <div class="card">
-  <h2>🧮 মাথা কুইজ</h2>
+  <h2>🧮 ম্যাথ কুইজ</h2>
   <p>গণিতের প্রশ্নের সঠিক উত্তর নির্বাচন করো।</p>
   <div class="notice"><b id="quizProgress">প্রশ্ন ১ / ৩</b></div>
   <h2 id="quizQuestion">48 + 97 = কত?</h2>
@@ -1136,6 +1228,86 @@ async function startApp(){
 updateClock();
 setInterval(updateClock,30000);
 startApp();
+ let cachedWithdrawals = [];
+
+function selectPayMethod(type) {
+ const methodInput = document.getElementById("method");
+ if (methodInput) methodInput.value = type;
+
+ document.getElementById("methodCardBkash").classList.toggle("selected", type === "bkash");
+ document.getElementById("methodCardNagad").classList.toggle("selected", type === "nagad");
+
+ const isBkash = type === "bkash";
+ document.getElementById("accLabel").textContent = isBkash ? "বিকাশ পার্সোনাল নম্বর" : "নগদ পার্সোনাল নম্বর";
+ document.getElementById("accountNumber").placeholder = isBkash ? "বিকাশ নম্বর লিখুন" : "নগদ নম্বর লিখুন";
+}
+
+function setAllBalance() {
+ const paisa = Number(account?.balance_paisa) || 0;
+ document.getElementById("amount").value = (paisa / 100).toFixed(2);
+}
+
+async function loadWalletStatsAndHistory() {
+ const box = document.getElementById("walletHistoryBox");
+ try {
+  const data = await api("history");
+  const list = (data.transactions || []).filter(t => t.type === "withdraw" || t.type === "withdrawal");
+  cachedWithdrawals = list;
+
+  let pendingPaisa = 0;
+  let successPaisa = 0;
+
+  list.forEach(item => {
+   const amt = Math.abs(Number(item.amount_paisa || (item.amount * 100) || 0));
+   if (item.status === "pending") pendingPaisa += amt;
+   if (item.status === "approved" || item.status === "completed" || item.status === "success") successPaisa += amt;
+  });
+
+  document.getElementById("pendingWithdraw").textContent = "৳" + (pendingPaisa / 100).toFixed(2);
+  document.getElementById("successCashout").textContent = "৳" + (successPaisa / 100).toFixed(2);
+  renderWalletHistory(list);
+ } catch (e) {
+  if (box) box.textContent = "কোনো লেনদেন পাওয়া যায়নি";
+ }
+}
+
+function filterWalletHistory(status, btn) {
+ document.querySelectorAll(".w-tab").forEach(b => b.classList.remove("active"));
+ if (btn) btn.classList.add("active");
+
+ if (status === "all") return renderWalletHistory(cachedWithdrawals);
+ const filtered = cachedWithdrawals.filter(item => {
+  if (status === "approved") return ["approved", "completed", "success"].includes(item.status);
+  if (status === "rejected") return ["rejected", "cancelled", "failed"].includes(item.status);
+  return item.status === status;
+ });
+ renderWalletHistory(filtered);
+}
+
+function renderWalletHistory(list) {
+ const box = document.getElementById("walletHistoryBox");
+ if (!box) return;
+ if (!list.length) {
+  box.innerHTML = '<p style="text-align:center;padding:12px 0;color:#858096">কোনো লেনদেন পাওয়া যায়নি</p>';
+  return;
+ }
+ box.innerHTML = list.map(item => {
+  const taka = (Math.abs(Number(item.amount_paisa || (item.amount * 100) || 0)) / 100).toFixed(2);
+  const date = new Date(item.created_at).toLocaleDateString("bn-BD");
+  return `<div class="w-hist-item">
+   <div><b>${(item.method || "Withdraw").toUpperCase()}</b><br><span class="small">${date}</span></div>
+   <div style="text-align:right"><b>৳${taka}</b><br><span class="small">${item.status || "pending"}</span></div>
+  </div>`;
+ }).join("");
+}
+
+// ওয়ালেট পেজ ওপেন হলেই হিস্ট্রি ও ব্যালেন্স আপডেট হবে
+const _origOpenPage = openPage;
+openPage = function(id) {
+ _origOpenPage(id);
+ if (id === "wallet") loadWalletStatsAndHistory();
+};
+
 </script>
 </body>
 </html>
