@@ -1132,9 +1132,35 @@ async function startApp(){
   console.error("App login error:",error);
  }
 }
+ // সব বাটনের ফাংশন সরাসরি ব্রাউজারে চালু করা
+Object.assign(window, {
+  openPage,
+  claimDaily,
+  copyReferral,
+  withdraw,
+  loadHistory,
+  loadLeaderboard,
+  loadDailyStatus,
+  loadTasks,
+  nextQuiz,
+  resetQuiz,
+  renderQuiz,
+  refreshAccount,
+  showReferralInfo
+});
 
+// JavaScript-এর কোনো সমস্যা হলে দেখাবে
+window.addEventListener("error", function(event) {
+  console.error("JavaScript Error:", event.message);
+  const status = document.getElementById("status");
+  if (status) {
+    status.textContent = "অ্যাপের সমস্যা: " + event.message;
+  }
+});
+
+// অ্যাপ চালু
 updateClock();
-setInterval(updateClock,30000);
+setInterval(updateClock, 30000);
 startApp();
 </script>
 </body>
