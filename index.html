@@ -1137,5 +1137,121 @@ updateClock();
 setInterval(updateClock,30000);
 startApp();
 </script>
+ <script>
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+    .notice-banner{background:#fff8dc;border:1.5px solid #f5d76e;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin:14px 0 18px;font-size:13px;font-weight:bold;color:#7a5901;line-height:1.4}
+    .notice-banner span.icon{font-size:24px}
+    .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 20px}
+    .method-card{background:white;border:2px solid #e6e1f2;border-radius:18px;padding:18px 12px;text-align:center;position:relative;cursor:pointer;transition:.2s}
+    .method-card.selected{border-color:#3a1c96;background:#fbf9ff;box-shadow:0 4px 14px #3a1c961a}
+    .method-card .check-badge{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#3a1c96;color:white;font-size:13px;display:none;align-items:center;justify-content:center}
+    .method-card.selected .check-badge{display:flex}
+    .method-logo{width:64px;height:64px;border-radius:14px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+    .bkash-logo{background:#e2136e;color:white}
+    .nagad-logo{background:#f7941d;color:white}
+    .method-name{font-size:16px;font-weight:900;color:#25213a}
+    .req-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .req-pill{border:1.5px solid #d5cef0;background:#faf8ff;border-radius:25px;padding:7px 13px;font-size:12px;font-weight:bold;color:#35198c;display:inline-flex;align-items:center;gap:5px}
+    .input-label{font-size:14px;font-weight:900;color:#25213a;margin:12px 0 6px;display:block}
+    .input-box{display:flex;align-items:center;border:1.5px solid #dcd6ec;border-radius:14px;background:#faf9fd;padding:0 14px;margin-bottom:14px}
+    .input-box span{font-size:18px;font-weight:bold;color:#512dbb;margin-right:8px}
+    .input-box input{border:0;background:transparent;padding:14px 0;margin:0;outline:none;font-size:16px;font-weight:bold;color:#25213a;width:100%}
+    .quick-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+    .amt-chip{border:1.5px solid #dcd6ec;background:white;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:900;color:#35198c}
+    .cashout-btn{width:100%;border:0;background:linear-gradient(135deg,#ffc82c,#f5b000);color:#422c00;padding:16px;border-radius:16px;font-size:17px;font-weight:900;box-shadow:0 5px 15px #f5b00045}
+  `;
+  document.head.appendChild(style);
+
+  const walletSection = document.getElementById('wallet');
+  if (walletSection) {
+    const currentBal = document.getElementById('walletBalance')?.textContent || '৳0.00';
+    walletSection.innerHTML = `
+      <div class="notice-banner">
+        <span class="icon">📢</span>
+        <div>উইথড্র করার ২৪ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন 🎁 উইথড্র টাকার পরিমাণ থেকে 5 টাকা চার্জ কাটা হবে ✅</div>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg,#542db8,#3c169c);color:white;display:flex;justify-content:space-between;align-items:center;padding:16px 20px">
+        <div>
+          <div style="font-size:13px;opacity:.85">বর্তমান ব্যালেন্স</div>
+          <div id="walletBalance" style="font-size:28px;font-weight:900">${currentBal}</div>
+        </div>
+        <button onclick="openPage('history')" style="border:0;background:#ffffff25;color:white;padding:9px 14px;border-radius:12px;font-weight:bold;font-size:12px">📜 হিস্ট্রি</button>
+      </div>
+
+      <div style="font-size:16px;font-weight:900;color:#25213a;margin-top:10px">💳 পেমেন্ট মেথড</div>
+      <div class="method-grid">
+        <div class="method-card selected" id="card-bkash" onclick="selectMethod('bkash')">
+          <div class="check-badge">✓</div>
+          <div class="method-logo bkash-logo">bKash</div>
+          <div class="method-name">বিকাশ</div>
+        </div>
+        <div class="method-card" id="card-nagad" onclick="selectMethod('nagad')">
+          <div class="check-badge">✓</div>
+          <div class="method-logo nagad-logo">নগদ</div>
+          <div class="method-name">নগদ</div>
+        </div>
+      </div>
+      <input type="hidden" id="method" value="bkash">
+
+      <div class="card">
+        <div class="req-badges">
+          <div class="req-pill">👥 রেফার: <span id="wRefCount">০</span>/১০ (লাগবে)</div>
+          <div class="req-pill">📋 টাস্ক: <span id="wTaskCount">১</span></div>
+          <div class="req-pill">📅 দৈনিক লিমিট: ৩ বার</div>
+        </div>
+
+        <label class="input-label" id="accountLabel">বিকাশ পার্সোনাল নম্বর</label>
+        <div class="input-box">
+          <span>📱</span>
+          <input id="accountNumber" type="tel" placeholder="বিকাশ নম্বর লিখুন">
+        </div>
+
+        <label class="input-label">উত্তোলন পরিমাণ (সর্বনিম্ন ৳৫৫)</label>
+        <div class="input-box">
+          <span>৳</span>
+          <input id="amount" type="number" min="55" step="0.01" value="55" placeholder="55">
+        </div>
+
+        <div class="quick-amounts">
+          <button type="button" class="amt-chip" onclick="setQuickAmount(55)">৳৫৫</button>
+          <button type="button" class="amt-chip" onclick="setQuickAmount(130)">৳১৩০</button>
+          <button type="button" class="amt-chip" onclick="setQuickAmount(500)">৳৫০০</button>
+          <button type="button" class="amt-chip" onclick="setAllAmount()">সব টাকা</button>
+        </div>
+
+        <button class="cashout-btn" id="withdrawBtn" onclick="withdraw()">ক্যাশআউট করুন</button>
+        <p id="withdrawMsg" class="message" style="text-align:center;margin-top:10px;font-weight:bold"></p>
+      </div>
+    `;
+  }
+})();
+
+window.selectMethod = function(method) {
+  document.getElementById("method").value = method;
+  document.querySelectorAll(".method-card").forEach(c => c.classList.remove("selected"));
+  document.getElementById("card-" + method).classList.add("selected");
+  const label = document.getElementById("accountLabel");
+  const input = document.getElementById("accountNumber");
+  if (method === "bkash") {
+    label.textContent = "বিকাশ পার্সোনাল নম্বর";
+    input.placeholder = "বিকাশ নম্বর লিখুন";
+  } else {
+    label.textContent = "নগদ পার্সোনাল নম্বর";
+    input.placeholder = "নগদ নম্বর লিখুন";
+  }
+};
+
+window.setQuickAmount = function(val) {
+  document.getElementById("amount").value = val;
+};
+
+window.setAllAmount = function() {
+  const paisa = (typeof account !== 'undefined' && account?.balance_paisa) ? Number(account.balance_paisa) : 0;
+  document.getElementById("amount").value = (paisa / 100).toFixed(2);
+};
+   </script>
 </body>
 </html>
