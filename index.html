@@ -423,16 +423,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
  </div>
 </section>
  
-<section id="wallet" class="page">
+ <section id="wallet" class="page">
  <!-- উপরের ব্যালেন্স কার্ড -->
  <div class="wallet-top-card">
   <div class="wallet-pills">
    <span class="w-pill">🛡️ আজকের কাজ ওয়ালেট</span>
    <span class="w-pill">✔️ ফ্রি চার্জ</span>
   </div>
-  
   <div class="main-bal-display" id="walletBalance">৳0.00</div>
-  
   <div class="stat-grid">
    <div class="stat-box">
     <p class="stat-label">পেন্ডিং উইথড্র</p>
@@ -451,19 +449,25 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <p>উইথড্র করার ২৪ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন 🎁 উইথড্র টাকার পরিমাণ থেকে 5 টাকা চার্জ কাটা হবে ✅</p>
  </div>
 
- <!-- পেমেন্ট মেথড সিলেকশন -->
+ <!-- পেমেন্ট মেথড (বিকাশ ও নগদ লোগোসহ) -->
  <div class="method-title">💳 পেমেন্ট মেথড</div>
  <div class="method-grid">
   <div class="method-card selected" id="card-bkash" onclick="selectPaymentMethod('bkash')">
    <div class="check-badge">✓</div>
-   <div class="method-logo bkash-bg">bKash</div>
-   <div class="method-name">বিকাশ</div>
+   <!-- বিকাশ পাখি লোগো -->
+   <div class="method-logo bkash-bg">
+    <svg viewBox="0 0 64 64" width="38" height="38" fill="white">
+     <path d="M12 14 L36 26 L26 42 Z M36 26 L54 18 L42 36 Z M26 42 L42 36 L34 52 Z" opacity="0.95"/>
+    </svg>
+   </div>
+   <div class="method-name" style="color:#48289c">বিকাশ</div>
   </div>
   
   <div class="method-card" id="card-nagad" onclick="selectPaymentMethod('nagad')">
    <div class="check-badge">✓</div>
-   <div class="method-logo nagad-bg">নগদ</div>
-   <div class="method-name" style="color:#d97706">নগদ</div>
+   <!-- নগদ লোগো -->
+   <div class="method-logo nagad-bg" style="font-size:20px; letter-spacing:-0.5px;">নগদ</div>
+   <div class="method-name" style="color:#ea580c">নগদ</div>
   </div>
  </div>
  <input type="hidden" id="method" value="bkash">
@@ -477,12 +481,26 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </div>
 
   <label class="input-label" id="numberLabel">বিকাশ পার্সোনাল নম্বর</label>
-  <input id="accountNumber" type="tel" placeholder="01XXXXXXXXX">
+  <div class="input-wrapper">
+   <span class="input-icon">📱</span>
+   <input id="accountNumber" type="tel" placeholder="বিকাশ নম্বর লিখুন">
+  </div>
 
-  <label class="input-label">টাকার পরিমাণ (সর্বনিম্ন ৳55)</label>
-  <input id="amount" type="number" min="55" step="0.01" placeholder="55">
+  <label class="input-label">উত্তোলন পরিমাণ (সর্বনিম্ন ৳৫৫)</label>
+  <div class="input-wrapper">
+   <span class="input-icon">৳</span>
+   <input id="amount" type="number" min="55" step="0.01" value="55" placeholder="55">
+  </div>
 
-  <button class="action" onclick="withdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
+  <!-- কুইক অ্যামাউন্ট বাটন -->
+  <div class="quick-amounts">
+   <button type="button" class="q-btn" onclick="setQuickAmount(55)">৳৫৫</button>
+   <button type="button" class="q-btn" onclick="setQuickAmount(130)">৳১৩০</button>
+   <button type="button" class="q-btn" onclick="setQuickAmount(500)">৳৫০০</button>
+   <button type="button" class="q-btn" onclick="setQuickAmount('all')">সব টাকা</button>
+  </div>
+
+  <button class="yellow-cashout-btn" onclick="withdraw()">ক্যাশআউট করুন</button>
   <p id="withdrawMsg" class="message"></p>
  </div>
 
@@ -1220,7 +1238,8 @@ Object.assign(window, {
   Appbody>
    refreshAccount,
   showReferralInfo,
-  selectPaymentMethod
+  selectPaymentMethod,
+  setQuickAmount
 });
 
 // JavaScript-এর কোনো সমস্যা হলে দেখাবে
@@ -1250,7 +1269,17 @@ function selectPaymentMethod(methodName) {
     label.textContent = "বিকাশ পার্সোনাল নম্বর";
   } else {
     label.textContent = "নগদ পার্সোনাল নম্বর";
-  }
-}
-</script>
-</html>
+  }function setQuickAmount(val) {
+  const amtInput = document.getElementById("amount");
+  if (val === "all") {
+    const bal = (Number(account?.balance_paisa) || 0) / 100;
+    amtInput.value = bal > 0 ? bal.toFixed(2) : 55;
+  } else {
+    amtInput.value = val;
+   }
+		}
+		</script>
+		</body>
+		</html>
+
+
