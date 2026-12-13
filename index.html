@@ -1,1138 +1,1065 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#512dbb">
-<title>Luxury Life</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-<style>
-*{box-sizing:border-box}
-:root{--purple:#512dbb;--deep:#37129b;--light:#f5f2fc;--text:#25213a;--muted:#858096}
-body{margin:0;background:var(--light);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}
-button{font-family:inherit;cursor:pointer}
-
-header{height:166px;background:linear-gradient(135deg,#5933c2,#4720ad);color:white;position:relative;box-shadow:0 3px 12px #28105b25}
-.status{height:65px;padding:20px 35px;display:flex;justify-content:space-between;font-size:16px;font-weight:bold}
-.topbar{height:101px;display:flex;align-items:center;padding:0 25px;gap:25px}
-.close{font-size:32px;font-weight:300}
-.brand{font-size:27px;font-weight:900;flex:1}
-.header-menu{font-size:27px}
-
-.container{max-width:680px;margin:auto;padding:0 22px}
-.page{display:none}
-.page.active{display:block}
-
-.profile-strip{background:linear-gradient(120deg,#542db8,#4923ac);color:white;padding:19px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profile-left{display:flex;align-items:center;gap:12px}
-.avatar{width:82px;height:82px;border-radius:50%;border:4px solid #ffd23e;background:#ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:32px;flex-shrink:0;box-shadow:0 0 0 3px #ffffff55}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.profile-name{font-size:19px;font-weight:900;margin-bottom:8px}
-.balance-pill{border:0;border-radius:30px;background:white;color:#32128e;font-size:17px;font-weight:900;padding:10px 17px;white-space:nowrap}
-.notification-group{display:flex;gap:12px}
-.round-notice{width:65px;height:65px;border:0;border-radius:50%;background:#fff;color:#3c268c;font-size:28px;box-shadow:0 3px 10px #0002}
-
-/* LUXURY LIFE BLACK & WHITE BANNER */
-.banner{
- margin:5px 0 20px;
- height:190px;
- border-radius:20px;
- overflow:hidden;
- border:2px solid #bdbdbd;
- background:linear-gradient(135deg,#050505,#292929 50%,#080808);
- position:relative;
- color:white;
- box-shadow:0 6px 18px #0003;
-}
-.banner:before{
- content:"";
- position:absolute;
- inset:9px;
- border:1px solid #aaa;
- border-radius:13px;
-}
-.banner:after{
- content:"";
- position:absolute;
- width:180px;
- height:180px;
- border-radius:50%;
- border:1px solid #ffffff25;
- left:50%;
- top:50%;
- transform:translate(-50%,-50%);
-}
-.banner-content{
- position:absolute;
- inset:0;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- z-index:2;
-}
-.banner-logo{
- font-size:36px;
- font-weight:1000;
- letter-spacing:2px;
- color:#fff;
- text-shadow:2px 3px 8px #000;
-}
-.banner-decoration{
- position:absolute;
- color:#fff;
- font-size:25px;
- opacity:.35;
- z-index:1;
-}
-.d1{top:20px;left:25px}
-.d2{top:20px;right:25px}
-.d3{bottom:20px;left:25px}
-.d4{bottom:20px;right:25px}
-
-.card{background:white;border-radius:22px;padding:19px 16px;margin-bottom:20px;box-shadow:0 5px 25px #3820780d}
-.section-heading{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:23px}
-.active-pill{border:1px solid #d9d1ef;border-radius:25px;padding:7px 10px;font-size:11px;color:#5434a2;font-weight:normal}
-
-/* SMALL CASHBEE STYLE SERVICE BUTTONS */
-.grid{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:22px 5px;
-}
-.service{
- border:0;
- background:transparent;
- padding:0;
- display:flex;
- align-items:center;
- flex-direction:column;
- gap:6px;
- color:#29243a;
- font-size:11px;
- font-weight:900;
- min-width:0;
-}
-.service-icon{
- width:48px;
- height:48px;
- border-radius:14px;
- display:flex;
- align-items:center;
- justify-content:center;
- position:relative;
- border:1.5px solid white;
- box-shadow:0 3px 9px var(--glow),inset 0 2px 4px #ffffffbd;
-}
-.service-icon svg{width:23px;height:23px}
-.orange{background:linear-gradient(145deg,#fff5df,#ffe4a8);color:#df8a15;--glow:#ffb74d80}
-.blue{background:linear-gradient(145deg,#e9f8ff,#bdeaff);color:#249bd3;--glow:#4cbbe980}
-.purple{background:linear-gradient(145deg,#f4edff,#d9c5ff);color:#6735bd;--glow:#9d6cfa80}
-.red{background:linear-gradient(145deg,#fff0f1,#ffcbd0);color:#dc303b;--glow:#f35b6b80}
-.yellow{background:linear-gradient(145deg,#fff9e8,#ffe5a7);color:#d99d05;--glow:#edbd3c80}
-.hot,.new{
- position:absolute;
- right:-7px;
- top:-7px;
- border-radius:20px;
- padding:3px 5px;
- color:white;
- font-size:8px;
- font-weight:bold;
-}
-.hot{background:#ed4051}
-.new{background:#35118d}
-.service-label{white-space:nowrap}
-
-.daily-title{font-size:21px;font-weight:900;margin-bottom:23px}
-.daily-row{display:flex;align-items:center;gap:12px}
-.gift{font-size:37px}
-.daily-text{flex:1;font-size:14px;color:#777184;font-weight:bold}
-.daily-btn{background:#ffbd20;border:0;border-radius:35px;padding:12px 17px;color:#543800;font-weight:900}
-.days{display:flex;justify-content:space-between;gap:5px;margin-top:28px}
-.day{flex:1;height:55px;border:2px solid #ded8ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#30245b;background:white}
-.day.done{background:#4921b2;color:white;border-color:#4921b2}
-.day.last{border-color:#f0a900;color:#d99b00}
-
-.bottom-nav{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- height:78px;
- background:#fff;
- border-radius:23px 23px 0 0;
- display:flex;
- justify-content:space-around;
- align-items:center;
- z-index:100;
- box-shadow:0 -5px 20px #0000000c;
- padding-bottom:env(safe-area-inset-bottom);
-}
-.bottom-nav button{
- flex:1;
- border:0;
- background:transparent;
- color:#82958b;
- font-size:11px;
- font-weight:bold;
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:4px;
-}
-.bottom-nav svg{width:25px;height:25px}
-.bottom-nav button.active{color:#4921b2}
-.bottom-nav button.home-active{transform:translateY(-9px);color:#4921b2}
-.home-circle{
- width:76px;
- height:76px;
- border-radius:50%;
- background:#5124bd;
- border:6px solid white;
- display:flex;
- align-items:center;
- justify-content:center;
- box-shadow:0 4px 17px #6033c77a;
- color:white;
-}
-.home-circle svg{width:34px;height:34px}
-
-.action{width:100%;border:0;background:#512dbb;color:white;padding:14px;border-radius:13px;font-size:15px;font-weight:bold;margin:8px 0}
-.secondary{background:#eee8fc;color:#512dbb}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ded8ed;border-radius:13px;font-size:15px;background:white}
-.message{color:#512dbb;font-size:14px}
-.notice{padding:14px;background:#f4f0fc;border-radius:14px;margin:12px 0}
-.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.menu-card{border:0;background:#f3effc;border-radius:16px;padding:17px;color:#512dbb;font-weight:bold;font-size:14px}
-.menu-card span{display:block;font-size:25px;margin-bottom:8px}
-.floating-bot{position:fixed;right:10px;bottom:90px;width:59px;height:59px;border-radius:50%;background:#512dbb;border:4px solid white;color:white;font-size:25px;box-shadow:0 4px 15px #0003;z-index:90}
-.small{font-size:13px;color:#8b8598}
-button:disabled{opacity:.6;cursor:not-allowed}
-.task-card{background:#f7f4fc;border-radius:16px;padding:16px;margin:12px 0}
-.task-card h3{margin:0 0 8px;color:#392078}
-.task-card p{margin:7px 0;line-height:1.5}
-.task-meta{font-size:13px;color:#777184}
-.quiz-option{display:block;width:100%;padding:14px;margin:9px 0;border:1px solid #ded8ed;border-radius:12px;background:#f7f4fc;text-align:left;font-size:16px;color:#30245b}
-.quiz-option.selected{border:2px solid #512dbb;background:#eee8fc}
-.rank-row{display:flex;align-items:center;gap:12px;padding:13px;background:#f7f4fc;border-radius:14px;margin:9px 0}
-
-@media(max-width:380px){
- .container{padding:0 13px}
- .service-icon{width:44px;height:44px;border-radius:13px}
- .service-icon svg{width:21px;height:21px}
- .service{font-size:10px}
- .grid{gap:20px 3px}
- .banner{height:165px}
- .banner-logo{font-size:29px}
- .brand{font-size:22px}
- .round-notice{width:53px;height:53px}
- .avatar{width:68px;height:68px}
-}
-</style>
-</head>
-
-<body>
-<header>
- <div class="status"><span id="clock">10:15 AM</span><span>◈ 4G ▰</span></div>
- <div class="topbar"><span class="close">×</span><div class="brand">LUXURY LIFE 🧩</div><span class="header-menu">⌄　⋮</span></div>
-</header>
-
-<div class="profile-strip">
- <div class="container profile-left">
-  <div class="avatar" id="homeAvatar">👤</div>
-  <div style="flex:1;min-width:0">
-   <div class="profile-name" id="homeName">Welcome</div>
-   <button class="balance-pill" onclick="openPage('wallet')">৳　ব্যালেন্স দেখুন</button>
-  </div>
-  <div class="notification-group">
-   <button class="round-notice" onclick="openPage('notifications')">🔔</button>
-   <button class="round-notice" onclick="openPage('notifications')">♧</button>
-  </div>
- </div>
-</div>
-
-<main class="container">
-
-<section id="home" class="page active">
- <div class="banner">
-  <div class="banner-decoration d1">✦</div>
-  <div class="banner-decoration d2">✧</div>
-  <div class="banner-decoration d3">✧</div>
-  <div class="banner-decoration d4">✦</div>
-  <div class="banner-content">
-   <div class="banner-logo">LUXURY LIFE</div>
-  </div>
- </div>
-
- <div class="card">
-  <div class="section-heading"><span>👑 আর্নিং সার্ভিসেস</span><span class="active-pill">● ২৪/৭ সক্রিয়</span></div>
-  <div class="grid">
-
-   <button class="service" onclick="openPage('quiz')">
-    <span class="service-icon orange">
-     <span class="hot">HOT</span>
-     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5">
-      <rect x="10" y="5" width="28" height="38" rx="5"/>
-      <rect x="16" y="11" width="16" height="7" rx="1" fill="currentColor"/>
-      <path d="M17 25h2m5 0h2m5 0h1M17 32h2m5 0h2m5 0h1M17 39h2m5 0h2"/>
-     </svg>
-    </span>
-    <span class="service-label">মাথা কুইজ</span>
-   </button>
-
-   <button class="service" onclick="openPage('telegram')">
-    <span class="service-icon blue">
-     <svg viewBox="0 0 48 48" fill="currentColor">
-      <circle cx="24" cy="24" r="20" opacity=".15"/>
-      <path d="M39 10 33 37c-.4 2-1.5 2-3 1l-9-7-5 5c-.5.5-1 .8-2 .8l1-9L32 13c1-.8-.2-1.1-1-.5L11 25l-8-3c-2-.7-2-2 .4-3L37 6c2-.6 3 .5 2 4z"/>
-     </svg>
-    </span>
-    <span class="service-label">টেলিগ্রাম</span>
-   </button>
-
-   <button class="service" onclick="openPage('spin')">
-    <span class="service-icon purple">
-     <span class="new">NEW</span>
-     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5">
-      <circle cx="24" cy="25" r="17"/>
-      <circle cx="24" cy="25" r="7" fill="currentColor"/>
-      <path d="M24 8V4m-5 0h10M24 25 36 14M24 25 11 14M24 25v17"/>
-     </svg>
-    </span>
-    <span class="service-label">লাকি স্পিন</span>
-   </button>
-
-   <button class="service" onclick="openPage('video')">
-    <span class="service-icon red">
-     <svg viewBox="0 0 48 48" fill="currentColor">
-      <rect x="4" y="10" width="40" height="28" rx="8"/>
-      <path d="m20 17 12 7-12 7z" fill="white"/>
-     </svg>
-    </span>
-    <span class="service-label">ভিডিও</span>
-   </button>
-
-   <button class="service" onclick="openPage('search')">
-    <span class="service-icon purple">
-     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5">
-      <circle cx="24" cy="24" r="19"/>
-      <path d="M5 24h38M24 5c-12 12-12 26 0 38M24 5c12 12 12 26 0 38M8 14h32M8 34h32"/>
-     </svg>
-    </span>
-    <span class="service-label">ওয়েব সার্চ</span>
-   </button>
-
-   <button class="service" onclick="openPage('scratch')">
-    <span class="service-icon purple">
-     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">
-      <rect x="5" y="12" width="38" height="25" rx="5"/>
-      <rect x="12" y="18" width="24" height="13" rx="2"/>
-     </svg>
-    </span>
-    <span class="service-label">স্ক্র্যাচ</span>
-   </button>
-
-   <button class="service" onclick="openPage('invite')">
-    <span class="service-icon orange">
-     <svg viewBox="0 0 48 48" fill="currentColor">
-      <circle cx="18" cy="15" r="8"/>
-      <path d="M3 39c0-8 6-13 15-13s15 5 15 13v3H3z"/>
-      <path d="M37 14v14m-7-7h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-     </svg>
-    </span>
-    <span class="service-label">ইনভাইট</span>
-   </button>
-
-   <button class="service" onclick="openPage('leaderboard')">
-    <span class="service-icon yellow">
-     <svg viewBox="0 0 48 48" fill="currentColor">
-      <path d="M14 5h20v7h9v6c0 9-6 13-14 14v6h7v5H12v-5h7v-6C11 31 5 27 5 18v-6h9zm-5 12c0 5 2 8 7 9l-1-9zm30 0h-6l-1 9c5-1 7-4 7-9z"/>
-     </svg>
-    </span>
-    <span class="service-label">লিডারবোর্ড</span>
-   </button>
-
-  </div>
- </div>
-
- <div class="card">
-  <div class="daily-title">৭ দিনের ডেইলি রিওয়ার্ড</div>
-  <div class="daily-row">
-   <div class="gift">🎁</div>
-   <div class="daily-text">
-    <span id="dailyStatus">আজকের বোনাস নেওয়া হয়নি</span>
-    <p class="small">প্রতিদিন রিওয়ার্ড সংগ্রহ করুন</p>
-   </div>
-   <button class="daily-btn" onclick="openPage('daily')">✓ সংগ্রহ</button>
-  </div>
-  <div class="days" id="days">
-   <div class="day">১</div><div class="day">২</div><div class="day">৩</div>
-   <div class="day">৪</div><div class="day">৫</div><div class="day">৬</div>
-   <div class="day last">👑</div>
-  </div>
- </div>
-</section>
-
-<section id="daily" class="page">
- <div class="card">
-  <h2>🎁 Daily Reward</h2>
-  <p>প্রতিদিনের রিওয়ার্ড সার্ভারের নিয়ম অনুযায়ী দেওয়া হবে।</p>
-  <button class="action" onclick="claimDaily()">Collect Daily Reward</button>
-  <p id="dailyMsg" class="message"></p>
- </div>
-</section>
-
-<section id="invite" class="page">
- <div class="card">
-  <h2>👥 Invite Friends</h2>
-  <p>তোমার Referral Code:</p>
-  <h2 id="refCode">লোড হচ্ছে...</h2>
-  <button class="action" onclick="copyReferral()">🔗 Copy Referral Link</button>
-  <div class="notice">সফল আমন্ত্রণ: <b id="refCount">--</b></div>
-  <p class="small">রেফারেল পুরস্কার সার্ভারের নিয়ম অনুযায়ী যাচাই হবে।</p>
-  <p id="inviteMsg" class="message"></p>
- </div>
-</section>
-
-<section id="wallet" class="page">
- <div class="card" style="background:#512dbb;color:white;text-align:center">
-  <h3>💰 MY WALLET</h3>
-  <h1 id="walletBalance">৳0.00</h1>
-  <p>Available Balance</p>
- </div>
- <div class="card">
-  <h2>💳 Withdraw</h2>
-  <p>Minimum Withdrawal: ৳55</p>
-  <input id="amount" type="number" min="55" step="0.01" placeholder="Amount in BDT">
-  <select id="method">
-   <option value="bkash">bKash</option>
-   <option value="nagad">Nagad</option>
-  </select>
-  <input id="accountNumber" type="tel" placeholder="Payment account number">
-  <button class="action" onclick="withdraw()">Submit Withdrawal Request</button>
-  <p id="withdrawMsg" class="message"></p>
- </div>
- <div class="card">
-  <button class="action secondary" onclick="openPage('history')">📜 Transaction History</button>
- </div>
-</section>
-
-<section id="profile" class="page">
- <div class="card" style="text-align:center">
-  <div class="avatar" id="profileAvatar" style="margin:auto">👤</div>
-  <h2 id="profileName">My Profile</h2>
-  <h1 id="profileBalance">৳0.00</h1>
-  <p id="uid"></p>
-  <p id="status">Telegram login checking...</p>
- </div>
- <div class="card menu-grid">
-  <button class="menu-card" onclick="openPage('daily')"><span>🎁</span>Daily Reward</button>
-  <button class="menu-card" onclick="openPage('invite')"><span>👥</span>Invite Friends</button>
-  <button class="menu-card" onclick="openPage('wallet')"><span>💳</span>My Wallet</button>
-  <button class="menu-card" onclick="openPage('history')"><span>📜</span>History</button>
-  <button class="menu-card" onclick="openPage('leaderboard')"><span>🏆</span>Leaderboard</button>
- </div>
-</section>
-
-<section id="notifications" class="page">
- <div class="card">
-  <h2>🔔 Notifications</h2>
-  <div class="notice">🎉 Welcome to Luxury Life</div>
-  <div class="notice">💰 তোমার Wallet-এর আপডেট এখানে দেখতে পারবে।</div>
- </div>
-</section>
-
-<section id="history" class="page">
- <div class="card">
-  <h2>📜 Transaction History</h2>
-  <button class="action secondary" onclick="loadHistory()">Refresh History</button>
-  <div id="historyList">লোড হচ্ছে...</div>
- </div>
-</section>
-
-<section id="leaderboard" class="page">
- <div class="card">
-  <h2>🏆 Leaderboard</h2>
-  <p class="small">সর্বাধিক সফল আমন্ত্রণকারীরা এখানে দেখাবে।</p>
-  <button class="action secondary" onclick="loadLeaderboard()">রিফ্রেশ</button>
-  <div id="leaderboardList">লিডারবোর্ড লোড হচ্ছে...</div>
- </div>
-</section>
-
-<section id="quiz" class="page">
- <div class="card">
-  <h2>🧮 মাথা কুইজ</h2>
-  <p>গণিতের প্রশ্নের সঠিক উত্তর নির্বাচন করো।</p>
-  <div class="notice"><b id="quizProgress">প্রশ্ন ১ / ৩</b></div>
-  <h2 id="quizQuestion">48 + 97 = কত?</h2>
-  <div id="quizOptions"></div>
-  <p id="quizMsg" class="message"></p>
-  <button class="action" id="quizNext" onclick="nextQuiz()">পরের প্রশ্ন</button>
-  <button class="action secondary" onclick="resetQuiz()">আবার শুরু</button>
- </div>
-</section>
-
-<section id="telegram" class="page">
- <div class="card">
-  <h2>✈️ Telegram Tasks</h2>
-  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>
-  <button class="action secondary" onclick="loadTasks('telegram')">টাস্ক রিফ্রেশ</button>
-  <div id="telegramTasks">টাস্ক লোড হচ্ছে...</div>
- </div>
-</section>
-
-<section id="spin" class="page">
- <div class="card">
-  <h2>🎡 Lucky Spin</h2>
-  <div class="notice">এই ফিচারের জন্য নিরাপদ ও যাচাইযোগ্য সার্ভার ব্যবস্থা এখনো যুক্ত নেই। তাই এখানে ভাগ্যনির্ভর নগদ পুরস্কার বা ভুয়া ফল দেখানো হচ্ছে না।</div>
- </div>
-</section>
-
-<section id="video" class="page">
- <div class="card">
-  <h2>▶️ Video Tasks</h2>
-  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>
-  <button class="action secondary" onclick="loadTasks('video')">টাস্ক রিফ্রেশ</button>
-  <div id="videoTasks">টাস্ক লোড হচ্ছে...</div>
- </div>
-</section>
-
-<section id="search" class="page">
- <div class="card">
-  <h2>🌐 Web Search Tasks</h2>
-  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>
-  <button class="action secondary" onclick="loadTasks('search')">টাস্ক রিফ্রেশ</button>
-  <div id="searchTasks">টাস্ক লোড হচ্ছে...</div>
- </div>
-</section>
-
-<section id="scratch" class="page">
- <div class="card">
-  <h2>🎟️ Scratch Card</h2>
-  <div class="notice">এই ফিচারের জন্য সার্ভারে যাচাইযোগ্য ব্যবস্থা নেই। তাই ভাগ্যনির্ভর নগদ পুরস্কার দেখানো হচ্ছে না।</div>
- </div>
-</section>
-
-</main>
-
-<button class="floating-bot" onclick="openPage('notifications')">🤖</button>
-
-<nav class="bottom-nav">
- <button data-page="quiz" onclick="openPage('quiz')">
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
-   <path d="m5 13 3 3 6-7M20 13h22M5 26l3 3 6-7M20 26h22M5 39l3 3 6-7M20 39h22"/>
-  </svg>
-  কাজ
- </button>
-
- <button data-page="invite" onclick="openPage('invite')">
-  <svg viewBox="0 0 48 48" fill="currentColor">
-   <circle cx="18" cy="15" r="8"/>
-   <circle cx="34" cy="17" r="7"/>
-   <path d="M2 40c0-9 6-14 16-14s16 5 16 14v3H2z"/>
-   <path d="M32 27c9 0 14 5 14 13v3H36v-3c0-5-2-10-7-13z"/>
-  </svg>
-  রেফার
- </button>
-
- <button class="home-active active" data-page="home" onclick="openPage('home')">
-  <span class="home-circle">
-   <svg viewBox="0 0 48 48" fill="currentColor">
-    <path d="M4 23 24 5l20 18h-6v19H28V29h-8v13H10V23z"/>
-   </svg>
-  </span>
-  হোম
- </button>
-
- <button data-page="wallet" onclick="openPage('wallet')">
-  <svg viewBox="0 0 48 48" fill="currentColor">
-   <path d="M5 9h35a3 3 0 0 1 3 3v5H13a6 6 0 0 0 0 12h30v8a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z"/>
-   <path d="M13 20h32v7H13a3.5 3.5 0 0 1 0-7z"/>
-   <circle cx="17" cy="23.5" r="1.5" fill="white"/>
-  </svg>
-  ওয়ালেট
- </button>
-
- <button data-page="profile" onclick="openPage('profile')">
-  <svg viewBox="0 0 48 48" fill="currentColor">
-   <circle cx="24" cy="14" r="10"/>
-   <path d="M5 43c0-11 7-17 19-17s19 6 19 17z"/>
-  </svg>
-  প্রোফাইল
- </button>
-</nav>
-
-<script>
-"use strict";
-
-const FUNCTION_URL="https://ndbnnoevvskznunqgbha.supabase.co/functions/v1/clever-responder";
-const API_KEY="sb_publishable_J13PPY8HrlPH1CHOOS4Xbg_srEpf35N";
-
-const tg=window.Telegram?.WebApp;
-let initData="";
-let telegramUser=null;
-let account=null;
-let allTasks=[];
-let quizIndex=0;
-let quizAnswered=false;
-
-const quizQuestions=[
- {q:"48 + 97 = কত?",a:["135","145","155","165"],correct:"145"},
- {q:"√3 + √5 এর আনুমানিক মান কত?",a:["3.97","4.20","4.50","5.10"],correct:"3.97"},
- {q:"125 - 68 = কত?",a:["47","57","67","77"],correct:"57"}
-];
-
-function openPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const page=document.getElementById(id);
- if(page)page.classList.add("active");
-
- document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active","home-active"));
- const nav=document.querySelector('.bottom-nav button[data-page="'+id+'"]');
- if(nav){nav.classList.add("active");if(id==="home")nav.classList.add("home-active");}
-
- window.scrollTo({top:0,behavior:"smooth"});
-
- if(id==="history")loadHistory();
- if(id==="daily")loadDailyStatus();
- if(id==="invite")showReferralInfo();
- if(id==="leaderboard")loadLeaderboard();
- if(id==="telegram"||id==="video"||id==="search")loadTasks(id);
- if(id==="quiz")renderQuiz();
-}
-
-async function api(action,extra={}){
- if(!initData)throw new Error("Telegram Mini App থেকে খুলে লগইন করুন।");
-
- const response=await fetch(FUNCTION_URL,{
-  method:"POST",
-  headers:{"Content-Type":"application/json","apikey":API_KEY},
-  body:JSON.stringify({action,initData,...extra})
- });
-
- let data;
- try{data=await response.json();}
- catch{throw new Error("Server থেকে সঠিক উত্তর পাওয়া যায়নি।");}
-
- if(!response.ok||!data.success){
-  throw new Error(data.error||data.message||"রিকোয়েস্ট সম্পন্ন হয়নি।");
- }
- return data;
-}
-
-function showBalance(){
- if(!account)return;
- const paisa=Number(account.balance_paisa)||0;
- const amount="৳"+(paisa/100).toFixed(2);
-
- ["walletBalance","profileBalance"].forEach(id=>{
-  const el=document.getElementById(id);
-  if(el)el.textContent=amount;
- });
-}
-
-function showProfile(user={}){
- const name=user.first_name
-  ?user.first_name+(user.last_name?" "+user.last_name:"")
-  :user.username||"Telegram User";
-
- ["homeName","profileName"].forEach(id=>{
-  const el=document.getElementById(id);
-  if(el)el.textContent=name;
- });
-
- const uid=document.getElementById("uid");
- if(uid)uid.textContent="Telegram ID: "+(user.id||"");
-
- const status=document.getElementById("status");
- if(status)status.textContent="Telegram account connected";
-
- if(user.photo_url){
-  ["homeAvatar","profileAvatar"].forEach(id=>{
-   const el=document.getElementById(id);
-   if(el){
-    el.replaceChildren();
-    const img=document.createElement("img");
-    img.src=user.photo_url;
-    img.alt="Profile";
-    el.appendChild(img);
-   }
-  });
- }
- showReferralInfo();
-}
-
-function showReferralInfo(){
- const ref=document.getElementById("refCode");
- if(ref)ref.textContent=account?.referral_code||"রেফারেল কোড পাওয়া যায়নি";
-
- const count=document.getElementById("refCount");
- if(count){
-  const n=account?.referral_count??account?.successful_referrals??account?.total_referrals;
-  count.textContent=n===undefined?"--":String(n);
- }
-}
-
-function setMessage(id,message,isError=false){
- const el=document.getElementById(id);
- if(!el)return;
- el.textContent=message;
- el.style.color=isError?"#d83242":"#512dbb";
-}
-
-async function refreshAccount(){
- const data=await api("login");
- account=data.account||data.user||account;
- if(!account)throw new Error("Account information পাওয়া যায়নি।");
- showBalance();
- showProfile(telegramUser||data.user||{});
-}
-
-async function claimDaily(){
- const btn=document.querySelector("#daily .action");
- if(btn)btn.disabled=true;
- setMessage("dailyMsg","রিওয়ার্ড যাচাই হচ্ছে...");
-
- try{
-  const result=await api("daily_reward");
-  await refreshAccount();
-  setMessage("dailyMsg",result.message||"ডেইলি রিওয়ার্ডের রিকোয়েস্ট সফল হয়েছে।");
-  const status=document.getElementById("dailyStatus");
-  if(status)status.textContent="আজকের বোনাস সংগ্রহ করা হয়েছে";
-  await loadDailyStatus();
- }catch(error){
-  setMessage("dailyMsg",error.message,true);
- }finally{
-  if(btn)btn.disabled=false;
- }
-}
-
-async function loadDailyStatus(){
- try{
-  const data=await api("history");
-  const transactions=data.transactions||[];
-  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"});
-
-  const claimed=transactions.some(item=>{
-   if(item.type!=="daily_reward")return false;
-   return new Date(item.created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"})===today;
-  });
-
-  const status=document.getElementById("dailyStatus");
-  if(status)status.textContent=claimed?"আজকের বোনাস সংগ্রহ করা হয়েছে":"আজকের বোনাস নেওয়া হয়নি";
- }catch(error){
-  console.log("Daily status:",error.message);
- }
-}
-
-async function copyReferral(){
- const code=account?.referral_code;
- if(!code){alert("রেফারেল কোড পাওয়া যায়নি");return;}
-
- const link="https://t.me/Luxury_X_bot?start="+encodeURIComponent(code);
-
- try{
-  if(navigator.clipboard&&window.isSecureContext){
-   await navigator.clipboard.writeText(link);
-  }else{
-   const input=document.createElement("textarea");
-   input.value=link;
-   document.body.appendChild(input);
-   input.select();
-   document.execCommand("copy");
-   input.remove();
-  }
-  alert("রেফারেল লিংক কপি হয়েছে!");
- }catch(error){
-  alert("লিংক কপি করা যায়নি: "+error.message);
- }
-}
-
-async function withdraw(){
- const amountInput=document.getElementById("amount");
- const method=document.getElementById("method").value;
- const accountNumber=document.getElementById("accountNumber").value.trim();
- const amount=Number(amountInput.value);
-
- if(!Number.isFinite(amount)||amount<55){
-  setMessage("withdrawMsg","সর্বনিম্ন উত্তোলন ৳55",true);
-  return;
- }
-
- if(!Number.isInteger(amount*100)){
-  setMessage("withdrawMsg","সঠিক টাকার পরিমাণ লিখুন",true);
-  return;
- }
-
- if(!accountNumber){
-  setMessage("withdrawMsg","বিকাশ/নগদ নম্বর লিখুন",true);
-  return;
- }
-
- const amountPaisa=Math.round(amount*100);
- const balance=Number(account?.balance_paisa)||0;
-
- if(amountPaisa>balance){
-  setMessage("withdrawMsg","আপনার ব্যালেন্স পর্যাপ্ত নয়",true);
-  return;
- }
-
- if(!confirm("উত্তোলনের পরিমাণ: ৳"+amount.toFixed(2)+
-  "\nচার্জ: ৳5.00\nআপনি পাবেন: ৳"+(amount-5).toFixed(2)+
-  "\n\nরিকোয়েস্ট পাঠাবেন?"))return;
-
- const btn=document.querySelector("#wallet .action");
- if(btn)btn.disabled=true;
- setMessage("withdrawMsg","রিকোয়েস্ট পাঠানো হচ্ছে...");
-
- try{
-  const result=await api("withdraw",{
-   amount_paisa:amountPaisa,
-   method,
-   account_number:accountNumber
-  });
-
-  setMessage("withdrawMsg",result.message||"উত্তোলনের রিকোয়েস্ট জমা হয়েছে।");
-  amountInput.value="";
-  document.getElementById("accountNumber").value="";
-  await refreshAccount();
- }catch(error){
-  setMessage("withdrawMsg",error.message,true);
- }finally{
-  if(btn)btn.disabled=false;
- }
-}
-
-async function loadHistory(){
- const list=document.getElementById("historyList");
- if(!list)return;
- list.textContent="হিস্ট্রি লোড হচ্ছে...";
-
- try{
-  const data=await api("history");
-  const transactions=data.transactions||[];
-
-  if(!transactions.length){
-   list.textContent="এখনো কোনো ট্রানজেকশন নেই।";
-   return;
-  }
-
-  list.replaceChildren();
-
-  transactions.forEach(item=>{
-   const row=document.createElement("div");
-   row.className="notice";
-
-   const amount=(Number(item.amount_paisa)||0)/100;
-   const date=item.created_at?new Date(item.created_at).toLocaleString("bn-BD"):"";
-
-   const title=document.createElement("b");
-   title.textContent=item.description||item.type||"Transaction";
-
-   const value=document.createElement("div");
-   value.textContent="৳"+amount.toFixed(2);
-
-   const dateText=document.createElement("small");
-   dateText.className="small";
-   dateText.textContent=date;
-
-   row.append(title,value,dateText);
-   list.appendChild(row);
-  });
- }catch(error){
-  list.textContent=error.message;
- }
-}
-
-function normalizeTasks(data){
- if(Array.isArray(data.tasks))return data.tasks;
- if(Array.isArray(data.data?.tasks))return data.data.tasks;
- if(Array.isArray(data.data))return data.data;
- return [];
-}
-
-function taskMatches(task,page){
- const category=String(task.category||task.type||"").toLowerCase();
- if(!category)return true;
-
- const keys={
-  telegram:["telegram","channel","join","টেলিগ্রাম"],
-  video:["video","watch","ভিডিও"],
-  search:["search","web","website","সার্চ"]
- };
-
- return keys[page].some(word=>category.includes(word));
-}
-
-async function loadTasks(page){
- const target=document.getElementById(page+"Tasks");
- if(!target)return;
- target.textContent="টাস্ক লোড হচ্ছে...";
-
- try{
-  const data=await api("tasks_list");
-  allTasks=normalizeTasks(data);
-  const tasks=allTasks.filter(t=>taskMatches(t,page));
-
-  if(!tasks.length){
-   target.textContent="এই মুহূর্তে কোনো সক্রিয় টাস্ক পাওয়া যায়নি।";
-   return;
-  }
-
-  target.replaceChildren();
-  tasks.forEach(task=>renderTask(task,target));
- }catch(error){
-  target.textContent="টাস্ক লোড করা যায়নি: "+error.message;
- }
-}
-
-function renderTask(task,target){
- const card=document.createElement("div");
- card.className="task-card";
-
- const title=document.createElement("h3");
- title.textContent=task.title||task.name||"Task";
-
- const description=document.createElement("p");
- description.textContent=task.description||task.details||"নির্দেশনা অনুসরণ করে কাজটি সম্পন্ন করুন।";
-
- const reward=document.createElement("div");
- reward.className="task-meta";
-
- const rewardPaisa=Number(task.reward_paisa);
- reward.textContent=Number.isFinite(rewardPaisa)
-  ?"রিওয়ার্ড: ৳"+(rewardPaisa/100).toFixed(2)
-  :"রিওয়ার্ড: সার্ভারের নিয়ম অনুযায়ী";
-
- card.append(title,description,reward);
-
- const url=task.url||task.link;
-
- if(url){
-  try{
-   const parsed=new URL(url);
-
-   if(parsed.protocol==="https:"||parsed.protocol==="http:"){
-    const link=document.createElement("a");
-    link.href=parsed.href;
-    link.target="_blank";
-    link.rel="noopener noreferrer";
-    link.textContent="টাস্ক খুলুন";
-    link.style.display="inline-block";
-    link.style.margin="10px 0";
-    link.style.color="#512dbb";
-    link.style.fontWeight="bold";
-    card.appendChild(link);
-   }
-  }catch{}
- }
-
- const proof=document.createElement("input");
- proof.type="text";
- proof.placeholder="প্রমাণ / ইউজারনেম / লিংক লিখুন";
- proof.maxLength=500;
-
- const submit=document.createElement("button");
- submit.className="action";
- submit.textContent="টাস্ক জমা দিন";
-
- submit.addEventListener("click",async()=>{
-  const value=proof.value.trim();
-
-  if(!value){
-   alert("প্রমাণ বা প্রয়োজনীয় তথ্য লিখুন।");
-   return;
-  }
-
-  if(!task.id){
-   alert("এই টাস্কের ID পাওয়া যায়নি।");
-   return;
-  }
-
-  submit.disabled=true;
-  submit.textContent="জমা হচ্ছে...";
-
-  try{
-   const result=await api("task_submit",{
-    task_id:task.id,
-    proof:value
-   });
-
-   proof.value="";
-   submit.textContent="জমা হয়েছে";
-
-   const msg=document.createElement("p");
-   msg.className="message";
-   msg.textContent=result.message||"টাস্ক জমা হয়েছে। যাচাইয়ের অপেক্ষায় থাকুন।";
-   card.appendChild(msg);
-  }catch(error){
-   alert(error.message);
-   submit.disabled=false;
-   submit.textContent="টাস্ক জমা দিন";
-  }
- });
-
- card.append(proof,submit);
- target.appendChild(card);
-}
-
-/* গণিত অনুশীলন */
-function renderQuiz(){
- const q=quizQuestions[quizIndex];
- if(!q)return;
-
- quizAnswered=false;
-
- document.getElementById("quizProgress").textContent="প্রশ্ন "+(quizIndex+1)+" / "+quizQuestions.length;
- document.getElementById("quizQuestion").textContent=q.q;
- document.getElementById("quizMsg").textContent="";
- document.getElementById("quizNext").textContent=quizIndex===quizQuestions.length-1?"শেষ করুন":"পরের প্রশ্ন";
-
- const options=document.getElementById("quizOptions");
- options.replaceChildren();
-
- q.a.forEach(answer=>{
-  const button=document.createElement("button");
-  button.className="quiz-option";
-  button.textContent=answer;
-
-  button.addEventListener("click",()=>{
-   if(quizAnswered)return;
-
-   quizAnswered=true;
-   options.querySelectorAll("button").forEach(b=>b.disabled=true);
-
-   if(answer===q.correct){
-    button.classList.add("selected");
-    setMessage("quizMsg","সঠিক উত্তর! 🎉");
-   }else{
-    setMessage("quizMsg","সঠিক উত্তর: "+q.correct,true);
-   }
-  });
-
-  options.appendChild(button);
- });
-}
-
-function nextQuiz(){
- if(!quizAnswered){
-  setMessage("quizMsg","আগে একটি উত্তর নির্বাচন করো।",true);
-  return;
- }
-
- if(quizIndex<quizQuestions.length-1){
-  quizIndex++;
-  renderQuiz();
- }else{
-  setMessage("quizMsg","অনুশীলন শেষ হয়েছে। আবার শুরু করতে নিচের বাটন চাপো।");
-  document.getElementById("quizNext").disabled=true;
- }
-}
-
-function resetQuiz(){
- quizIndex=0;
- document.getElementById("quizNext").disabled=false;
- renderQuiz();
-}
-
-async function loadLeaderboard(){
- const list=document.getElementById("leaderboardList");
- if(!list)return;
- list.textContent="লিডারবোর্ড লোড হচ্ছে...";
-
- try{
-  const data=await api("leaderboard");
-  const entries=data.leaderboard||data.rankings||data.users||[];
-
-  if(!Array.isArray(entries)||!entries.length){
-   list.textContent="এখনো কোনো লিডারবোর্ড তথ্য পাওয়া যায়নি।";
-   return;
-  }
-
-  list.replaceChildren();
-
-  entries.forEach((item,index)=>{
-   const row=document.createElement("div");
-   row.className="rank-row";
-
-   const rank=document.createElement("div");
-   rank.className="rank-number";
-   rank.textContent=String(item.rank||index+1);
-
-   const info=document.createElement("div");
-   info.style.flex="1";
-
-   const name=document.createElement("b");
-   name.textContent=item.name||item.username||"ব্যবহারকারী";
-
-   const count=document.createElement("div");
-   count.className="small";
-   count.textContent="সফল আমন্ত্রণ: "+(item.referral_count??item.successful_referrals??item.count??0);
-
-   info.append(name,count);
-   row.append(rank,info);
-   list.appendChild(row);
-  });
- }catch(error){
-  list.textContent="লিডারবোর্ড সার্ভার API পাওয়া যায়নি: "+error.message;
- }
-}
-
-function updateClock(){
- const el=document.getElementById("clock");
-
- if(el){
-  el.textContent=new Date().toLocaleTimeString("en-US",{
-   timeZone:"Asia/Dhaka",
-   hour:"2-digit",
-   minute:"2-digit"
-  });
- }
-}
-
-async function startApp(){
- if(tg){
-  tg.ready();
-  tg.expand();
-  initData=tg.initData||"";
-  telegramUser=tg.initDataUnsafe?.user||null;
- }
-
- if(!initData){
-  const status=document.getElementById("status");
-  if(status)status.textContent="Telegram Mini App থেকে খুলুন এবং লগইন করুন।";
-  return;
- }
-
- try{
-  const data=await api("login");
-  account=data.account||data.user||null;
-
-  if(!account)throw new Error("Account পাওয়া যায়নি।");
-
-  showProfile(telegramUser||data.user||{});
-  showBalance();
-  await loadDailyStatus();
-
-  const startParam=tg?.initDataUnsafe?.start_param;
-
-  if(startParam&&account.referral_code!==startParam){
-   try{
-    await api("referral",{referral_code:startParam});
-    await refreshAccount();
-   }catch(error){
-    console.log("Referral processing:",error.message);
-   }
-  }
- }catch(error){
-  const status=document.getElementById("status");
-  if(status)status.textContent=error.message;
-  console.error("App login error:",error);
- }
-}
- // সব বাটনের ফাংশন সরাসরি ব্রাউজারে চালু করা
+<!DOCTYPE html>  <html lang="bn">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">  
+<meta name="theme-color" content="#512dbb">  
+<title>Luxury Life</title>  
+<script src="https://telegram.org/js/telegram-web-app.js"></script>  <style>  
+*{box-sizing:border-box}  
+:root{--purple:#512dbb;--deep:#37129b;--light:#f5f2fc;--text:#25213a;--muted:#858096}  
+body{margin:0;background:var(--light);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}  
+button{font-family:inherit;cursor:pointer}  
+  
+header{height:166px;background:linear-gradient(135deg,#5933c2,#4720ad);color:white;position:relative;box-shadow:0 3px 12px #28105b25}  
+.status{height:65px;padding:20px 35px;display:flex;justify-content:space-between;font-size:16px;font-weight:bold}  
+.topbar{height:101px;display:flex;align-items:center;padding:0 25px;gap:25px}  
+.close{font-size:32px;font-weight:300}  
+.brand{font-size:27px;font-weight:900;flex:1}  
+.header-menu{font-size:27px}  
+  
+.container{max-width:680px;margin:auto;padding:0 22px}  
+.page{display:none}  
+.page.active{display:block}  
+  
+.profile-strip{background:linear-gradient(120deg,#542db8,#4923ac);color:white;padding:19px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}  
+.profile-left{display:flex;align-items:center;gap:12px}  
+.avatar{width:82px;height:82px;border-radius:50%;border:4px solid #ffd23e;background:#ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:32px;flex-shrink:0;box-shadow:0 0 0 3px #ffffff55}  
+.avatar img{width:100%;height:100%;object-fit:cover}  
+.profile-name{font-size:19px;font-weight:900;margin-bottom:8px}  
+.balance-pill{border:0;border-radius:30px;background:white;color:#32128e;font-size:17px;font-weight:900;padding:10px 17px;white-space:nowrap}  
+.notification-group{display:flex;gap:12px}  
+.round-notice{width:65px;height:65px;border:0;border-radius:50%;background:#fff;color:#3c268c;font-size:28px;box-shadow:0 3px 10px #0002}  
+  
+/* LUXURY LIFE BLACK & WHITE BANNER */  
+.banner{  
+ margin:5px 0 20px;  
+ height:190px;  
+ border-radius:20px;  
+ overflow:hidden;  
+ border:2px solid #bdbdbd;  
+ background:linear-gradient(135deg,#050505,#292929 50%,#080808);  
+ position:relative;  
+ color:white;  
+ box-shadow:0 6px 18px #0003;  
+}  
+.banner:before{  
+ content:"";  
+ position:absolute;  
+ inset:9px;  
+ border:1px solid #aaa;  
+ border-radius:13px;  
+}  
+.banner:after{  
+ content:"";  
+ position:absolute;  
+ width:180px;  
+ height:180px;  
+ border-radius:50%;  
+ border:1px solid #ffffff25;  
+ left:50%;  
+ top:50%;  
+ transform:translate(-50%,-50%);  
+}  
+.banner-content{  
+ position:absolute;  
+ inset:0;  
+ display:flex;  
+ align-items:center;  
+ justify-content:center;  
+ text-align:center;  
+ z-index:2;  
+}  
+.banner-logo{  
+ font-size:36px;  
+ font-weight:1000;  
+ letter-spacing:2px;  
+ color:#fff;  
+ text-shadow:2px 3px 8px #000;  
+}  
+.banner-decoration{  
+ position:absolute;  
+ color:#fff;  
+ font-size:25px;  
+ opacity:.35;  
+ z-index:1;  
+}  
+.d1{top:20px;left:25px}  
+.d2{top:20px;right:25px}  
+.d3{bottom:20px;left:25px}  
+.d4{bottom:20px;right:25px}  
+  
+.card{background:white;border-radius:22px;padding:19px 16px;margin-bottom:20px;box-shadow:0 5px 25px #3820780d}  
+.section-heading{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:23px}  
+.active-pill{border:1px solid #d9d1ef;border-radius:25px;padding:7px 10px;font-size:11px;color:#5434a2;font-weight:normal}  
+  
+/* SMALL CASHBEE STYLE SERVICE BUTTONS */  
+.grid{  
+ display:grid;  
+ grid-template-columns:repeat(4,1fr);  
+ gap:22px 5px;  
+}  
+.service{  
+ border:0;  
+ background:transparent;  
+ padding:0;  
+ display:flex;  
+ align-items:center;  
+ flex-direction:column;  
+ gap:6px;  
+ color:#29243a;  
+ font-size:11px;  
+ font-weight:900;  
+ min-width:0;  
+}  
+.service-icon{  
+ width:48px;  
+ height:48px;  
+ border-radius:14px;  
+ display:flex;  
+ align-items:center;  
+ justify-content:center;  
+ position:relative;  
+ border:1.5px solid white;  
+ box-shadow:0 3px 9px var(--glow),inset 0 2px 4px #ffffffbd;  
+}  
+.service-icon svg{width:23px;height:23px}  
+.orange{background:linear-gradient(145deg,#fff5df,#ffe4a8);color:#df8a15;--glow:#ffb74d80}  
+.blue{background:linear-gradient(145deg,#e9f8ff,#bdeaff);color:#249bd3;--glow:#4cbbe980}  
+.purple{background:linear-gradient(145deg,#f4edff,#d9c5ff);color:#6735bd;--glow:#9d6cfa80}  
+.red{background:linear-gradient(145deg,#fff0f1,#ffcbd0);color:#dc303b;--glow:#f35b6b80}  
+.yellow{background:linear-gradient(145deg,#fff9e8,#ffe5a7);color:#d99d05;--glow:#edbd3c80}  
+.hot,.new{  
+ position:absolute;  
+ right:-7px;  
+ top:-7px;  
+ border-radius:20px;  
+ padding:3px 5px;  
+ color:white;  
+ font-size:8px;  
+ font-weight:bold;  
+}  
+.hot{background:#ed4051}  
+.new{background:#35118d}  
+.service-label{white-space:nowrap}  
+  
+.daily-title{font-size:21px;font-weight:900;margin-bottom:23px}  
+.daily-row{display:flex;align-items:center;gap:12px}  
+.gift{font-size:37px}  
+.daily-text{flex:1;font-size:14px;color:#777184;font-weight:bold}  
+.daily-btn{background:#ffbd20;border:0;border-radius:35px;padding:12px 17px;color:#543800;font-weight:900}  
+.days{display:flex;justify-content:space-between;gap:5px;margin-top:28px}  
+.day{flex:1;height:55px;border:2px solid #ded8ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#30245b;background:white}  
+.day.done{background:#4921b2;color:white;border-color:#4921b2}  
+.day.last{border-color:#f0a900;color:#d99b00}  
+  
+.bottom-nav{  
+ position:fixed;  
+ bottom:0;  
+ left:0;  
+ right:0;  
+ height:78px;  
+ background:#fff;  
+ border-radius:23px 23px 0 0;  
+ display:flex;  
+ justify-content:space-around;  
+ align-items:center;  
+ z-index:100;  
+ box-shadow:0 -5px 20px #0000000c;  
+ padding-bottom:env(safe-area-inset-bottom);  
+}  
+.bottom-nav button{  
+ flex:1;  
+ border:0;  
+ background:transparent;  
+ color:#82958b;  
+ font-size:11px;  
+ font-weight:bold;  
+ display:flex;  
+ flex-direction:column;  
+ align-items:center;  
+ gap:4px;  
+}  
+.bottom-nav svg{width:25px;height:25px}  
+.bottom-nav button.active{color:#4921b2}  
+.bottom-nav button.home-active{transform:translateY(-9px);color:#4921b2}  
+.home-circle{  
+ width:76px;  
+ height:76px;  
+ border-radius:50%;  
+ background:#5124bd;  
+ border:6px solid white;  
+ display:flex;  
+ align-items:center;  
+ justify-content:center;  
+ box-shadow:0 4px 17px #6033c77a;  
+ color:white;  
+}  
+.home-circle svg{width:34px;height:34px}  
+  
+.action{width:100%;border:0;background:#512dbb;color:white;padding:14px;border-radius:13px;font-size:15px;font-weight:bold;margin:8px 0}  
+.secondary{background:#eee8fc;color:#512dbb}  
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ded8ed;border-radius:13px;font-size:15px;background:white}  
+.message{color:#512dbb;font-size:14px}  
+.notice{padding:14px;background:#f4f0fc;border-radius:14px;margin:12px 0}  
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}  
+.menu-card{border:0;background:#f3effc;border-radius:16px;padding:17px;color:#512dbb;font-weight:bold;font-size:14px}  
+.menu-card span{display:block;font-size:25px;margin-bottom:8px}  
+.floating-bot{position:fixed;right:10px;bottom:90px;width:59px;height:59px;border-radius:50%;background:#512dbb;border:4px solid white;color:white;font-size:25px;box-shadow:0 4px 15px #0003;z-index:90}  
+.small{font-size:13px;color:#8b8598}  
+button:disabled{opacity:.6;cursor:not-allowed}  
+.task-card{background:#f7f4fc;border-radius:16px;padding:16px;margin:12px 0}  
+.task-card h3{margin:0 0 8px;color:#392078}  
+.task-card p{margin:7px 0;line-height:1.5}  
+.task-meta{font-size:13px;color:#777184}  
+.quiz-option{display:block;width:100%;padding:14px;margin:9px 0;border:1px solid #ded8ed;border-radius:12px;background:#f7f4fc;text-align:left;font-size:16px;color:#30245b}  
+.quiz-option.selected{border:2px solid #512dbb;background:#eee8fc}  
+.rank-row{display:flex;align-items:center;gap:12px;padding:13px;background:#f7f4fc;border-radius:14px;margin:9px 0}  
+  
+@media(max-width:380px){  
+ .container{padding:0 13px}  
+ .service-icon{width:44px;height:44px;border-radius:13px}  
+ .service-icon svg{width:21px;height:21px}  
+ .service{font-size:10px}  
+ .grid{gap:20px 3px}  
+ .banner{height:165px}  
+ .banner-logo{font-size:29px}  
+ .brand{font-size:22px}  
+ .round-notice{width:53px;height:53px}  
+ .avatar{width:68px;height:68px}  
+}  
+</style>  </head>  <body>  
+<header>  
+ <div class="status"><span id="clock">10:15 AM</span><span>◈ 4G ▰</span></div>  
+ <div class="topbar"><span class="close">×</span><div class="brand">LUXURY LIFE 🧩</div><span class="header-menu">⌄　⋮</span></div>  
+</header>  <div class="profile-strip">  
+ <div class="container profile-left">  
+  <div class="avatar" id="homeAvatar">👤</div>  
+  <div style="flex:1;min-width:0">  
+   <div class="profile-name" id="homeName">Welcome</div>  
+   <button class="balance-pill" onclick="openPage('wallet')">৳　ব্যালেন্স দেখুন</button>  
+  </div>  
+  <div class="notification-group">  
+   <button class="round-notice" onclick="openPage('notifications')">🔔</button>  
+   <button class="round-notice" onclick="openPage('notifications')">♧</button>  
+  </div>  
+ </div>  
+</div>  <main class="container">  <section id="home" class="page active">  
+ <div class="banner">  
+  <div class="banner-decoration d1">✦</div>  
+  <div class="banner-decoration d2">✧</div>  
+  <div class="banner-decoration d3">✧</div>  
+  <div class="banner-decoration d4">✦</div>  
+  <div class="banner-content">  
+   <div class="banner-logo">LUXURY LIFE</div>  
+  </div>  
+ </div>   <div class="card">  
+  <div class="section-heading"><span>👑 আর্নিং সার্ভিসেস</span><span class="active-pill">● ২৪/৭ সক্রিয়</span></div>  
+  <div class="grid">     <button class="service" onclick="openPage('quiz')">  
+    <span class="service-icon orange">  
+     <span class="hot">HOT</span>  
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5">  
+      <rect x="10" y="5" width="28" height="38" rx="5"/>  
+      <rect x="16" y="11" width="16" height="7" rx="1" fill="currentColor"/>  
+      <path d="M17 25h2m5 0h2m5 0h1M17 32h2m5 0h2m5 0h1M17 39h2m5 0h2"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">মাথা কুইজ</span>  
+   </button>     <button class="service" onclick="openPage('telegram')">  
+    <span class="service-icon blue">  
+     <svg viewBox="0 0 48 48" fill="currentColor">  
+      <circle cx="24" cy="24" r="20" opacity=".15"/>  
+      <path d="M39 10 33 37c-.4 2-1.5 2-3 1l-9-7-5 5c-.5.5-1 .8-2 .8l1-9L32 13c1-.8-.2-1.1-1-.5L11 25l-8-3c-2-.7-2-2 .4-3L37 6c2-.6 3 .5 2 4z"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">টেলিগ্রাম</span>  
+   </button>     <button class="service" onclick="openPage('spin')">  
+    <span class="service-icon purple">  
+     <span class="new">NEW</span>  
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5">  
+      <circle cx="24" cy="25" r="17"/>  
+      <circle cx="24" cy="25" r="7" fill="currentColor"/>  
+      <path d="M24 8V4m-5 0h10M24 25 36 14M24 25 11 14M24 25v17"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">লাকি স্পিন</span>  
+   </button>     <button class="service" onclick="openPage('video')">  
+    <span class="service-icon red">  
+     <svg viewBox="0 0 48 48" fill="currentColor">  
+      <rect x="4" y="10" width="40" height="28" rx="8"/>  
+      <path d="m20 17 12 7-12 7z" fill="white"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">ভিডিও</span>  
+   </button>     <button class="service" onclick="openPage('search')">  
+    <span class="service-icon purple">  
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5">  
+      <circle cx="24" cy="24" r="19"/>  
+      <path d="M5 24h38M24 5c-12 12-12 26 0 38M24 5c12 12 12 26 0 38M8 14h32M8 34h32"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">ওয়েব সার্চ</span>  
+   </button>     <button class="service" onclick="openPage('scratch')">  
+    <span class="service-icon purple">  
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">  
+      <rect x="5" y="12" width="38" height="25" rx="5"/>  
+      <rect x="12" y="18" width="24" height="13" rx="2"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">স্ক্র্যাচ</span>  
+   </button>     <button class="service" onclick="openPage('invite')">  
+    <span class="service-icon orange">  
+     <svg viewBox="0 0 48 48" fill="currentColor">  
+      <circle cx="18" cy="15" r="8"/>  
+      <path d="M3 39c0-8 6-13 15-13s15 5 15 13v3H3z"/>  
+      <path d="M37 14v14m-7-7h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">ইনভাইট</span>  
+   </button>     <button class="service" onclick="openPage('leaderboard')">  
+    <span class="service-icon yellow">  
+     <svg viewBox="0 0 48 48" fill="currentColor">  
+      <path d="M14 5h20v7h9v6c0 9-6 13-14 14v6h7v5H12v-5h7v-6C11 31 5 27 5 18v-6h9zm-5 12c0 5 2 8 7 9l-1-9zm30 0h-6l-1 9c5-1 7-4 7-9z"/>  
+     </svg>  
+    </span>  
+    <span class="service-label">লিডারবোর্ড</span>  
+   </button>    </div>  
+ </div>   <div class="card">  
+  <div class="daily-title">৭ দিনের ডেইলি রিওয়ার্ড</div>  
+  <div class="daily-row">  
+   <div class="gift">🎁</div>  
+   <div class="daily-text">  
+    <span id="dailyStatus">আজকের বোনাস নেওয়া হয়নি</span>  
+    <p class="small">প্রতিদিন রিওয়ার্ড সংগ্রহ করুন</p>  
+   </div>  
+   <button class="daily-btn" onclick="openPage('daily')">✓ সংগ্রহ</button>  
+  </div>  
+  <div class="days" id="days">  
+   <div class="day">১</div><div class="day">২</div><div class="day">৩</div>  
+   <div class="day">৪</div><div class="day">৫</div><div class="day">৬</div>  
+   <div class="day last">👑</div>  
+  </div>  
+ </div>  
+</section>  <section id="daily" class="page">  
+ <div class="card">  
+  <h2>🎁 Daily Reward</h2>  
+  <p>প্রতিদিনের রিওয়ার্ড সার্ভারের নিয়ম অনুযায়ী দেওয়া হবে।</p>  
+  <button class="action" onclick="claimDaily()">Collect Daily Reward</button>  
+  <p id="dailyMsg" class="message"></p>  
+ </div>  
+</section>  <section id="invite" class="page">  
+ <div class="card">  
+  <h2>👥 Invite Friends</h2>  
+  <p>তোমার Referral Code:</p>  
+  <h2 id="refCode">লোড হচ্ছে...</h2>  
+  <button class="action" onclick="copyReferral()">🔗 Copy Referral Link</button>  
+  <div class="notice">সফল আমন্ত্রণ: <b id="refCount">--</b></div>  
+  <p class="small">রেফারেল পুরস্কার সার্ভারের নিয়ম অনুযায়ী যাচাই হবে।</p>  
+  <p id="inviteMsg" class="message"></p>  
+ </div>  
+</section>  <section id="wallet" class="page">  
+ <div class="card" style="background:#512dbb;color:white;text-align:center">  
+  <h3>💰 MY WALLET</h3>  
+  <h1 id="walletBalance">৳0.00</h1>  
+  <p>Available Balance</p>  
+ </div>  
+ <div class="card">  
+  <h2>💳 Withdraw</h2>  
+  <p>Minimum Withdrawal: ৳55</p>  
+  <input id="amount" type="number" min="55" step="0.01" placeholder="Amount in BDT">  
+  <select id="method">  
+   <option value="bkash">bKash</option>  
+   <option value="nagad">Nagad</option>  
+  </select>  
+  <input id="accountNumber" type="tel" placeholder="Payment account number">  
+  <button class="action" onclick="withdraw()">Submit Withdrawal Request</button>  
+  <p id="withdrawMsg" class="message"></p>  
+ </div>  
+ <div class="card">  
+  <button class="action secondary" onclick="openPage('history')">📜 Transaction History</button>  
+ </div>  
+</section>  <section id="profile" class="page">  
+ <div class="card" style="text-align:center">  
+  <div class="avatar" id="profileAvatar" style="margin:auto">👤</div>  
+  <h2 id="profileName">My Profile</h2>  
+  <h1 id="profileBalance">৳0.00</h1>  
+  <p id="uid"></p>  
+  <p id="status">Telegram login checking...</p>  
+ </div>  
+ <div class="card menu-grid">  
+  <button class="menu-card" onclick="openPage('daily')"><span>🎁</span>Daily Reward</button>  
+  <button class="menu-card" onclick="openPage('invite')"><span>👥</span>Invite Friends</button>  
+  <button class="menu-card" onclick="openPage('wallet')"><span>💳</span>My Wallet</button>  
+  <button class="menu-card" onclick="openPage('history')"><span>📜</span>History</button>  
+  <button class="menu-card" onclick="openPage('leaderboard')"><span>🏆</span>Leaderboard</button>  
+ </div>  
+</section>  <section id="notifications" class="page">  
+ <div class="card">  
+  <h2>🔔 Notifications</h2>  
+  <div class="notice">🎉 Welcome to Luxury Life</div>  
+  <div class="notice">💰 তোমার Wallet-এর আপডেট এখানে দেখতে পারবে।</div>  
+ </div>  
+</section>  <section id="history" class="page">  
+ <div class="card">  
+  <h2>📜 Transaction History</h2>  
+  <button class="action secondary" onclick="loadHistory()">Refresh History</button>  
+  <div id="historyList">লোড হচ্ছে...</div>  
+ </div>  
+</section>  <section id="leaderboard" class="page">  
+ <div class="card">  
+  <h2>🏆 Leaderboard</h2>  
+  <p class="small">সর্বাধিক সফল আমন্ত্রণকারীরা এখানে দেখাবে।</p>  
+  <button class="action secondary" onclick="loadLeaderboard()">রিফ্রেশ</button>  
+  <div id="leaderboardList">লিডারবোর্ড লোড হচ্ছে...</div>  
+ </div>  
+</section>  <section id="quiz" class="page">  
+ <div class="card">  
+  <h2>🧮 মাথা কুইজ</h2>  
+  <p>গণিতের প্রশ্নের সঠিক উত্তর নির্বাচন করো।</p>  
+  <div class="notice"><b id="quizProgress">প্রশ্ন ১ / ৩</b></div>  
+  <h2 id="quizQuestion">48 + 97 = কত?</h2>  
+  <div id="quizOptions"></div>  
+  <p id="quizMsg" class="message"></p>  
+  <button class="action" id="quizNext" onclick="nextQuiz()">পরের প্রশ্ন</button>  
+  <button class="action secondary" onclick="resetQuiz()">আবার শুরু</button>  
+ </div>  
+</section>  <section id="telegram" class="page">  
+ <div class="card">  
+  <h2>✈️ Telegram Tasks</h2>  
+  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>  
+  <button class="action secondary" onclick="loadTasks('telegram')">টাস্ক রিফ্রেশ</button>  
+  <div id="telegramTasks">টাস্ক লোড হচ্ছে...</div>  
+ </div>  
+</section>  <section id="spin" class="page">  
+ <div class="card">  
+  <h2>🎡 Lucky Spin</h2>  
+  <div class="notice">এই ফিচারের জন্য নিরাপদ ও যাচাইযোগ্য সার্ভার ব্যবস্থা এখনো যুক্ত নেই। তাই এখানে ভাগ্যনির্ভর নগদ পুরস্কার বা ভুয়া ফল দেখানো হচ্ছে না।</div>  
+ </div>  
+</section>  <section id="video" class="page">  
+ <div class="card">  
+  <h2>▶️ Video Tasks</h2>  
+  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>  
+  <button class="action secondary" onclick="loadTasks('video')">টাস্ক রিফ্রেশ</button>  
+  <div id="videoTasks">টাস্ক লোড হচ্ছে...</div>  
+ </div>  
+</section>  <section id="search" class="page">  
+ <div class="card">  
+  <h2>🌐 Web Search Tasks</h2>  
+  <p class="small">সার্ভারে থাকা সক্রিয় টাস্কগুলো এখানে দেখাবে।</p>  
+  <button class="action secondary" onclick="loadTasks('search')">টাস্ক রিফ্রেশ</button>  
+  <div id="searchTasks">টাস্ক লোড হচ্ছে...</div>  
+ </div>  
+</section>  <section id="scratch" class="page">  
+ <div class="card">  
+  <h2>🎟️ Scratch Card</h2>  
+  <div class="notice">এই ফিচারের জন্য সার্ভারে যাচাইযোগ্য ব্যবস্থা নেই। তাই ভাগ্যনির্ভর নগদ পুরস্কার দেখানো হচ্ছে না।</div>  
+ </div>  
+</section>  </main>  <button class="floating-bot" onclick="openPage('notifications')">🤖</button>
+
+<nav class="bottom-nav">  
+ <button data-page="quiz" onclick="openPage('quiz')">  
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">  
+   <path d="m5 13 3 3 6-7M20 13h22M5 26l3 3 6-7M20 26h22M5 39l3 3 6-7M20 39h22"/>  
+  </svg>  
+  কাজ  
+ </button>   <button data-page="invite" onclick="openPage('invite')">  
+  <svg viewBox="0 0 48 48" fill="currentColor">  
+   <circle cx="18" cy="15" r="8"/>  
+   <circle cx="34" cy="17" r="7"/>  
+   <path d="M2 40c0-9 6-14 16-14s16 5 16 14v3H2z"/>  
+   <path d="M32 27c9 0 14 5 14 13v3H36v-3c0-5-2-10-7-13z"/>  
+  </svg>  
+  রেফার  
+ </button>   <button class="home-active active" data-page="home" onclick="openPage('home')">  
+  <span class="home-circle">  
+   <svg viewBox="0 0 48 48" fill="currentColor">  
+    <path d="M4 23 24 5l20 18h-6v19H28V29h-8v13H10V23z"/>  
+   </svg>  
+  </span>  
+  হোম  
+ </button>   <button data-page="wallet" onclick="openPage('wallet')">  
+  <svg viewBox="0 0 48 48" fill="currentColor">  
+   <path d="M5 9h35a3 3 0 0 1 3 3v5H13a6 6 0 0 0 0 12h30v8a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z"/>  
+   <path d="M13 20h32v7H13a3.5 3.5 0 0 1 0-7z"/>  
+   <circle cx="17" cy="23.5" r="1.5" fill="white"/>  
+  </svg>  
+  ওয়ালেট  
+ </button>   <button data-page="profile" onclick="openPage('profile')">  
+  <svg viewBox="0 0 48 48" fill="currentColor">  
+   <circle cx="24" cy="14" r="10"/>  
+   <path d="M5 43c0-11 7-17 19-17s19 6 19 17z"/>  
+  </svg>  
+  প্রোফাইল  
+ </button>  
+</nav>  <script>  
+"use strict";  
+  
+const FUNCTION_URL="https://ndbnnoevvskznunqgbha.supabase.co/functions/v1/clever-responder";  
+const API_KEY="sb_publishable_J13PPY8HrlPH1CHOOS4Xbg_srEpf35N";  
+  
+const tg=window.Telegram?.WebApp;  
+let initData="";  
+let telegramUser=null;  
+let account=null;  
+let allTasks=[];  
+let quizIndex=0;  
+let quizAnswered=false;  
+  
+const quizQuestions=[  
+ {q:"48 + 97 = কত?",a:["135","145","155","165"],correct:"145"},  
+ {q:"√3 + √5 এর আনুমানিক মান কত?",a:["3.97","4.20","4.50","5.10"],correct:"3.97"},  
+ {q:"125 - 68 = কত?",a:["47","57","67","77"],correct:"57"}  
+];  
+  
+function openPage(id){  
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));  
+ const page=document.getElementById(id);  
+ if(page)page.classList.add("active");  
+  
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active","home-active"));  
+ const nav=document.querySelector('.bottom-nav button[data-page="'+id+'"]');  
+ if(nav){nav.classList.add("active");if(id==="home")nav.classList.add("home-active");}  
+  
+ window.scrollTo({top:0,behavior:"smooth"});  
+  
+ if(id==="history")loadHistory();  
+ if(id==="daily")loadDailyStatus();  
+ if(id==="invite")showReferralInfo();  
+ if(id==="leaderboard")loadLeaderboard();  
+ if(id==="telegram"||id==="video"||id==="search")loadTasks(id);  
+ if(id==="quiz")renderQuiz();  
+}  
+  
+async function api(action,extra={}){  
+ if(!initData)throw new Error("Telegram Mini App থেকে খুলে লগইন করুন।");  
+  
+ const response=await fetch(FUNCTION_URL,{  
+  method:"POST",  
+  headers:{"Content-Type":"application/json","apikey":API_KEY},  
+  body:JSON.stringify({action,initData,...extra})  
+ });  
+  
+ let data;  
+ try{data=await response.json();}  
+ catch{throw new Error("Server থেকে সঠিক উত্তর পাওয়া যায়নি।");}  
+  
+ if(!response.ok||!data.success){  
+  throw new Error(data.error||data.message||"রিকোয়েস্ট সম্পন্ন হয়নি।");  
+ }  
+ return data;  
+}  
+  
+function showBalance(){  
+ if(!account)return;  
+ const paisa=Number(account.balance_paisa)||0;  
+ const amount="৳"+(paisa/100).toFixed(2);  
+  
+ ["walletBalance","profileBalance"].forEach(id=>{  
+  const el=document.getElementById(id);  
+  if(el)el.textContent=amount;  
+ });  
+}  
+  
+function showProfile(user={}){  
+ const name=user.first_name  
+  ?user.first_name+(user.last_name?" "+user.last_name:"")  
+  :user.username||"Telegram User";  
+  
+ ["homeName","profileName"].forEach(id=>{  
+  const el=document.getElementById(id);  
+  if(el)el.textContent=name;  
+ });  
+  
+ const uid=document.getElementById("uid");  
+ if(uid)uid.textContent="Telegram ID: "+(user.id||"");  
+  
+ const status=document.getElementById("status");  
+ if(status)status.textContent="Telegram account connected";  
+  
+ if(user.photo_url){  
+  ["homeAvatar","profileAvatar"].forEach(id=>{  
+   const el=document.getElementById(id);  
+   if(el){  
+    el.replaceChildren();  
+    const img=document.createElement("img");  
+    img.src=user.photo_url;  
+    img.alt="Profile";  
+    el.appendChild(img);  
+   }  
+  });  
+ }  
+ showReferralInfo();  
+}  
+  
+function showReferralInfo(){  
+ const ref=document.getElementById("refCode");  
+ if(ref)ref.textContent=account?.referral_code||"রেফারেল কোড পাওয়া যায়নি";  
+  
+ const count=document.getElementById("refCount");  
+ if(count){  
+  const n=account?.referral_count??account?.successful_referrals??account?.total_referrals;  
+  count.textContent=n===undefined?"--":String(n);  
+ }  
+}  
+  
+function setMessage(id,message,isError=false){  
+ const el=document.getElementById(id);  
+ if(!el)return;  
+ el.textContent=message;  
+ el.style.color=isError?"#d83242":"#512dbb";  
+}  
+  
+async function refreshAccount(){  
+ const data=await api("login");  
+ account=data.account||data.user||account;  
+ if(!account)throw new Error("Account information পাওয়া যায়নি।");  
+ showBalance();  
+ showProfile(telegramUser||data.user||{});  
+}  
+  
+async function claimDaily(){  
+ const btn=document.querySelector("#daily .action");  
+ if(btn)btn.disabled=true;  
+ setMessage("dailyMsg","রিওয়ার্ড যাচাই হচ্ছে...");  
+  
+ try{  
+  const result=await api("daily_reward");  
+  await refreshAccount();  
+  setMessage("dailyMsg",result.message||"ডেইলি রিওয়ার্ডের রিকোয়েস্ট সফল হয়েছে।");  
+  const status=document.getElementById("dailyStatus");  
+  if(status)status.textContent="আজকের বোনাস সংগ্রহ করা হয়েছে";  
+  await loadDailyStatus();  
+ }catch(error){  
+  setMessage("dailyMsg",error.message,true);  
+ }finally{  
+  if(btn)btn.disabled=false;  
+ }  
+}  
+  
+async function loadDailyStatus(){  
+ try{  
+  const data=await api("history");  
+  const transactions=data.transactions||[];  
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"});  
+  
+  const claimed=transactions.some(item=>{  
+   if(item.type!=="daily_reward")return false;  
+   return new Date(item.created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"})===today;  
+  });  
+  
+  const status=document.getElementById("dailyStatus");  
+  if(status)status.textContent=claimed?"আজকের বোনাস সংগ্রহ করা হয়েছে":"আজকের বোনাস নেওয়া হয়নি";  
+ }catch(error){  
+  console.log("Daily status:",error.message);  
+ }  
+}  
+  
+async function copyReferral(){  
+ const code=account?.referral_code;  
+ if(!code){alert("রেফারেল কোড পাওয়া যায়নি");return;}  
+  
+ const link="https://t.me/Luxury_X_bot?start="+encodeURIComponent(code);  
+  
+ try{  
+  if(navigator.clipboard&&window.isSecureContext){  
+   await navigator.clipboard.writeText(link);  
+  }else{  
+   const input=document.createElement("textarea");  
+   input.value=link;  
+   document.body.appendChild(input);  
+   input.select();  
+   document.execCommand("copy");  
+   input.remove();  
+  }  
+  alert("রেফারেল লিংক কপি হয়েছে!");  
+ }catch(error){  
+  alert("লিংক কপি করা যায়নি: "+error.message);  
+ }  
+}  
+  
+async function withdraw(){  
+ const amountInput=document.getElementById("amount");  
+ const method=document.getElementById("method").value;  
+ const accountNumber=document.getElementById("accountNumber").value.trim();  
+ const amount=Number(amountInput.value);  
+  
+ if(!Number.isFinite(amount)||amount<55){  
+  setMessage("withdrawMsg","সর্বনিম্ন উত্তোলন ৳55",true);  
+  return;  
+ }  
+  
+ if(!Number.isInteger(amount*100)){  
+  setMessage("withdrawMsg","সঠিক টাকার পরিমাণ লিখুন",true);  
+  return;  
+ }  
+  
+ if(!accountNumber){  
+  setMessage("withdrawMsg","বিকাশ/নগদ নম্বর লিখুন",true);  
+  return;  
+ }  
+  
+ const amountPaisa=Math.round(amount*100);  
+ const balance=Number(account?.balance_paisa)||0;  
+  
+ if(amountPaisa>balance){  
+  setMessage("withdrawMsg","আপনার ব্যালেন্স পর্যাপ্ত নয়",true);  
+  return;  
+ }  
+  
+ if(!confirm("উত্তোলনের পরিমাণ: ৳"+amount.toFixed(2)+  
+  "\nচার্জ: ৳5.00\nআপনি পাবেন: ৳"+(amount-5).toFixed(2)+  
+  "\n\nরিকোয়েস্ট পাঠাবেন?"))return;  
+  
+ const btn=document.querySelector("#wallet .action");  
+ if(btn)btn.disabled=true;  
+ setMessage("withdrawMsg","রিকোয়েস্ট পাঠানো হচ্ছে...");  
+  
+ try{  
+  const result=await api("withdraw",{  
+   amount_paisa:amountPaisa,  
+   method,  
+   account_number:accountNumber  
+  });  
+  
+  setMessage("withdrawMsg",result.message||"উত্তোলনের রিকোয়েস্ট জমা হয়েছে।");  
+  amountInput.value="";  
+  document.getElementById("accountNumber").value="";  
+  await refreshAccount();  
+ }catch(error){  
+  setMessage("withdrawMsg",error.message,true);  
+ }finally{  
+  if(btn)btn.disabled=false;  
+ }  
+}  
+  
+async function loadHistory(){  
+ const list=document.getElementById("historyList");  
+ if(!list)return;  
+ list.textContent="হিস্ট্রি লোড হচ্ছে...";  
+  
+ try{  
+  const data=await api("history");  
+  const transactions=data.transactions||[];  
+  
+  if(!transactions.length){  
+   list.textContent="এখনো কোনো ট্রানজেকশন নেই।";  
+   return;  
+  }  
+  
+  list.replaceChildren();  
+  
+  transactions.forEach(item=>{  
+   const row=document.createElement("div");  
+   row.className="notice";  
+  
+   const amount=(Number(item.amount_paisa)||0)/100;  
+   const date=item.created_at?new Date(item.created_at).toLocaleString("bn-BD"):"";  
+  
+   const title=document.createElement("b");  
+   title.textContent=item.description||item.type||"Transaction";  
+  
+   const value=document.createElement("div");  
+   value.textContent="৳"+amount.toFixed(2);  
+  
+   const dateText=document.createElement("small");  
+   dateText.className="small";  
+   dateText.textContent=date;  
+  
+   row.append(title,value,dateText);  
+   list.appendChild(row);  
+  });  
+ }catch(error){  
+  list.textContent=error.message;  
+ }  
+}  
+  
+function normalizeTasks(data){  
+ if(Array.isArray(data.tasks))return data.tasks;  
+ if(Array.isArray(data.data?.tasks))return data.data.tasks;  
+ if(Array.isArray(data.data))return data.data;  
+ return [];  
+}  
+  
+function taskMatches(task,page){  
+ const category=String(task.category||task.type||"").toLowerCase();  
+ if(!category)return true;  
+  
+ const keys={  
+  telegram:["telegram","channel","join","টেলিগ্রাম"],  
+  video:["video","watch","ভিডিও"],  
+  search:["search","web","website","সার্চ"]  
+ };  
+  
+ return keys[page].some(word=>category.includes(word));  
+}  
+  
+async function loadTasks(page){  
+ const target=document.getElementById(page+"Tasks");  
+ if(!target)return;  
+ target.textContent="টাস্ক লোড হচ্ছে...";  
+  
+ try{  
+  const data=await api("tasks_list");  
+  allTasks=normalizeTasks(data);  
+  const tasks=allTasks.filter(t=>taskMatches(t,page));  
+  
+  if(!tasks.length){  
+   target.textContent="এই মুহূর্তে কোনো সক্রিয় টাস্ক পাওয়া যায়নি।";  
+   return;  
+  }  
+  
+  target.replaceChildren();  
+  tasks.forEach(task=>renderTask(task,target));  
+ }catch(error){  
+  target.textContent="টাস্ক লোড করা যায়নি: "+error.message;  
+ }  
+}  
+  
+function renderTask(task,target){  
+ const card=document.createElement("div");  
+ card.className="task-card";  
+  
+ const title=document.createElement("h3");  
+ title.textContent=task.title||task.name||"Task";  
+  
+ const description=document.createElement("p");  
+ description.textContent=task.description||task.details||"নির্দেশনা অনুসরণ করে কাজটি সম্পন্ন করুন।";  
+  
+ const reward=document.createElement("div");  
+ reward.className="task-meta";  
+  
+ const rewardPaisa=Number(task.reward_paisa);  
+ reward.textContent=Number.isFinite(rewardPaisa)  
+  ?"রিওয়ার্ড: ৳"+(rewardPaisa/100).toFixed(2)  
+  :"রিওয়ার্ড: সার্ভারের নিয়ম অনুযায়ী";  
+  
+ card.append(title,description,reward);  
+  
+ const url=task.url||task.link;  
+  
+ if(url){  
+  try{  
+   const parsed=new URL(url);  
+  
+   if(parsed.protocol==="https:"||parsed.protocol==="http:"){  
+    const link=document.createElement("a");  
+    link.href=parsed.href;  
+    link.target="_blank";  
+    link.rel="noopener noreferrer";  
+    link.textContent="টাস্ক খুলুন";  
+    link.style.display="inline-block";  
+    link.style.margin="10px 0";  
+    link.style.color="#512dbb";  
+    link.style.fontWeight="bold";  
+    card.appendChild(link);  
+   }  
+  }catch{}  
+ }  
+  
+ const proof=document.createElement("input");  
+ proof.type="text";  
+ proof.placeholder="প্রমাণ / ইউজারনেম / লিংক লিখুন";  
+ proof.maxLength=500;  
+  
+ const submit=document.createElement("button");  
+ submit.className="action";  
+ submit.textContent="টাস্ক জমা দিন";  
+  
+ submit.addEventListener("click",async()=>{  
+  const value=proof.value.trim();  
+  
+  if(!value){  
+   alert("প্রমাণ বা প্রয়োজনীয় তথ্য লিখুন।");  
+   return;  
+  }  
+  
+  if(!task.id){  
+   alert("এই টাস্কের ID পাওয়া যায়নি।");  
+   return;  
+  }  
+  
+  submit.disabled=true;  
+  submit.textContent="জমা হচ্ছে...";  
+  
+  try{  
+   const result=await api("task_submit",{  
+    task_id:task.id,  
+    proof:value  
+   });  
+  
+   proof.value="";  
+   submit.textContent="জমা হয়েছে";  
+  
+   const msg=document.createElement("p");  
+   msg.className="message";  
+   msg.textContent=result.message||"টাস্ক জমা হয়েছে। যাচাইয়ের অপেক্ষায় থাকুন।";  
+   card.appendChild(msg);  
+  }catch(error){  
+   alert(error.message);  
+   submit.disabled=false;  
+   submit.textContent="টাস্ক জমা দিন";  
+  }  
+ });  
+  
+ card.append(proof,submit);  
+ target.appendChild(card);  
+}  
+  
+/* গণিত অনুশীলন */  
+function renderQuiz(){  
+ const q=quizQuestions[quizIndex];  
+ if(!q)return;  
+  
+ quizAnswered=false;  
+  
+ document.getElementById("quizProgress").textContent="প্রশ্ন "+(quizIndex+1)+" / "+quizQuestions.length;  
+ document.getElementById("quizQuestion").textContent=q.q;  
+ document.getElementById("quizMsg").textContent="";  
+ document.getElementById("quizNext").textContent=quizIndex===quizQuestions.length-1?"শেষ করুন":"পরের প্রশ্ন";  
+  
+ const options=document.getElementById("quizOptions");  
+ options.replaceChildren();  
+  
+ q.a.forEach(answer=>{  
+  const button=document.createElement("button");  
+  button.className="quiz-option";  
+  button.textContent=answer;  
+  
+  button.addEventListener("click",()=>{  
+   if(quizAnswered)return;  
+  
+   quizAnswered=true;  
+   options.querySelectorAll("button").forEach(b=>b.disabled=true);  
+  
+   if(answer===q.correct){  
+    button.classList.add("selected");  
+    setMessage("quizMsg","সঠিক উত্তর! 🎉");  
+   }else{  
+    setMessage("quizMsg","সঠিক উত্তর: "+q.correct,true);  
+   }  
+  });  
+  
+  options.appendChild(button);  
+ });  
+}  
+  
+function nextQuiz(){  
+ if(!quizAnswered){  
+  setMessage("quizMsg","আগে একটি উত্তর নির্বাচন করো।",true);  
+  return;  
+ }  
+  
+ if(quizIndex<quizQuestions.length-1){  
+  quizIndex++;  
+  renderQuiz();  
+ }else{  
+  setMessage("quizMsg","অনুশীলন শেষ হয়েছে। আবার শুরু করতে নিচের বাটন চাপো।");  
+  document.getElementById("quizNext").disabled=true;  
+ }  
+}  
+  
+function resetQuiz(){  
+ quizIndex=0;  
+ document.getElementById("quizNext").disabled=false;  
+ renderQuiz();  
+}  
+  
+async function loadLeaderboard(){  
+ const list=document.getElementById("leaderboardList");  
+ if(!list)return;  
+ list.textContent="লিডারবোর্ড লোড হচ্ছে...";  
+  
+ try{  
+  const data=await api("leaderboard");  
+  const entries=data.leaderboard||data.rankings||data.users||[];  
+  
+  if(!Array.isArray(entries)||!entries.length){  
+   list.textContent="এখনো কোনো লিডারবোর্ড তথ্য পাওয়া যায়নি।";  
+   return;  
+  }  
+  
+  list.replaceChildren();  
+  
+  entries.forEach((item,index)=>{  
+   const row=document.createElement("div");  
+   row.className="rank-row";  
+  
+   const rank=document.createElement("div");  
+   rank.className="rank-number";  
+   rank.textContent=String(item.rank||index+1);  
+  
+   const info=document.createElement("div");  
+   info.style.flex="1";  
+  
+   const name=document.createElement("b");  
+   name.textContent=item.name||item.username||"ব্যবহারকারী";  
+  
+   const count=document.createElement("div");  
+   count.className="small";  
+   count.textContent="সফল আমন্ত্রণ: "+(item.referral_count??item.successful_referrals??item.count??0);  
+  
+   info.append(name,count);  
+   row.append(rank,info);  
+   list.appendChild(row);  
+  });  
+ }catch(error){  
+  list.textContent="লিডারবোর্ড সার্ভার API পাওয়া যায়নি: "+error.message;  
+ }  
+}  
+  
+function updateClock(){  
+ const el=document.getElementById("clock");  
+  
+ if(el){  
+  el.textContent=new Date().toLocaleTimeString("en-US",{  
+   timeZone:"Asia/Dhaka",  
+   hour:"2-digit",  
+   minute:"2-digit"  
+  });  
+ }  
+}  
+  
+async function startApp(){  
+ if(tg){  
+  tg.ready();  
+  tg.expand();  
+  initData=tg.initData||"";  
+  telegramUser=tg.initDataUnsafe?.user||null;  
+ }  
+  
+ if(!initData){  
+  const status=document.getElementById("status");  
+  if(status)status.textContent="Telegram Mini App থেকে খুলুন এবং লগইন করুন।";  
+  return;  
+ }  
+  
+ try{  
+  const data=await api("login");  
+  account=data.account||data.user||null;  
+  
+  if(!account)throw new Error("Account পাওয়া যায়নি।");  
+  
+  showProfile(telegramUser||data.user||{});  
+  showBalance();  
+  await loadDailyStatus();  
+  
+  const startParam=tg?.initDataUnsafe?.start_param;  
+  
+  if(startParam&&account.referral_code!==startParam){  
+   try{  
+    await api("referral",{referral_code:startParam});  
+    await refreshAccount();  
+   }catch(error){  
+    console.log("Referral processing:",error.message);  
+   }  
+  }  
+ }catch(error){  
+  const status=document.getElementById("status");  
+  if(status)status.textContent=error.message;  
+  console.error("App login error:",error);  
+ }  
+}  
+  
+// সব বাটনের ফাংশন সরাসরি ব্রাউজারে চালু করা
 Object.assign(window, {
   openPage,
   claimDaily,
@@ -1162,6 +1089,5 @@ window.addEventListener("error", function(event) {
 updateClock();
 setInterval(updateClock, 30000);
 startApp();
-</script>
-</body>
-	  </html>
+</script>  </body>  
+</html>
