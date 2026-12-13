@@ -9,227 +9,95 @@
 
 <style>
 *{box-sizing:border-box}
-:root{--purple:#512dbb;--deep:#37129b;--light:#f5f2fc;--text:#25213a;--muted:#858096}
-body{margin:0;background:var(--light);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}
+:root{--purple:#23a892;--deep:#198775;--light:#f2f6f5;--text:#1e293b;--muted:#64748b}
+body{margin:0;background:var(--light);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:75px}
 button{font-family:inherit;cursor:pointer}
 
-header{height:166px;background:linear-gradient(135deg,#5933c2,#4720ad);color:white;position:relative;box-shadow:0 3px 12px #28105b25}
-.status{height:65px;padding:20px 35px;display:flex;justify-content:space-between;font-size:16px;font-weight:bold}
-.topbar{height:101px;display:flex;align-items:center;padding:0 25px;gap:25px}
-.close{font-size:32px;font-weight:300}
-.brand{font-size:27px;font-weight:900;flex:1}
-.header-menu{font-size:27px}
+/* অপ্রয়োজনীয় নকল হেডার বন্ধ করা */
+header{display:none !important}
 
-.container{max-width:680px;margin:auto;padding:0 22px}
+.container{max-width:480px;margin:auto;padding:0 14px}
 .page{display:none}
 .page.active{display:block}
 
-.profile-strip{background:linear-gradient(120deg,#542db8,#4923ac);color:white;padding:19px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profile-left{display:flex;align-items:center;gap:12px}
-.avatar{width:82px;height:82px;border-radius:50%;border:4px solid #ffd23e;background:#ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:32px;flex-shrink:0;box-shadow:0 0 0 3px #ffffff55}
+/* কম্প্যাক্ট প্রোফাইল হেডার */
+.profile-strip{background:#23a892;color:white;padding:12px 0 16px;border-radius:0 0 18px 18px;box-shadow:0 3px 10px #19877525}
+.profile-left{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avatar{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.profile-name{font-size:19px;font-weight:900;margin-bottom:8px}
-.balance-pill{border:0;border-radius:30px;background:white;color:#32128e;font-size:17px;font-weight:900;padding:10px 17px;white-space:nowrap}
-.notification-group{display:flex;gap:12px}
-.round-notice{width:65px;height:65px;border:0;border-radius:50%;background:#fff;color:#3c268c;font-size:28px;box-shadow:0 3px 10px #0002}
+.profile-name{font-size:14px;font-weight:800;margin-bottom:4px}
+.balance-pill{border:0;border-radius:20px;background:white;color:#198775;font-size:12px;font-weight:800;padding:5px 12px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px #0001}
+.notification-group{display:flex;gap:8px}
+.round-notice{width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#198775;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0001}
 
-/* LUXURY LIFE BLACK & WHITE BANNER */
-.banner{
- margin:5px 0 20px;
- height:190px;
- border-radius:20px;
- overflow:hidden;
- border:2px solid #bdbdbd;
- background:linear-gradient(135deg,#050505,#292929 50%,#080808);
- position:relative;
- color:white;
- box-shadow:0 6px 18px #0003;
-}
-.banner:before{
- content:"";
- position:absolute;
- inset:9px;
- border:1px solid #aaa;
- border-radius:13px;
-}
-.banner:after{
- content:"";
- position:absolute;
- width:180px;
- height:180px;
- border-radius:50%;
- border:1px solid #ffffff25;
- left:50%;
- top:50%;
- transform:translate(-50%,-50%);
-}
-.banner-content{
- position:absolute;
- inset:0;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- z-index:2;
-}
-.banner-logo{
- font-size:36px;
- font-weight:1000;
- letter-spacing:2px;
- color:#fff;
- text-shadow:2px 3px 8px #000;
-}
-.banner-decoration{
- position:absolute;
- color:#fff;
- font-size:25px;
- opacity:.35;
- z-index:1;
-}
-.d1{top:20px;left:25px}
-.d2{top:20px;right:25px}
-.d3{bottom:20px;left:25px}
-.d4{bottom:20px;right:25px}
+/* ছোট ও সুন্দর ব্যানার */
+.banner{margin:12px 0 14px;height:130px;border-radius:16px;overflow:hidden;border:1.5px solid #cbd5e1;background:linear-gradient(135deg,#0f172a,#1e293b);position:relative;color:white;box-shadow:0 4px 12px #0002}
+.banner:before{content:"";position:absolute;inset:6px;border:1px solid #ffffff33;border-radius:11px}
+.banner:after{display:none}
+.banner-content{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2}
+.banner-logo{font-size:26px;font-weight:900;letter-spacing:1.5px;color:#fff}
+.banner-decoration{position:absolute;color:#fff;font-size:16px;opacity:.35;z-index:1}
+.d1{top:12px;left:16px}.d2{top:12px;right:16px}.d3{bottom:12px;left:16px}.d4{bottom:12px;right:16px}
 
-.card{background:white;border-radius:22px;padding:19px 16px;margin-bottom:20px;box-shadow:0 5px 25px #3820780d}
-.section-heading{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:23px}
-.active-pill{border:1px solid #d9d1ef;border-radius:25px;padding:7px 10px;font-size:11px;color:#5434a2;font-weight:normal}
+/* কম্প্যাক্ট সার্ভিস কার্ড */
+.card{background:white;border-radius:16px;padding:14px 12px;margin-bottom:14px;box-shadow:0 2px 12px #00000008}
+.section-heading{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:14px}
+.active-pill{border:1px solid #ccebe6;background:#f0fdfa;border-radius:20px;padding:4px 9px;font-size:10px;color:#198775;font-weight:bold}
 
-/* SMALL CASHBEE STYLE SERVICE BUTTONS */
-.grid{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:22px 5px;
-}
-.service{
- border:0;
- background:transparent;
- padding:0;
- display:flex;
- align-items:center;
- flex-direction:column;
- gap:6px;
- color:#29243a;
- font-size:11px;
- font-weight:900;
- min-width:0;
-}
-.service-icon{
- width:48px;
- height:48px;
- border-radius:14px;
- display:flex;
- align-items:center;
- justify-content:center;
- position:relative;
- border:1.5px solid white;
- box-shadow:0 3px 9px var(--glow),inset 0 2px 4px #ffffffbd;
-}
-.service-icon svg{width:23px;height:23px}
-.orange{background:linear-gradient(145deg,#fff5df,#ffe4a8);color:#df8a15;--glow:#ffb74d80}
-.blue{background:linear-gradient(145deg,#e9f8ff,#bdeaff);color:#249bd3;--glow:#4cbbe980}
-.purple{background:linear-gradient(145deg,#f4edff,#d9c5ff);color:#6735bd;--glow:#9d6cfa80}
-.red{background:linear-gradient(145deg,#fff0f1,#ffcbd0);color:#dc303b;--glow:#f35b6b80}
-.yellow{background:linear-gradient(145deg,#fff9e8,#ffe5a7);color:#d99d05;--glow:#edbd3c80}
-.hot,.new{
- position:absolute;
- right:-7px;
- top:-7px;
- border-radius:20px;
- padding:3px 5px;
- color:white;
- font-size:8px;
- font-weight:bold;
-}
-.hot{background:#ed4051}
-.new{background:#35118d}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.service{border:0;background:transparent;padding:0;display:flex;align-items:center;flex-direction:column;gap:5px;color:#334155;font-size:11px;font-weight:700}
+.service-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid #fff;box-shadow:0 2px 6px #0000000d}
+.service-icon svg{width:22px;height:22px}
+.orange{background:#fff7ed;color:#ea580c}
+.blue{background:#ecfeff;color:#0891b2}
+.purple{background:#f0fdfa;color:#0d9488}
+.red{background:#fef2f2;color:#dc2626}
+.yellow{background:#fefce8;color:#ca8a04}
+.hot,.new{position:absolute;right:-6px;top:-6px;border-radius:12px;padding:2px 5px;color:white;font-size:8px;font-weight:bold}
+.hot{background:#ef4444}
+.new{background:#198775}
 .service-label{white-space:nowrap}
 
-.daily-title{font-size:21px;font-weight:900;margin-bottom:23px}
-.daily-row{display:flex;align-items:center;gap:12px}
-.gift{font-size:37px}
-.daily-text{flex:1;font-size:14px;color:#777184;font-weight:bold}
-.daily-btn{background:#ffbd20;border:0;border-radius:35px;padding:12px 17px;color:#543800;font-weight:900}
-.days{display:flex;justify-content:space-between;gap:5px;margin-top:28px}
-.day{flex:1;height:55px;border:2px solid #ded8ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#30245b;background:white}
-.day.done{background:#4921b2;color:white;border-color:#4921b2}
-.day.last{border-color:#f0a900;color:#d99b00}
+/* কম্প্যাক্ট ডেইলি রিওয়ার্ড */
+.daily-title{font-size:15px;font-weight:800;margin-bottom:12px}
+.daily-row{display:flex;align-items:center;gap:10px}
+.gift{font-size:28px}
+.daily-text{flex:1;font-size:12px;color:#475569;font-weight:700}
+.daily-text .small{margin:2px 0 0;font-size:10px}
+.daily-btn{background:#f59e0b;border:0;border-radius:20px;padding:8px 14px;color:#fff;font-size:12px;font-weight:800}
+.days{display:flex;justify-content:space-between;gap:5px;margin-top:14px}
+.day{flex:1;height:36px;border:1.5px solid #cbd5e1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#334155;background:white}
+.day.done{background:#23a892;color:white;border-color:#23a892}
+.day.last{border-color:#f59e0b;color:#d97706}
 
-.bottom-nav{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- height:78px;
- background:#fff;
- border-radius:23px 23px 0 0;
- display:flex;
- justify-content:space-around;
- align-items:center;
- z-index:100;
- box-shadow:0 -5px 20px #0000000c;
- padding-bottom:env(safe-area-inset-bottom);
-}
-.bottom-nav button{
- flex:1;
- border:0;
- background:transparent;
- color:#82958b;
- font-size:11px;
- font-weight:bold;
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:4px;
-}
-.bottom-nav svg{width:25px;height:25px}
-.bottom-nav button.active{color:#4921b2}
-.bottom-nav button.home-active{transform:translateY(-9px);color:#4921b2}
-.home-circle{
- width:76px;
- height:76px;
- border-radius:50%;
- background:#5124bd;
- border:6px solid white;
- display:flex;
- align-items:center;
- justify-content:center;
- box-shadow:0 4px 17px #6033c77a;
- color:white;
-}
-.home-circle svg{width:34px;height:34px}
+/* ছোট বটম নেভিগেশন বার */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-radius:18px 18px 0 0;display:flex;justify-content:space-around;align-items:center;z-index:100;box-shadow:0 -3px 15px #0000000d}
+.bottom-nav button{flex:1;border:0;background:transparent;color:#64748b;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav svg{width:20px;height:20px}
+.bottom-nav button.active{color:#23a892}
+.bottom-nav button.home-active{transform:translateY(-8px);color:#23a892}
+.home-circle{width:54px;height:54px;border-radius:50%;background:#23a892;border:4px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #23a89266;color:white}
+.home-circle svg{width:24px;height:24px}
 
-.action{width:100%;border:0;background:#512dbb;color:white;padding:14px;border-radius:13px;font-size:15px;font-weight:bold;margin:8px 0}
-.secondary{background:#eee8fc;color:#512dbb}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ded8ed;border-radius:13px;font-size:15px;background:white}
-.message{color:#512dbb;font-size:14px}
-.notice{padding:14px;background:#f4f0fc;border-radius:14px;margin:12px 0}
-.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.menu-card{border:0;background:#f3effc;border-radius:16px;padding:17px;color:#512dbb;font-weight:bold;font-size:14px}
-.menu-card span{display:block;font-size:25px;margin-bottom:8px}
-.floating-bot{position:fixed;right:10px;bottom:90px;width:59px;height:59px;border-radius:50%;background:#512dbb;border:4px solid white;color:white;font-size:25px;box-shadow:0 4px 15px #0003;z-index:90}
-.small{font-size:13px;color:#8b8598}
+.action{width:100%;border:0;background:#23a892;color:white;padding:12px;border-radius:12px;font-size:14px;font-weight:bold;margin:8px 0}
+.secondary{background:#e6f7f4;color:#198775}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;background:white}
+.message{color:#198775;font-size:13px}
+.notice{padding:12px;background:#f0fdfa;border-radius:12px;margin:10px 0;font-size:13px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.menu-card{border:0;background:#f0fdfa;border-radius:14px;padding:14px;color:#198775;font-weight:bold;font-size:13px}
+.menu-card span{display:block;font-size:22px;margin-bottom:6px}
+.floating-bot{position:fixed;right:12px;bottom:74px;width:46px;height:46px;border-radius:50%;background:#a855f7;border:3px solid white;color:white;font-size:20px;box-shadow:0 3px 12px #0003;z-index:90}
+.small{font-size:12px;color:#64748b}
 button:disabled{opacity:.6;cursor:not-allowed}
-.task-card{background:#f7f4fc;border-radius:16px;padding:16px;margin:12px 0}
-.task-card h3{margin:0 0 8px;color:#392078}
-.task-card p{margin:7px 0;line-height:1.5}
-.task-meta{font-size:13px;color:#777184}
-.quiz-option{display:block;width:100%;padding:14px;margin:9px 0;border:1px solid #ded8ed;border-radius:12px;background:#f7f4fc;text-align:left;font-size:16px;color:#30245b}
-.quiz-option.selected{border:2px solid #512dbb;background:#eee8fc}
-.rank-row{display:flex;align-items:center;gap:12px;padding:13px;background:#f7f4fc;border-radius:14px;margin:9px 0}
+.task-card{background:#f0fdfa;border-radius:14px;padding:14px;margin:10px 0}
+.task-card h3{margin:0 0 6px;color:#198775;font-size:15px}
+.task-card p{margin:5px 0;line-height:1.4;font-size:13px}
+.task-meta{font-size:12px;color:#64748b}
+.quiz-option{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;text-align:left;font-size:14px;color:#1e293b}
+.quiz-option.selected{border:2px solid #23a892;background:#e6f7f4}
+.rank-row{display:flex;align-items:center;gap:10px;padding:11px;background:#f0fdfa;border-radius:12px;margin:8px 0;font-size:13px}
 
-@media(max-width:380px){
- .container{padding:0 13px}
- .service-icon{width:44px;height:44px;border-radius:13px}
- .service-icon svg{width:21px;height:21px}
- .service{font-size:10px}
- .grid{gap:20px 3px}
- .banner{height:165px}
- .banner-logo{font-size:29px}
- .brand{font-size:22px}
- .round-notice{width:53px;height:53px}
- .avatar{width:68px;height:68px}
-}
  /* নতুন ওয়ালেট ডিজাইন CSS */
 .w-card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 16px #0000000a;border:1px solid #ece8f6}
 .w-top-badges{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
