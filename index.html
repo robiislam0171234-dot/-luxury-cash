@@ -229,7 +229,34 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .brand{font-size:22px}
  .round-notice{width:53px;height:53px}
  .avatar{width:68px;height:68px}
-}
+}/* নতুন ওয়ালেট ডিজাইনের CSS */
+.wallet-top-card { background: #fff; border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 15px #0000000a; }
+.wallet-pills { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.w-pill { background: #f3effc; color: #48289c; font-size: 12px; font-weight: bold; padding: 6px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
+.main-bal-display { font-size: 32px; font-weight: 900; color: #1e1b2e; margin-bottom: 16px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-box { border: 1px solid #e5e0f2; border-radius: 14px; padding: 12px; background: #faf9fd; }
+.stat-label { font-size: 12px; color: #777184; font-weight: bold; margin: 0; }
+.stat-val { font-size: 18px; font-weight: 900; color: #25213a; margin: 5px 0 0; }
+
+.yellow-notice { background: #fefce8; border: 1px solid #fde047; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.yellow-notice p { margin: 0; font-size: 12px; color: #854d0e; font-weight: bold; line-height: 1.5; }
+
+.method-title { font-size: 15px; font-weight: 900; color: #25213a; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.method-card { background: #fff; border: 2px solid #e5e0f2; border-radius: 18px; padding: 16px; text-align: center; position: relative; cursor: pointer; transition: 0.2s; }
+.method-card.selected { border-color: #48289c; background: #fbfaff; }
+.check-badge { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; background: #48289c; color: #fff; border-radius: 50%; font-size: 12px; display: none; align-items: center; justify-content: center; }
+.method-card.selected .check-badge { display: flex; }
+.method-logo { width: 58px; height: 58px; border-radius: 14px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 17px; }
+.bkash-bg { background: #e2136e; }
+.nagad-bg { background: #f7941d; }
+.method-name { font-size: 14px; font-weight: 900; color: #25213a; }
+
+.req-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.req-badge { border: 1px solid #ded8ed; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: bold; color: #392078; background: #faf8ff; }
+.input-label { display: block; font-size: 13px; font-weight: bold; color: #25213a; margin: 10px 0 4px; }
+
 </style>
 </head>
 
@@ -397,27 +424,73 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </section>
 
 <section id="wallet" class="page">
- <div class="card" style="background:#512dbb;color:white;text-align:center">
-  <h3>💰 MY WALLET</h3>
-  <h1 id="walletBalance">৳0.00</h1>
-  <p>Available Balance</p>
+ <!-- উপরের ব্যালেন্স কার্ড -->
+ <div class="wallet-top-card">
+  <div class="wallet-pills">
+   <span class="w-pill">🛡️ আজকের কাজ ওয়ালেট</span>
+   <span class="w-pill">✔️ ফ্রি চার্জ</span>
+  </div>
+  
+  <div class="main-bal-display" id="walletBalance">৳0.00</div>
+  
+  <div class="stat-grid">
+   <div class="stat-box">
+    <p class="stat-label">পেন্ডিং উইথড্র</p>
+    <p class="stat-val" id="pendingWithdraw">৳০.০০</p>
+   </div>
+   <div class="stat-box">
+    <p class="stat-label">মোট সফল ক্যাশআউট</p>
+    <p class="stat-val" id="totalCashout">৳০.০০</p>
+   </div>
+  </div>
  </div>
+
+ <!-- হলুদ নোটিশ বক্স -->
+ <div class="yellow-notice">
+  <span style="font-size:22px">📢</span>
+  <p>উইথড্র করার ২৪ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন 🎁 উইথড্র টাকার পরিমাণ থেকে 5 টাকা চার্জ কাটা হবে ✅</p>
+ </div>
+
+ <!-- পেমেন্ট মেথড সিলেকশন -->
+ <div class="method-title">💳 পেমেন্ট মেথড</div>
+ <div class="method-grid">
+  <div class="method-card selected" id="card-bkash" onclick="selectPaymentMethod('bkash')">
+   <div class="check-badge">✓</div>
+   <div class="method-logo bkash-bg">bKash</div>
+   <div class="method-name">বিকাশ</div>
+  </div>
+  
+  <div class="method-card" id="card-nagad" onclick="selectPaymentMethod('nagad')">
+   <div class="check-badge">✓</div>
+   <div class="method-logo nagad-bg">নগদ</div>
+   <div class="method-name" style="color:#d97706">নগদ</div>
+  </div>
+ </div>
+ <input type="hidden" id="method" value="bkash">
+
+ <!-- শর্তাবলী ও ফর্ম -->
  <div class="card">
-  <h2>💳 Withdraw</h2>
-  <p>Minimum Withdrawal: ৳55</p>
-  <input id="amount" type="number" min="55" step="0.01" placeholder="Amount in BDT">
-  <select id="method">
-   <option value="bkash">bKash</option>
-   <option value="nagad">Nagad</option>
-  </select>
-  <input id="accountNumber" type="tel" placeholder="Payment account number">
-  <button class="action" onclick="withdraw()">Submit Withdrawal Request</button>
+  <div class="req-badges">
+   <span class="req-badge">👥 রেফার: <span id="walletRefCount">০</span>/১০ (লাগবে)</span>
+   <span class="req-badge">📋 টাস্ক: ১</span>
+   <span class="req-badge">📅 দৈনিক লিমিট: ৩ বার</span>
+  </div>
+
+  <label class="input-label" id="numberLabel">বিকাশ পার্সোনাল নম্বর</label>
+  <input id="accountNumber" type="tel" placeholder="01XXXXXXXXX">
+
+  <label class="input-label">টাকার পরিমাণ (সর্বনিম্ন ৳55)</label>
+  <input id="amount" type="number" min="55" step="0.01" placeholder="55">
+
+  <button class="action" onclick="withdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
   <p id="withdrawMsg" class="message"></p>
  </div>
+
  <div class="card">
   <button class="action secondary" onclick="openPage('history')">📜 Transaction History</button>
  </div>
 </section>
+
 
 <section id="profile" class="page">
  <div class="card" style="text-align:center">
@@ -1145,8 +1218,10 @@ Object.assign(window, {
   nextQuiz,
   resetQuiz,
   renderQuiz,
-  refreshAccount,
-  showReferralInfo
+  Appbody>
+   refreshAccount,
+  showReferralInfo,
+  selectPaymentMethod
 });
 
 // JavaScript-এর কোনো সমস্যা হলে দেখাবে
@@ -1162,6 +1237,21 @@ window.addEventListener("error", function(event) {
 updateClock();
 setInterval(updateClock, 30000);
 startApp();
+
+// বিকাশ ও নগদ সিলেক্ট করার ফাংশন
+function selectPaymentMethod(methodName) {
+  document.getElementById("method").value = methodName;
+  
+  document.getElementById("card-bkash").classList.remove("selected");
+  document.getElementById("card-nagad").classList.remove("selected");
+  document.getElementById("card-" + methodName).classList.add("selected");
+  
+  const label = document.getElementById("numberLabel");
+  if (methodName === "bkash") {
+    label.textContent = "বিকাশ পার্সোনাল নম্বর";
+  } else {
+    label.textContent = "নগদ পার্সোনাল নম্বর";
+  }
+}
 </script>
-</body>
 </html>
