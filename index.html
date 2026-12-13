@@ -484,11 +484,104 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </section>
 
 <section id="spin" class="page">
- <div class="card">
-  <h2>🎡 Lucky Spin</h2>
-  <div class="notice">এই ফিচারের জন্য নিরাপদ ও যাচাইযোগ্য সার্ভার ব্যবস্থা এখনো যুক্ত নেই। তাই এখানে ভাগ্যনির্ভর নগদ পুরস্কার বা ভুয়া ফল দেখানো হচ্ছে না।</div>
+ <style>
+  .spin-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .spin-pill { background: #fff; border: 1.5px solid #e2dcf5; padding: 7px 14px; border-radius: 25px; font-size: 13px; font-weight: bold; color: #2d264b; box-shadow: 0 2px 6px rgba(74, 20, 140, 0.05); cursor: pointer; }
+  .spin-box { background: #fff; border: 2px solid #d8cff7; border-radius: 24px; padding: 20px 14px; text-align: center; box-shadow: 0 8px 20px rgba(74, 20, 140, 0.06); margin-bottom: 20px; }
+  .spin-wheel-wrap { position: relative; width: 250px; height: 250px; margin: 18px auto 22px; display: flex; justify-content: center; align-items: center; }
+  .spin-pointer { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 22px solid #1a152e; z-index: 10; }
+  .spin-wheel { width: 100%; height: 100%; border-radius: 50%; border: 8px solid #5112c2; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#4b13b8 0deg 90deg, #ffdf1e 90deg 180deg, #8052e8 180deg 270deg, #3a0e96 270deg 360deg); box-shadow: 0 5px 15px rgba(58, 14, 150, 0.25); }
+  .seg-txt { position: absolute; font-size: 19px; font-weight: 900; color: #fff; }
+  .st1 { top: 45px; right: 48px; transform: rotate(45deg); }
+  .st2 { bottom: 45px; right: 48px; transform: rotate(135deg); color: #222; }
+  .st3 { bottom: 45px; left: 48px; transform: rotate(225deg); }
+  .st4 { top: 45px; left: 48px; transform: rotate(315deg); }
+  .spin-center { position: absolute; width: 52px; height: 52px; background: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 21px; font-weight: 900; color: #3a0e96; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 5; }
+  .spin-badges { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+  .spin-badge { background: #f5f2fc; border: 1px solid #dfd7f7; padding: 5px 13px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #3d3561; }
+  .spin-action-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 16px; font-weight: bold; color: #fff; background: linear-gradient(135deg, #5e17eb, #3a0e96); box-shadow: 0 4px 12px rgba(94, 23, 235, 0.3); }
+  .spin-action-btn:disabled { background: #e5e7eb; color: #8c919e; box-shadow: none; }
+ </style>
+
+ <div class="spin-top-bar">
+  <button class="spin-pill" onclick="openPage('home')">← হোম পেজ</button>
+  <div class="spin-pill">⚡ বাকি স্পিন: <span id="spinLeftText">২ / ২</span></div>
  </div>
+
+ <div class="spin-box">
+  <h2 style="margin:0 0 5px;color:#1f1a38">🎡 লাকি স্পিন হুইল</h2>
+  <p class="small" style="margin:0">চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p>
+
+  <div class="spin-wheel-wrap">
+   <div class="spin-pointer"></div>
+   <div class="spin-wheel" id="luckyWheel">
+    <div class="seg-txt st1">৳১</div>
+    <div class="seg-txt st2">৳২</div>
+    <div class="seg-txt st3">৳৩</div>
+    <div class="seg-txt st4">৳৪</div>
+   </div>
+   <div class="spin-center">৳</div>
+  </div>
+
+  <div class="spin-badges">
+   <div class="spin-badge">৳১</div>
+   <div class="spin-badge">৳২</div>
+   <div class="spin-badge">৳৩</div>
+   <div class="spin-badge">৳৪</div>
+  </div>
+
+  <button class="spin-action-btn" id="luckySpinBtn" onclick="runLuckySpin()">স্পিন করুন</button>
+ </div>
+
+ <script>
+  let maxDailySpins = 2;
+  let remainingSpins = 2;
+  let wheelDeg = 0;
+  let spinningNow = false;
+
+  function bnNum(n) {
+   return n.toString().replace(/\d/g, d => ['০','১','২','৩','৪','৫','৬','৭','৮','৯'][d]);
+  }
+
+  function runLuckySpin() {
+   if (spinningNow || remainingSpins <= 0) return;
+   spinningNow = true;
+
+   const btn = document.getElementById('luckySpinBtn');
+   btn.disabled = true;
+   btn.textContent = "চাকা ঘুরছে...";
+
+   const rewards = new Array(1, 2, 3, 4);
+   const angles = new Array(315, 225, 135, 45);
+   const idx = Math.floor(Math.random() * rewards.length);
+   const won = rewards[idx];
+
+   const totalSpin = (360 * 5) + angles[idx];
+   wheelDeg += totalSpin - (wheelDeg % 360);
+   document.getElementById('luckyWheel').style.transform = `rotate(${wheelDeg}deg)`;
+
+   setTimeout(() => {
+    spinningNow = false;
+    remainingSpins--;
+    document.getElementById('spinLeftText').textContent = `${bnNum(remainingSpins)} / ${bnNum(maxDailySpins)}`;
+
+    if (window.Telegram?.WebApp?.showAlert) {
+     window.Telegram.WebApp.showAlert(`অভিনন্দন! আপনি ৳${bnNum(won)} বোনাস জিতেছেন!`);
+    } else {
+     alert(`অভিনন্দন! আপনি ৳${bnNum(won)} বোনাস জিতেছেন!`);
+    }
+
+    if (remainingSpins > 0) {
+     btn.disabled = false;
+     btn.textContent = "স্পিন করুন";
+    } else {
+     btn.textContent = "🕒 আজকের লিমিট শেষ";
+    }
+   }, 4100);
+  }
+ </script>
 </section>
+
 
 <section id="video" class="page">
  <div class="card">
