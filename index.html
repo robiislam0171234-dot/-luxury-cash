@@ -1727,6 +1727,52 @@ html, body {
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(243, 156, 18, 0.5) !important;
 }
+/* ওয়ালেট পেজের সবুজ রঙ পরিবর্তন করে গোলাপি ও সাদা থিম */
+#wallet .w-hero,
+#wallet .wallet-header,
+#wallet > div:first-child {
+  background: linear-gradient(135deg, #ff7eb3 0%, #ff4d94 100%) !important;
+}
+
+/* ফ্রি চার্জ ব্যাজ */
+#wallet .w-badge,
+#wallet [style*="#16a085"],
+#wallet [style*="#e6f7f4"] {
+  background: #fff0f6 !important;
+  color: #e84393 !important;
+  border-color: #ffb8d4 !important;
+}
+
+/* বিকাশ ও নগদ সিলেক্টেড কার্ডের বর্ডার এবং টিক চিহ্ন */
+#wallet .w-method-card.active,
+#wallet .w-method-card.selected,
+#wallet #methodCardBkash.active,
+#wallet #methodCardNagad.active {
+  border: 2px solid #ff4d94 !important;
+  background: #fff8fb !important;
+  box-shadow: 0 4px 12px rgba(255, 77, 148, 0.15) !important;
+}
+
+#wallet .w-check {
+  background: #ff4d94 !important;
+  color: #ffffff !important;
+  border-color: #ff4d94 !important;
+}
+
+/* বিকাশ লেখার রঙ গোলাপি করা */
+#wallet #methodCardBkash b {
+  color: #e84393 !important;
+}
+
+/* নিচের উইথড্র বাটন */
+#wallet button[type="submit"],
+#wallet .w-submit-btn,
+#wallet .action {
+  background: linear-gradient(135deg, #ff66a3, #e84393) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(232, 67, 147, 0.3) !important;
+}
 
 </style>
 </head>
@@ -2127,12 +2173,12 @@ html, body {
  <div class="w-grid-2">
   <div id="methodCardBkash" class="w-method-card selected" onclick="selectPayMethod('bkash')">
    <span class="w-check">✓</span>
-   <div class="w-icon-bkash">🚀</div>
+   <div class="w-icon-bkash" style="background:transparent; box-shadow:none;"><img src="https://freelogopng.com" alt="bKash" style="width:65px; height:65px; object-fit:contain; border-radius:14px;"></div>
    <b style="color:#16a085;font-size:14px">বিকাশ</b>
   </div>
   <div id="methodCardNagad" class="w-method-card" onclick="selectPayMethod('nagad')">
    <span class="w-check">✓</span>
-   <div class="w-icon-nagad">নগদ</div>
+   <div class="w-icon-nagad" style="background:transparent; border:none; box-shadow:none;"><img src="https://freelogopng.com" alt="Nagad" style="width:65px; height:65px; object-fit:contain;"></div>
    <b style="color:#f15a24;font-size:14px">নগদ</b>
   </div>
  </div>
