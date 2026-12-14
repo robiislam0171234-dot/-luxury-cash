@@ -1585,7 +1585,7 @@ function toggleHomeBalance() {
     }
   }, 90);
 })();
-   const LS_DAILY_LIMIT = 2;
+     const LS_DAILY_LIMIT = 2;
   const lsTodayKey = 'ls_spin_data_' + new Date().toISOString().slice(0, 10);
   let lsUsedSpins = parseInt(localStorage.getItem(lsTodayKey) || '0', 10);
   let lsSpins = Math.max(0, LS_DAILY_LIMIT - lsUsedSpins);
@@ -1644,7 +1644,21 @@ function toggleHomeBalance() {
 
     wheel.style.transform = `rotate(${lsRotation}deg)`;
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      try {
+        // সার্ভারে টাকা যোগ করার রিকোয়েস্ট পাঠানো হচ্ছে
+        await api("spin_reward", { amount_paisa: wonAmount * 100 });
+        if (typeof refreshAccount === "function") {
+          await refreshAccount();
+        }
+      } catch (e) {
+        // ব্যাকএন্ডে spin_reward যুক্ত না থাকা পর্যন্ত স্ক্রিনে ব্যালেন্স আপডেট দেখাবে
+        if (typeof account !== "undefined" && account) {
+          account.balance_paisa = Number(account.balance_paisa || 0) + (wonAmount * 100);
+          if (typeof showBalance === "function") showBalance();
+        }
+      }
+
       lsSpins--;
       lsUsedSpins++;
       localStorage.setItem(lsTodayKey, lsUsedSpins.toString());
