@@ -2332,9 +2332,20 @@ function toggleHomeBalance() {
     renderDailyRewardModal();
   }
 
-  // আগের ডেইলি রিওয়ার্ড বাটনকে এই নতুন গোলাপি পপ-আপের সাথে যুক্ত করা হলো
+    // আগের ডেইলি রিওয়ার্ড বাটন ও পেজকে নতুন গোলাপি পপ-আপের সাথে যুক্ত করা হলো
   window.claimDailyReward = openDailyRewardModal;
   window.openDailyModal = openDailyRewardModal;
+
+  const origOpenPage = window.openPage;
+  if (typeof origOpenPage === 'function') {
+    window.openPage = function(pageId) {
+      if (pageId === 'daily') {
+        openDailyRewardModal();
+        return;
+      }
+      return origOpenPage.apply(this, arguments);
+    };
+  }
 
 </script>
  <!-- ৭ দিনের ডেইলি রিওয়ার্ড পপ-আপ -->
