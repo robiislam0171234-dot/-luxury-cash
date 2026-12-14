@@ -1773,6 +1773,147 @@ html, body {
   border: none !important;
   box-shadow: 0 4px 12px rgba(232, 67, 147, 0.3) !important;
 }
+/* লিডারবোর্ড পেজ ডিজাইন (হালকা গোলাপি ও সাদা থিম) */
+#leaderboard .lb-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #e84393;
+  border: 1px solid #ffd6e7;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(232, 67, 147, 0.08);
+}
+#leaderboard .lb-header-card {
+  background: linear-gradient(135deg, #fff5f9 0%, #ffe3ee 100%);
+  border: 1.5px solid #ffb8d4;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(232, 67, 147, 0.08);
+}
+#leaderboard .lb-trophy-box {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #ff7eb3, #e84393);
+  color: #ffffff;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 10px rgba(232, 67, 147, 0.25);
+}
+#leaderboard .lb-title-info h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2d1420;
+  margin: 0 0 2px 0;
+}
+#leaderboard .lb-title-info p {
+  font-size: 12.5px;
+  color: #7c5265;
+  font-weight: 600;
+  margin: 0;
+}
+#leaderboard .lb-user-card {
+  background: #ffffff;
+  border: 1px solid #ffe4ee;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  box-shadow: 0 3px 10px rgba(232, 67, 147, 0.05);
+}
+#leaderboard .lb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+#leaderboard .lb-rank {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #fff0f6;
+  color: #7c5265;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* ১, ২, ৩ নম্বর র‍্যাংকের বিশেষ কালার */
+#leaderboard .lb-rank.top-1 {
+  background: linear-gradient(135deg, #ffda79, #f39c12);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(243, 156, 18, 0.3);
+}
+#leaderboard .lb-rank.top-2 {
+  background: linear-gradient(135deg, #d1d8e0, #a5b1c2);
+  color: #ffffff;
+}
+#leaderboard .lb-rank.top-3 {
+  background: linear-gradient(135deg, #f8a5c2, #e84393);
+  color: #ffffff;
+}
+#leaderboard .lb-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7eb3, #e84393);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #ffd6e7;
+}
+#leaderboard .lb-details {
+  overflow: hidden;
+}
+#leaderboard .lb-details h5 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d1420;
+  margin: 0 0 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#leaderboard .lb-details span {
+  font-size: 11.5px;
+  color: #9e7688;
+  font-weight: 600;
+}
+#leaderboard .lb-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+#leaderboard .lb-ref-count {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0984e3;
+  margin-bottom: 2px;
+}
+#leaderboard .lb-earn {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e84393;
+}
 
 </style>
 </head>
@@ -2461,12 +2602,21 @@ html, body {
 </section>
 
 <section id="leaderboard" class="page">
- <div class="card">
-  <h2>🏆 Leaderboard</h2>
-  <p class="small">সর্বাধিক সফল আমন্ত্রণকারীরা এখানে দেখাবে।</p>
-  <button class="action secondary" onclick="loadLeaderboard()">রিফ্রেশ</button>
-  <div id="leaderboardList">লিডারবোর্ড লোড হচ্ছে...</div>
- </div>
+  <button type="button" class="lb-back-btn" onclick="openPage('home')">
+    ⬅️ হোমে ফিরুন
+  </button>
+
+  <div class="lb-header-card">
+    <div class="lb-trophy-box">🏆</div>
+    <div class="lb-title-info">
+      <h3>লিডারবোর্ড</h3>
+      <p>সেরা ২৫ রেফারার • রেফার ও মোট আয়</p>
+    </div>
+  </div>
+
+  <div id="leaderboardListContainer">
+    <div id="leaderboardList">লিডারবোর্ড লোড হচ্ছে...</div>
+  </div>
 </section>
 
 <section id="quiz" class="page">
@@ -3987,6 +4137,63 @@ function shareTelegramInvite() {
 }
 
 setInterval(syncLuxuryReferPage, 1500);
+// লিডারবোর্ড (সেরা ২৫ রেফারার) Supabase থেকে লোড করার ফাংশন
+async function loadTop25Leaderboard() {
+  const container = document.getElementById('leaderboardListContainer');
+  if (!container || typeof supabase === 'undefined') return;
+
+  try {
+    // আপনার Supabase টেবিলের নাম ও কলামের নাম অনুযায়ী ডাটা আনা হচ্ছে
+    const { data, error } = await supabase
+      .from('users') // আপনার ইউজার টেবিলের নাম (যেমন: users বা profiles)
+      .select('name, telegram_id, refer_count, balance') // আপনার কলামগুলোর নাম
+      .order('refer_count', { ascending: false })
+      .limit(25);
+
+    if (error) throw error;
+
+    if (data && data.length > 0) {
+      container.innerHTML = '';
+      data.forEach((user, index) => {
+        const rank = index + 1;
+        let rankClass = '';
+        if (rank === 1) rankClass = 'top-1';
+        else if (rank === 2) rankClass = 'top-2';
+        else if (rank === 3) rankClass = 'top-3';
+
+        const userName = user.name || 'Luxury User';
+        const initials = userName.substring(0, 2).toUpperCase();
+        const tgId = user.telegram_id || '00000000';
+        const refs = user.refer_count || 0;
+        const earn = Number(user.balance || (refs * 3)).toFixed(2);
+
+        container.innerHTML += `
+          <div class="lb-user-card">
+            <div class="lb-left">
+              <div class="lb-rank ${rankClass}">${rank}</div>
+              <div class="lb-avatar">${initials}</div>
+              <div class="lb-details">
+                <h5>${userName}</h5>
+                <span>ID ${tgId}</span>
+              </div>
+            </div>
+            <div class="lb-right">
+              <div class="lb-ref-count">👥 ${refs}</div>
+              <div class="lb-earn">৳${earn}</div>
+            </div>
+          </div>
+        `;
+      });
+    } else {
+      container.innerHTML = '<p style="text-align:center; color:#9e7688; font-size:13px;">এখনো কোনো রেফারার পাওয়া যায়নি।</p>';
+    }
+  } catch (err) {
+    console.error('Leaderboard Error:', err);
+  }
+}
+
+// পেজ লোড হলেই লিডারবোর্ড আপডেট হবে
+setTimeout(loadTop25Leaderboard, 2000);
 
 </script>
  <!-- ৭ দিনের ডেইলি রিওয়ার্ড পপ-আপ -->
