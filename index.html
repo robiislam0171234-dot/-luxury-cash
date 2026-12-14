@@ -2170,18 +2170,27 @@ html, body {
 
  <!-- ৩. পেমেন্ট মেথড কার্ড (বিকাশ ও নগদ) -->
  <div class="w-sec-title">💳 পেমেন্ট মেথড</div>
- <div class="w-grid-2">
-  <div id="methodCardBkash" class="w-method-card selected" onclick="selectPayMethod('bkash')">
-   <span class="w-check">✓</span>
-   <div class="w-icon-bkash" style="background:transparent; box-shadow:none;"><img src="https://freelogopng.com" alt="bKash" style="width:65px; height:65px; object-fit:contain; border-radius:14px;"></div>
-   <b style="color:#16a085;font-size:14px">বিকাশ</b>
+<div class="w-grid-2">
+  <div id="methodCardBkash" class="w-method-card selected" onclick="selectMethod('bkash')">
+    <span class="w-check">✓</span>
+    <div style="width:68px; height:68px; background:#e2136e; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; box-shadow:0 4px 10px rgba(226,19,110,0.25);">
+      <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
+        <path d="M52 15L22 48H48L38 85L78 44H50L52 15Z" fill="#ffffff"/>
+        <polygon points="48,22 72,44 52,44" fill="#ffd1e6"/>
+      </svg>
+    </div>
+    <b style="color:#e2136e; font-size:14px;">বিকাশ</b>
   </div>
-  <div id="methodCardNagad" class="w-method-card" onclick="selectPayMethod('nagad')">
-   <span class="w-check">✓</span>
-   <div class="w-icon-nagad" style="background:transparent; border:none; box-shadow:none;"><img src="https://freelogopng.com" alt="Nagad" style="width:65px; height:65px; object-fit:contain;"></div>
-   <b style="color:#f15a24;font-size:14px">নগদ</b>
+
+  <div id="methodCardNagad" class="w-method-card" onclick="selectMethod('nagad')">
+    <span class="w-check">✓</span>
+    <div style="width:68px; height:68px; background:#fff5f0; border:1.5px solid #ffd8c4; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 8px;">
+      <span style="font-size:24px; line-height:1;">🔥</span>
+      <span style="color:#f15a24; font-weight:800; font-size:15px; margin-top:2px;">নগদ</span>
+    </div>
+    <b style="color:#f15a24; font-size:14px;">নগদ</b>
   </div>
- </div>
+</div>
 
  <!-- ৪. উইথড্র ফর্ম (আপনার আসল ID সহ) -->
  <div class="w-card">
