@@ -3783,7 +3783,7 @@ function toggleHomeBalance() {
       setTimeout(initLuckyScratchCard, 50);
     }
   };
-// আপনার LUXURY LIFE বটের ইউজারনেম অনুযায়ী লিংক বেস
+// @Luxury_X_bot এর জন্য সঠিক রেফারেল লিংক সেটআপ
 const LUXURY_BOT_LINK_BASE = "https://t.me";
 let fullLuxuryReferralUrl = "";
 
@@ -3796,7 +3796,7 @@ function syncLuxuryReferPage() {
   const codeEl = document.getElementById('refCode');
   const countEl = document.getElementById('refCount');
 
-  // ১. রেফার কোড থেকে লিংক আপডেট
+  // ১. রেফার কোড থেকে @Luxury_X_bot এর সঠিক লিংক তৈরি
   if (codeEl && codeEl.innerText && codeEl.innerText !== 'লোড হচ্ছে...') {
     const code = codeEl.innerText.trim();
     fullLuxuryReferralUrl = LUXURY_BOT_LINK_BASE + code;
