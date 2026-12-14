@@ -1269,6 +1269,31 @@ openPage = function(id) {
  _origOpenPage(id);
  if (id === "wallet") loadWalletStatsAndHistory();
 };
+let balTimer = null;
+function toggleHomeBalance() {
+ const label = document.getElementById("homeBalanceText");
+ if (!label) return;
+
+ const paisa = Number(account?.balance_paisa) || 0;
+ const realBalance = (paisa / 100).toFixed(2);
+
+ if (label.dataset.showing === "true") {
+  clearTimeout(balTimer);
+  label.textContent = "ব্যালেন্স দেখুন";
+  label.dataset.showing = "false";
+  openPage("wallet");
+  return;
+ }
+
+ label.textContent = realBalance;
+ label.dataset.showing = "true";
+
+ clearTimeout(balTimer);
+ balTimer = setTimeout(() => {
+  label.textContent = "ব্যালেন্স দেখুন";
+  label.dataset.showing = "false";
+ }, 3000);
+}
 
 </script>
 </body>
