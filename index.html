@@ -1657,6 +1657,80 @@ html, body {
   font-weight: 700;
   font-size: 14.5px;
 }
+/* আর্নিং সার্ভিসেস বাটনগুলোর জন্য উজ্জ্বল মাল্টি-কালার লাইটিং ডিজাইন */
+#home .grid > div,
+#home .service-grid > div,
+#home [onclick*="openPage"],
+#home [onclick*="Quiz"],
+#home [onclick*="Spin"],
+#home [onclick*="Scratch"] {
+  border-radius: 16px !important;
+  transition: all 0.3s ease !important;
+  position: relative;
+  overflow: visible !important;
+}
+
+/* ১. ম্যাথ কুইজ - উজ্জ্বল কমলা ও সোনালি লাইটিং */
+#home [onclick*="math"], #home [onclick*="Quiz"] {
+  background: linear-gradient(145deg, #fff5eb, #ffe0c2) !important;
+  border: 1.5px solid #ff9f43 !important;
+  box-shadow: 0 4px 14px rgba(255, 159, 67, 0.35) !important;
+}
+
+/* ২. টেলিগ্রাম - উজ্জ্বল নীল (Sky Blue) লাইটিং */
+#home [onclick*="telegram"], #home [onclick*="join"] {
+  background: linear-gradient(145deg, #eef8ff, #d4edff) !important;
+  border: 1.5px solid #0abde3 !important;
+  box-shadow: 0 4px 14px rgba(10, 189, 227, 0.35) !important;
+}
+
+/* ৩. লাকি স্পিন - উজ্জ্বল বেগুনি (Purple) লাইটিং */
+#home [onclick*="spin"], #home [onclick*="Spin"] {
+  background: linear-gradient(145deg, #f8f0ff, #ead6ff) !important;
+  border: 1.5px solid #a55eea !important;
+  box-shadow: 0 4px 14px rgba(165, 94, 234, 0.35) !important;
+}
+
+/* ৪. ভিডিও - উজ্জ্বল সবুজ (Emerald Green) লাইটিং */
+#home [onclick*="video"], #home [onclick*="Video"], #home [onclick*="ads"] {
+  background: linear-gradient(145deg, #edfff6, #c8f7df) !important;
+  border: 1.5px solid #10ac84 !important;
+  box-shadow: 0 4px 14px rgba(16, 172, 132, 0.35) !important;
+}
+
+/* ৫. ওয়েব সার্চ - উজ্জ্বল গোলাপি (Hot Pink) লাইটিং */
+#home [onclick*="web"], #home [onclick*="search"], #home [onclick*="visit"] {
+  background: linear-gradient(145deg, #fff0f6, #ffd1e6) !important;
+  border: 1.5px solid #ff4d94 !important;
+  box-shadow: 0 4px 14px rgba(255, 77, 148, 0.35) !important;
+}
+
+/* ৬. স্ক্র্যাচ - উজ্জ্বল লালচে-কমলা (Coral Red) লাইটিং */
+#home [onclick*="scratch"], #home [onclick*="Scratch"] {
+  background: linear-gradient(145deg, #fff2f0, #ffd4cf) !important;
+  border: 1.5px solid #ff6b6b !important;
+  box-shadow: 0 4px 14px rgba(255, 107, 107, 0.35) !important;
+}
+
+/* ৭. ইনভাইট - উজ্জ্বল ম্যাজেন্টা-পিঙ্ক লাইটিং */
+#home [onclick*="invite"] {
+  background: linear-gradient(145deg, #fdf0ff, #f5d0fe) !important;
+  border: 1.5px solid #d946ef !important;
+  box-shadow: 0 4px 14px rgba(217, 70, 239, 0.35) !important;
+}
+
+/* ৮. লিডারবোর্ড - উজ্জ্বল গোল্ডেন-ইয়েলো লাইটিং */
+#home [onclick*="leader"], #home [onclick*="rank"] {
+  background: linear-gradient(145deg, #fffbeb, #fef08a) !important;
+  border: 1.5px solid #eab308 !important;
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35) !important;
+}
+
+/* বাটনে টাচ বা হোভার করলে আরও উজ্জ্বল গ্লো হবে */
+#home [onclick]:active {
+  transform: scale(0.95);
+  filter: brightness(1.05);
+}
 
 </style>
 </head>
