@@ -131,6 +131,59 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .w-tab{border:0;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:bold;background:#f3f4f6;color:#4b5563;white-space:nowrap}
 .w-tab.active{background:#16a085;color:#fff}
 .w-hist-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #f3f4f6;font-size:13px}
+/* বাটন ও আইকন অ্যানিমেশন */
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes homeGlow {
+  0%, 100% { box-shadow: 0 3px 12px #23a89266; }
+  50% { box-shadow: 0 5px 20px #23a892b3; }
+}
+
+.hot, .new {
+  animation: badgePulse 1.6s infinite ease-in-out;
+}
+
+.service-icon {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: iconFloat 3s infinite ease-in-out;
+}
+
+.service:nth-child(even) .service-icon {
+  animation-delay: 1.5s;
+}
+
+.service:active .service-icon,
+.daily-btn:active,
+.balance-pill:active,
+.round-notice:active,
+.action:active,
+.w-submit-btn:active,
+.w-quick-btn:active,
+.w-method-card:active {
+  transform: scale(0.92);
+  transition: transform 0.1s ease;
+}
+
+.home-circle {
+  animation: homeGlow 2.2s infinite ease-in-out;
+  transition: transform 0.2s ease;
+}
+
+.bottom-nav button:active .home-circle {
+  transform: scale(0.92);
+}
+
+.floating-bot {
+  animation: iconFloat 2.5s infinite ease-in-out;
+}
 
 </style>
 </head>
