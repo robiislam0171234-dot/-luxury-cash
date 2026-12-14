@@ -1108,7 +1108,115 @@ html, body {
   width: 22px !important;
   height: 22px !important;
 }
-
+/* ম্যাথ কুইজ পপ-আপ মোডাল (হালকা গোলাপি ও সাদা থিম) */
+.mq-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 99995;
+}
+.mq-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 28px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  border: 1.5px solid #fce7f3;
+  box-shadow: 0 12px 30px rgba(236, 72, 153, 0.16);
+}
+.mq-icon-circle {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  color: #ec4899;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+.mq-badge {
+  display: inline-block;
+  background: #fce7f3;
+  color: #be185d;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.mq-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #1f2937;
+  margin-bottom: 6px;
+}
+.mq-sub {
+  font-size: 12.5px;
+  color: #6b7280;
+  margin-bottom: 18px;
+}
+.mq-question-box {
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  border-radius: 16px;
+  padding: 14px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #9d174d;
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+.mq-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid #f9a8d4;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: #1f2937;
+  outline: none;
+  margin-bottom: 14px;
+}
+.mq-input:focus {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.12);
+}
+.mq-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f472b6, #ec4899);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+}
+.mq-btn:disabled {
+  background: #f9a8d4;
+  cursor: not-allowed;
+}
+.mq-help-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #db2777;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 </style>
 </head>
@@ -2845,6 +2953,123 @@ function toggleHomeBalance() {
   }
 
   setInterval(renderHomeDailyCard, 1200);
+  const MQ_DAILY_LIMIT = 3;
+  let mqCorrectAnswer = 0;
+
+  function getMqState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const key = 'bd_math_quiz_' + today;
+    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    return { today, key, used };
+  }
+
+  function generateNewMathProblem() {
+    const types = new Array('+', '-', '×');
+    const op = types[Math.floor(Math.random() * types.length)];
+    let a, b, ans;
+
+    if (op === '+') {
+      a = Math.floor(Math.random() * 45) + 10;
+      b = Math.floor(Math.random() * 45) + 10;
+      ans = a + b;
+    } else if (op === '-') {
+      a = Math.floor(Math.random() * 50) + 30;
+      b = Math.floor(Math.random() * 25) + 5;
+      ans = a - b;
+    } else {
+      a = Math.floor(Math.random() * 11) + 2;
+      b = Math.floor(Math.random() * 9) + 2;
+      ans = a * b;
+    }
+
+    mqCorrectAnswer = ans;
+    const qEl = document.getElementById('mqQuestionText');
+    const inp = document.getElementById('mqAnswerInput');
+    if (qEl) qEl.innerText = `${a} ${op} ${b} = ?`;
+    if (inp) inp.value = '';
+  }
+
+  function openMathQuizModal() {
+    const state = getMqState();
+    const activeArea = document.getElementById('mqActiveArea');
+    const finishedArea = document.getElementById('mqFinishedArea');
+    const badge = document.getElementById('mqCounterBadge');
+    const banglaDigits = new Array('০', '১', '২', '৩');
+
+    if (state.used >= MQ_DAILY_LIMIT) {
+      if (activeArea) activeArea.style.display = 'none';
+      if (finishedArea) finishedArea.style.display = 'block';
+    } else {
+      if (activeArea) activeArea.style.display = 'block';
+      if (finishedArea) finishedArea.style.display = 'none';
+      if (badge) badge.innerText = `আজকের কুইজ: ${banglaDigits[state.used + 1]} / ৩`;
+      generateNewMathProblem();
+    }
+
+    const modal = document.getElementById('mathQuizModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeMathQuizModal() {
+    const modal = document.getElementById('mathQuizModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function submitMathQuiz() {
+    const state = getMqState();
+    if (state.used >= MQ_DAILY_LIMIT) return;
+
+    const inp = document.getElementById('mqAnswerInput');
+    const btn = document.getElementById('mqSubmitBtn');
+    const userAns = parseInt(inp?.value || '', 10);
+
+    if (isNaN(userAns)) {
+      alert('অনুগ্রহ করে সঠিক উত্তর লিখুন!');
+      return;
+    }
+
+    if (userAns !== mqCorrectAnswer) {
+      alert('❌ ভুল উত্তর! নতুন আরেকটি প্রশ্ন দেওয়া হলো, আবার চেষ্টা করুন।');
+      generateNewMathProblem();
+      return;
+    }
+
+    // ১, ২ বা ৩ টাকা র‍্যান্ডম প্রাইজ নির্ধারণ
+    const prizes = new Array(1, 2, 3);
+    const wonTk = prizes[Math.floor(Math.random() * prizes.length)];
+
+    btn.disabled = true;
+    btn.innerText = 'যাচাই হচ্ছে...';
+
+    try {
+      await api("spin_reward", { amount_paisa: wonTk * 100 });
+      if (typeof refreshAccount === "function") await refreshAccount();
+    } catch (e) {
+      if (typeof account !== "undefined" && account) {
+        account.balance_paisa = Number(account.balance_paisa || 0) + (wonTk * 100);
+        if (typeof showBalance === "function") showBalance();
+      }
+    }
+
+    localStorage.setItem(state.key, String(state.used + 1));
+    if (typeof showTopSuccess === 'function') showTopSuccess(wonTk);
+
+    btn.disabled = false;
+    btn.innerText = 'উত্তর জমা দিন';
+    openMathQuizModal();
+  }
+
+  // নিচের 'কাজ' বা হোম পেজের 'ম্যাথা কুইজ' বাটনে চাপলে সরাসরি এই পপ-আপটি খুলবে
+  const prevOpenPageForQuiz = window.openPage;
+  window.openPage = function(pageId) {
+    if (pageId === 'quiz') {
+      openMathQuizModal();
+      return;
+    }
+    if (typeof prevOpenPageForQuiz === 'function') {
+      return prevOpenPageForQuiz.apply(this, arguments);
+    }
+  };
 
 </script>
  <!-- ৭ দিনের ডেইলি রিওয়ার্ড পপ-আপ -->
@@ -2855,6 +3080,29 @@ function toggleHomeBalance() {
     <div class="dr-grid" id="drDaysGrid"></div>
     <div class="dr-note" id="drStatusNote">আজকের বোনাস ক্লেইম করতে নিচের বাটনে চাপুন!</div>
     <button type="button" class="dr-btn" id="drActionBtn" onclick="handleDailyRewardAction()">ক্লেইম করুন</button>
+  </div>
+</div>
+<!-- ম্যাথ কুইজ পপ-আপ মোডাল -->
+<div id="mathQuizModal" class="mq-overlay" onclick="if(event.target===this) closeMathQuizModal()">
+  <div class="mq-modal">
+    <div class="mq-icon-circle">🧮</div>
+    <div id="mqActiveArea">
+      <div class="mq-badge" id="mqCounterBadge">আজকের কুইজ: ১ / ৩</div>
+      <div class="mq-title">ম্যাথ কুইজ সমাধান করুন</div>
+      <div class="mq-sub">সঠিক উত্তর দিলেই পাবেন ৳১ থেকে ৳৩ পর্যন্ত বোনাস!</div>
+      <div class="mq-question-box" id="mqQuestionText">১২ + ১৫ = ?</div>
+      <input type="number" id="mqAnswerInput" class="mq-input" placeholder="সঠিক উত্তর লিখুন">
+      <button type="button" class="mq-btn" id="mqSubmitBtn" onclick="submitMathQuiz()">উত্তর জমা দিন</button>
+    </div>
+
+    <!-- ৩টি কুইজ শেষ হলে এই অংশ দেখাবে -->
+    <div id="mqFinishedArea" style="display:none;">
+      <div class="mq-title">আজকের কুইজ শেষ</div>
+      <div class="mq-sub">কাল আবার নতুন কুইজ পাবেন।</div>
+      <button type="button" class="mq-btn" onclick="closeMathQuizModal()">ঠিক আছে</button>
+    </div>
+
+    <div class="mq-help-link" onclick="closeMathQuizModal(); openPage('support');">হেল্প সহায়ক</div>
   </div>
 </div>
 
