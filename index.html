@@ -671,6 +671,102 @@ button:disabled{opacity:.6;cursor:not-allowed}
   cursor: pointer;
   margin-bottom: 20px;
 }
+/* ৭ দিনের ডেইলি রিওয়ার্ড (গোলাপি ও সাদা থিম) */
+.dr-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 99990;
+}
+.dr-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 28px;
+  padding: 26px 20px;
+  text-align: center;
+  border: 1.5px solid #fce7f3;
+  box-shadow: 0 12px 30px rgba(236, 72, 153, 0.15);
+}
+.dr-gift-circle {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+.dr-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #1f2937;
+  margin-bottom: 18px;
+}
+.dr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.dr-day-box {
+  background: #ffffff;
+  border: 1.5px solid #fce7f3;
+  border-radius: 14px;
+  padding: 10px 4px;
+  text-align: center;
+  color: #6b7280;
+  transition: 0.2s;
+}
+.dr-day-box.claimed {
+  background: #fdf2f8;
+  border: 2px solid #f472b6;
+  color: #db2777;
+}
+.dr-day-box.active {
+  background: #fce7f3;
+  border: 2px solid #ec4899;
+  color: #be185d;
+  box-shadow: 0 4px 10px rgba(236, 72, 153, 0.18);
+}
+.dr-day-top {
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.dr-day-amt {
+  font-size: 13px;
+  font-weight: 800;
+}
+.dr-note {
+  font-size: 12px;
+  color: #4b5563;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.dr-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f472b6, #ec4899);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.28);
+}
+.dr-btn.done {
+  background: #f9a8d4;
+}
 
 </style>
 </head>
@@ -2140,7 +2236,117 @@ function toggleHomeBalance() {
   }
 
   setInterval(syncProfileData, 1500);
+  const DR_REWARDS = new Array(1, 2, 3, 4, 5, 6, 7);
+  const DR_BANGLA_DAYS = new Array('দিন ১', 'দিন ২', 'দিন ৩', 'দিন ৪', 'দিন ৫', 'দিন ৬', 'দিন ৭');
+  const DR_BANGLA_AMTS = new Array('৳১', '৳২', '৳৩', '৳৪', '৳৫', '৳৬', '৳৭');
+
+  function getDrState() {
+    const today = new Date().toISOString().slice(0, 10);
+    let saved = JSON.parse(localStorage.getItem('bd_daily_reward_state') || '{"claimedCount":0,"lastDate":""}');
+    if (saved.claimedCount >= 7 && saved.lastDate !== today) {
+      saved = { claimedCount: 0, lastDate: '' };
+    }
+    return { ...saved, today };
+  }
+
+  function renderDailyRewardModal() {
+    const state = getDrState();
+    const grid = document.getElementById('drDaysGrid');
+    const note = document.getElementById('drStatusNote');
+    const btn = document.getElementById('drActionBtn');
+    if (!grid) return;
+
+    const alreadyClaimedToday = (state.lastDate === state.today);
+    grid.innerHTML = '';
+
+    for (let i = 0; i < 7; i++) {
+      const box = document.createElement('div');
+      let cls = 'dr-day-box';
+      let topText = DR_BANGLA_DAYS[i];
+
+      if (i < state.claimedCount) {
+        cls += ' claimed';
+        topText = '✓';
+      } else if (i === state.claimedCount && !alreadyClaimedToday) {
+        cls += ' active';
+      }
+
+      box.className = cls;
+      box.innerHTML = `<div class="dr-day-top">${topText}</div><div class="dr-day-amt">${DR_BANGLA_AMTS[i]}</div>`;
+      grid.appendChild(box);
+    }
+
+    if (alreadyClaimedToday) {
+      note.innerText = 'আজকের চেক-ইন সম্পন্ন! রাত ১২:০০ টার পর নতুন দিন আনলক হবে।';
+      btn.innerText = 'ঠিক আছে';
+      btn.classList.add('done');
+    } else {
+      const todayAmt = DR_BANGLA_AMTS[state.claimedCount] || '৳১';
+      note.innerText = `আজকের (${DR_BANGLA_DAYS[state.claimedCount]}) বোনাস ${todayAmt} ক্লেইম করুন!`;
+      btn.innerText = `🎁 ক্লেইম করুন (${todayAmt})`;
+      btn.classList.remove('done');
+    }
+  }
+
+  function openDailyRewardModal() {
+    renderDailyRewardModal();
+    const modal = document.getElementById('dailyRewardModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeDailyRewardModal() {
+    const modal = document.getElementById('dailyRewardModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function handleDailyRewardAction() {
+    const state = getDrState();
+    if (state.lastDate === state.today) {
+      closeDailyRewardModal();
+      return;
+    }
+
+    const btn = document.getElementById('drActionBtn');
+    const rewardTk = DR_REWARDS[state.claimedCount] || 1;
+    btn.disabled = true;
+    btn.innerText = 'ক্লেইম হচ্ছে...';
+
+    try {
+      await api("spin_reward", { amount_paisa: rewardTk * 100 });
+      if (typeof refreshAccount === "function") await refreshAccount();
+    } catch (e) {
+      if (typeof account !== "undefined" && account) {
+        account.balance_paisa = Number(account.balance_paisa || 0) + (rewardTk * 100);
+        if (typeof showBalance === "function") showBalance();
+      }
+    }
+
+    const newState = {
+      claimedCount: state.claimedCount + 1,
+      lastDate: state.today
+    };
+    localStorage.setItem('bd_daily_reward_state', JSON.stringify(newState));
+
+    if (typeof showTopSuccess === 'function') showTopSuccess(rewardTk);
+    btn.disabled = false;
+    renderDailyRewardModal();
+  }
+
+  // আগের ডেইলি রিওয়ার্ড বাটনকে এই নতুন গোলাপি পপ-আপের সাথে যুক্ত করা হলো
+  window.claimDailyReward = openDailyRewardModal;
+  window.openDailyModal = openDailyRewardModal;
 
 </script>
+ <!-- ৭ দিনের ডেইলি রিওয়ার্ড পপ-আপ -->
+<div id="dailyRewardModal" class="dr-overlay" onclick="if(event.target===this) closeDailyRewardModal()">
+  <div class="dr-modal">
+    <div class="dr-gift-circle">🎁</div>
+    <div class="dr-title">৭ দিনের ডেইলি রিওয়ার্ড</div>
+    <div class="dr-grid" id="drDaysGrid"></div>
+    <div class="dr-note" id="drStatusNote">আজকের বোনাস ক্লেইম করতে নিচের বাটনে চাপুন!</div>
+    <button type="button" class="dr-btn" id="drActionBtn" onclick="handleDailyRewardAction()">ক্লেইম করুন</button>
+  </div>
+</div>
+
 </body>
 </html>
