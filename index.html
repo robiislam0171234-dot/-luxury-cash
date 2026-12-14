@@ -3961,7 +3961,7 @@ function toggleHomeBalance() {
 
     if (!canvas) return;
 
-    if (state.used >= 1) {
+    if (state.used >= 2) {
       if (leftCount) leftCount.innerText = '০';
       canvas.style.display = 'none';
       if (finishedBox) finishedBox.style.display = 'flex';
@@ -3973,8 +3973,9 @@ function toggleHomeBalance() {
     const possiblePrizes = new Array(1.50, 2.00, 2.50, 3.00, 3.50, 4.00, 4.50, 5.00, 5.50);
     scCurrentPrize = possiblePrizes[Math.floor(Math.random() * possiblePrizes.length)];
     scRewardClaimed = false;
-
-    if (leftCount) leftCount.innerText = '১';
+   
+    const remaining = 2 - state.used;
+				if (leftCount) leftCount.innerText = toBanglaDigits(remaining);
     if (prizeText) prizeText.innerText = '৳' + scCurrentPrize.toFixed(2);
     if (finishedBox) finishedBox.style.display = 'none';
     if (statusPill) statusPill.innerText = '👆 আঙুল দিয়ে উপরের কার্ডটি ঘষুন';
@@ -4044,16 +4045,24 @@ function toggleHomeBalance() {
     if (scRewardClaimed) return;
     scRewardClaimed = true;
 
-    const state = getScState();
-    localStorage.setItem(state.key, '1');
+  const state = getScState();
+  const newUsed = state.used + 1;
+  localStorage.setItem(state.key, String(newUsed));
 
-    const canvas = document.getElementById('scCanvas');
-    const leftCount = document.getElementById('scLeftCount');
-    const statusPill = document.getElementById('scStatusPill');
+  const canvas = document.getElementById('scCanvas');
+  const leftCount = document.getElementById('scLeftCount');
+  const statusPill = document.getElementById('scStatusPill');
+  const finishedBox = document.getElementById('scFinishedBox');
 
+  if (newUsed >= 2) {
     if (canvas) canvas.style.display = 'none';
     if (leftCount) leftCount.innerText = '০';
+    if (finishedBox) finishedBox.style.display = 'flex';
     if (statusPill) statusPill.innerText = '🕒 রাত ১২টায় নতুন কার্ড আনলক হবে';
+  } else {
+    if (leftCount) leftCount.innerText = toBanglaDigits(2 - newUsed);
+    setTimeout(initLuckyScratchCard, 1200);
+  }
 
     const paisa = Math.round(scCurrentPrize * 100);
     try {
