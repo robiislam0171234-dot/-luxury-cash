@@ -803,6 +803,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
 
     <button class="ls-btn" id="lsSpinBtn" onclick="startLuckySpin()">স্পিন করুন</button>
+   <div id="lsResultBox" style="display:none; margin-top:12px; padding:10px; border-radius:12px; background:#ecfdf5; color:#065f46; font-weight:700; font-size:14px; border:1px solid #a7f3d0;"></div>
   </div>
 </section>
 
@@ -1584,9 +1585,26 @@ function toggleHomeBalance() {
     }
   }, 90);
 })();
-    let lsSpins = 2; // দৈনিক স্পিন সংখ্যা
+      let lsSpins = 2; // দৈনিক স্পিন সংখ্যা
   let lsRotation = 0;
-  const lsRewards = new Array(1, 2, 3, 4); // পুরস্কারের টাকার পরিমাণ
+  const lsRewards = new Array(1, 2, 3, 4);
+
+  function showTopSuccess(amount) {
+    let toast = document.getElementById('lsTopToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'lsTopToast';
+      toast.style.cssText = 'position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10b981; color:#ffffff; padding:10px 22px; border-radius:999px; font-weight:700; font-size:14px; z-index:99999; box-shadow:0 4px 12px rgba(0,0,0,0.18); transition:opacity 0.3s;';
+      document.body.appendChild(toast);
+    }
+    toast.innerText = '✅ Success ৳' + amount;
+    toast.style.display = 'block';
+    toast.style.opacity = '1';
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => { toast.style.display = 'none'; }, 300);
+    }, 3000);
+  }
 
   function startLuckySpin() {
     if (lsSpins <= 0) return;
@@ -1594,9 +1612,11 @@ function toggleHomeBalance() {
     const btn = document.getElementById('lsSpinBtn');
     const wheel = document.getElementById('lsWheel');
     const countText = document.getElementById('lsSpinLeft');
+    const resultBox = document.getElementById('lsResultBox');
 
     btn.disabled = true;
     btn.innerText = 'ঘুরছে...';
+    if (resultBox) resultBox.style.display = 'none';
 
     const winIndex = Math.floor(Math.random() * lsRewards.length);
     const wonAmount = lsRewards[winIndex];
@@ -1610,7 +1630,12 @@ function toggleHomeBalance() {
       const banglaDigits = new Array('০', '১', '২');
       countText.innerText = banglaDigits[lsSpins];
 
-      alert('অভিনন্দন! আপনি ৳' + wonAmount + ' জিতেছেন।');
+      showTopSuccess(wonAmount);
+
+      if (resultBox) {
+        resultBox.innerText = '🎉 অভিনন্দন! আপনি ৳' + wonAmount + ' পেয়েছেন।';
+        resultBox.style.display = 'block';
+      }
 
       if (lsSpins > 0) {
         btn.disabled = false;
