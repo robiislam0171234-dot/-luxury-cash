@@ -220,9 +220,176 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .grid .service:nth-child(6) .service-icon { animation-delay: 2s, 3.75s; }
 .grid .service:nth-child(7) .service-icon { animation-delay: 2.4s, 4.5s; }
 .grid .service:nth-child(8) .service-icon { animation-delay: 2.8s, 5.25s; }
+/* প্রিমিয়াম লোডিং স্ক্রিন (Splash Screen) */
+#luxuryLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: linear-gradient(160deg, #5b32d6 0%, #4322b8 55%, #34189c 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+#luxuryLoader.hide-loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-ring-wrap {
+  position: relative;
+  width: 155px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+/* বাইরের ঘূর্ণায়মান ডটেড বৃত্ত */
+.loader-dotted-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dotted rgba(255, 255, 255, 0.45);
+  animation: spinSlow 10s linear infinite;
+}
+
+/* মাঝের রঙিন ঘূর্ণায়মান আর্ক */
+.loader-color-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: #ff4d6d;
+  border-bottom-color: #2ee59d;
+  animation: spinFast 1.8s linear infinite;
+}
+
+/* ভেতরের গ্লাস সার্কেল ও গ্লো */
+.loader-glass-circle {
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.28), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 35px rgba(255, 77, 109, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulseIcon 2s ease-in-out infinite;
+}
+
+.loader-title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+.loader-premium-badge {
+  background: linear-gradient(90deg, #ff5858 0%, #f09819 35%, #23a892 100%);
+  padding: 5px 18px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  margin-bottom: 24px;
+}
+
+.loader-bar-bg {
+  width: 74%;
+  max-width: 280px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ff4d6d, #ffbe0b, #2ee59d);
+  transition: width 0.15s ease;
+}
+
+.loader-percent {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.loader-subtext {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+}
+
+.loader-footer {
+  position: absolute;
+  bottom: 28px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes spinSlow {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinFast {
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes pulseIcon {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
 
 </style>
 </head>
+<!-- লোডিং স্ক্রিন -->
+<div id="luxuryLoader">
+  <div class="loader-ring-wrap">
+    <div class="loader-dotted-ring"></div>
+    <div class="loader-color-ring"></div>
+    <div class="loader-glass-circle">
+      <!-- রঙিন পাজল আইকন -->
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <defs>
+          <linearGradient id="puzzleGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffbe0b"/>
+            <stop offset="50%" stop-color="#38ef7d"/>
+            <stop offset="100%" stop-color="#11998e"/>
+          </linearGradient>
+        </defs>
+        <path d="M26 6a4 4 0 0 1 4 4v2h6a4 4 0 0 1 4 4v6h-2a4 4 0 0 0 0 8h2v6a4 4 0 0 1-4 4h-6v-2a4 4 0 0 0-8 0v2h-6a4 4 0 0 1-4-4v-6h2a4 4 0 0 0 0-8h-2v-6a4 4 0 0 1 4-4h6v-2a4 4 0 0 1 4-4z" fill="url(#puzzleGrad)"/>
+      </svg>
+    </div>
+  </div>
+
+  <h1 class="loader-title">LUXURY LIFE</h1>
+  <div class="loader-premium-badge">PREMIUM</div>
+
+  <div class="loader-bar-bg">
+    <div id="loaderBarFill" class="loader-bar-fill"></div>
+  </div>
+  <p id="loaderPercent" class="loader-percent">0%</p>
+  <p class="loader-subtext">ব্যালেন্স ও টাস্ক লোড হচ্ছে...</p>
+
+  <div class="loader-footer">🔒 নিরাপদ ও সুরক্ষিত</div>
+</div>
 
 <body>
 <header>
@@ -1294,6 +1461,31 @@ function toggleHomeBalance() {
   label.dataset.showing = "false";
  }, 3000);
 }
+// লোডিং স্ক্রিন অ্যানিমেশন কন্ট্রোল
+(function runLuxuryLoader() {
+  const loader = document.getElementById("luxuryLoader");
+  const fill = document.getElementById("loaderBarFill");
+  const pctText = document.getElementById("loaderPercent");
+  if (!loader) return;
+
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.floor(Math.random() * 8) + 4;
+    if (progress >= 100) {
+      progress = 100;
+      if (fill) fill.style.width = "100%";
+      if (pctText) pctText.textContent = "100%";
+      clearInterval(interval);
+
+      setTimeout(() => {
+        loader.classList.add("hide-loader");
+      }, 300);
+    } else {
+      if (fill) fill.style.width = progress + "%";
+      if (pctText) pctText.textContent = progress + "%";
+    }
+  }, 90);
+})();
 
 </script>
 </body>
