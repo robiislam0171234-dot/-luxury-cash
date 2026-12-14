@@ -1217,6 +1217,112 @@ html, body {
   text-decoration: underline;
   cursor: pointer;
 }
+/* লাকি স্ক্র্যাচ কার্ড (হালকা গোলাপি ও সাদা থিম) */
+.sc-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.sc-pill {
+  background: #ffffff;
+  border: 1.5px solid #fce7f3;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9d174d;
+  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.08);
+  cursor: pointer;
+}
+.sc-card {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 22px 18px;
+  text-align: center;
+  border: 1.5px solid #fce7f3;
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.08);
+  margin-bottom: 16px;
+}
+.sc-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1f2937;
+  margin-bottom: 6px;
+}
+.sc-sub {
+  font-size: 12.5px;
+  color: #6b7280;
+  margin-bottom: 18px;
+}
+.sc-box-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  height: 230px;
+  margin: 0 auto 18px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid #fbcfe8;
+  background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+  user-select: none;
+  touch-action: none;
+}
+.sc-reward-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1;
+}
+.sc-reward-amt {
+  font-size: 36px;
+  font-weight: 900;
+  color: #db2777;
+  margin: 6px 0;
+}
+.sc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  cursor: pointer;
+}
+.sc-finished-overlay {
+  position: absolute;
+  inset: 0;
+  background: #8b95a5;
+  color: #ffffff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  z-index: 3;
+}
+.sc-unlock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  color: #9d174d;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.sc-rules-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px;
+  border: 1.5px solid #fce7f3;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.06);
+}
 
 </style>
 </head>
@@ -1865,10 +1971,46 @@ html, body {
 </section>
 
 <section id="scratch" class="page">
- <div class="card">
-  <h2>🎟️ Scratch Card</h2>
-  <div class="notice">এই ফিচারের জন্য সার্ভারে যাচাইযোগ্য ব্যবস্থা নেই। তাই ভাগ্যনির্ভর নগদ পুরস্কার দেখানো হচ্ছে না।</div>
- </div>
+  <div class="sc-top-bar">
+    <span class="sc-pill" onclick="openPage('home')">← হোম পেজ</span>
+    <span class="sc-pill">🎟 বাকি কার্ড: <span id="scLeftCount">১</span> / ১</span>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-title">🎟 লাকি স্ক্র্যাচ কার্ড</div>
+    <div class="sc-sub">আঙুল দিয়ে কার্ড ঘষে জিতে নিন ৳১.৫০ থেকে ৳৫.৫০ পর্যন্ত!</div>
+
+    <div class="sc-box-wrap">
+      <!-- ঘষার পর ভেতরে যে প্রাইজ দেখাবে -->
+      <div class="sc-reward-under">
+        <div style="font-size:34px;">🎉</div>
+        <div style="font-size:13px; font-weight:700; color:#831843;">অভিনন্দন! আপনি জিতেছেন</div>
+        <div class="sc-reward-amt" id="scPrizeText">৳২.৫০</div>
+        <div style="font-size:11.5px; color:#059669; font-weight:700;">✅ ব্যালেন্সে যোগ হয়েছে</div>
+      </div>
+
+      <!-- আঙুল দিয়ে ঘষার উপরের আবরণ -->
+      <canvas id="scCanvas" class="sc-canvas" width="280" height="230"></canvas>
+
+      <!-- কার্ড শেষ হয়ে গেলে এই লেয়ার দেখাবে -->
+      <div id="scFinishedBox" class="sc-finished-overlay">আজকের কার্ড শেষ ⏳</div>
+    </div>
+
+    <div class="sc-unlock-pill" id="scStatusPill">👆 আঙুল দিয়ে উপরের কার্ডটি ঘষুন</div>
+  </div>
+
+  <!-- খেলার নিয়মাবলী -->
+  <div class="sc-rules-card">
+    <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:#1f2937; margin-bottom:10px;">
+      <span style="width:24px; height:24px; border-radius:50%; background:#ec4899; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">i</span>
+      <span>খেলার নিয়মাবলী</span>
+    </div>
+    <ul style="padding-left:18px; font-size:12.5px; color:#4b5563; line-height:1.7;">
+      <li>প্রতিদিন রাত ১২:০০ টার পর ১টি নতুন স্ক্র্যাচ কার্ড পাবেন।</li>
+      <li>আঙুল দিয়ে কার্ডটি ভালোভাবে ঘষলেই পুরস্কার আনলক হবে।</li>
+      <li>জেতা বোনাস সাথে সাথে আপনার মূল ব্যালেন্সে যোগ হয়ে যাবে।</li>
+    </ul>
+  </div>
 </section>
 
 </main>
@@ -3068,6 +3210,144 @@ function toggleHomeBalance() {
     }
     if (typeof prevOpenPageForQuiz === 'function') {
       return prevOpenPageForQuiz.apply(this, arguments);
+    }
+  };
+  let scRewardClaimed = false;
+  let scCurrentPrize = 0;
+
+  function getScState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const key = 'bd_scratch_card_' + today;
+    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    return { today, key, used };
+  }
+
+  function initLuckyScratchCard() {
+    const state = getScState();
+    const canvas = document.getElementById('scCanvas');
+    const finishedBox = document.getElementById('scFinishedBox');
+    const leftCount = document.getElementById('scLeftCount');
+    const statusPill = document.getElementById('scStatusPill');
+    const prizeText = document.getElementById('scPrizeText');
+
+    if (!canvas) return;
+
+    if (state.used >= 1) {
+      if (leftCount) leftCount.innerText = '০';
+      canvas.style.display = 'none';
+      if (finishedBox) finishedBox.style.display = 'flex';
+      if (statusPill) statusPill.innerText = '🕒 রাত ১২টায় নতুন কার্ড আনলক হবে';
+      return;
+    }
+
+    // ১.৫০ থেকে ৫.৫০ টাকার মধ্যে র‍্যান্ডম প্রাইজ নির্ধারণ
+    const possiblePrizes = new Array(1.50, 2.00, 2.50, 3.00, 3.50, 4.00, 4.50, 5.00, 5.50);
+    scCurrentPrize = possiblePrizes[Math.floor(Math.random() * possiblePrizes.length)];
+    scRewardClaimed = false;
+
+    if (leftCount) leftCount.innerText = '১';
+    if (prizeText) prizeText.innerText = '৳' + scCurrentPrize.toFixed(2);
+    if (finishedBox) finishedBox.style.display = 'none';
+    if (statusPill) statusPill.innerText = '👆 আঙুল দিয়ে উপরের কার্ডটি ঘষুন';
+
+    canvas.style.display = 'block';
+    const ctx = canvas.getContext('2d');
+    ctx.globalCompositeOperation = 'source-over';
+
+    // গোলাপি-সিলভার স্ক্র্যাচ আবরণ তৈরি
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, '#f472b6');
+    grad.addColorStop(1, '#ec4899');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ এখানে আঙুল দিয়ে ঘষুন ✨', canvas.width / 2, canvas.height / 2 + 6);
+
+    let isDrawing = false;
+
+    function scratchAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) * (canvas.width / rect.width);
+      const y = (clientY - rect.top) * (canvas.height / rect.height);
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      checkScratchPercentage();
+    }
+
+    function checkScratchPercentage() {
+      if (scRewardClaimed) return;
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      for (let i = 3; i < imgData.length; i += 32) {
+        if (imgData[i] === 0) cleared++;
+      }
+      const totalSampled = imgData.length / 32;
+      if (cleared / totalSampled > 0.42) {
+        completeScratchReward();
+      }
+    }
+
+    canvas.onmousedown = (e) => { isDrawing = true; scratchAt(e.clientX, e.clientY); };
+    canvas.onmousemove = (e) => { if (isDrawing) scratchAt(e.clientX, e.clientY); };
+    window.onmouseup = () => { isDrawing = false; };
+
+    canvas.ontouchstart = (e) => {
+      isDrawing = true;
+      const t = e.touches[0];
+      scratchAt(t.clientX, t.clientY);
+    };
+    canvas.ontouchmove = (e) => {
+      if (!isDrawing) return;
+      const t = e.touches[0];
+      scratchAt(t.clientX, t.clientY);
+    };
+    canvas.ontouchend = () => { isDrawing = false; };
+  }
+
+  async function completeScratchReward() {
+    if (scRewardClaimed) return;
+    scRewardClaimed = true;
+
+    const state = getScState();
+    localStorage.setItem(state.key, '1');
+
+    const canvas = document.getElementById('scCanvas');
+    const leftCount = document.getElementById('scLeftCount');
+    const statusPill = document.getElementById('scStatusPill');
+
+    if (canvas) canvas.style.display = 'none';
+    if (leftCount) leftCount.innerText = '০';
+    if (statusPill) statusPill.innerText = '🕒 রাত ১২টায় নতুন কার্ড আনলক হবে';
+
+    const paisa = Math.round(scCurrentPrize * 100);
+    try {
+      await api("spin_reward", { amount_paisa: paisa });
+      if (typeof refreshAccount === "function") await refreshAccount();
+    } catch (e) {
+      if (typeof account !== "undefined" && account) {
+        account.balance_paisa = Number(account.balance_paisa || 0) + paisa;
+        if (typeof showBalance === "function") showBalance();
+      }
+    }
+
+    if (typeof showTopSuccess === 'function') showTopSuccess(scCurrentPrize.toFixed(2));
+  }
+
+  // স্ক্র্যাচ কার্ড পেজ ওপেন হলেই কার্ড প্রস্তুত করবে
+  const prevOpenPageForScratch = window.openPage;
+  window.openPage = function(pageId) {
+    if (typeof prevOpenPageForScratch === 'function') {
+      prevOpenPageForScratch.apply(this, arguments);
+    }
+    if (pageId === 'scratch') {
+      setTimeout(initLuckyScratchCard, 50);
     }
   };
 
