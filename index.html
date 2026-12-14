@@ -428,6 +428,249 @@ button:disabled{opacity:.6;cursor:not-allowed}
   font-size: 15px; font-weight: 700; color: #fff; background: #1db99a; cursor: pointer;
 }
 .ls-btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+/* প্রোফাইল পেজ ডিজাইন (হালকা গোলাপি ও সাদা থিম) */
+.pf-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  border: 1px solid #fce7f3;
+  box-shadow: 0 4px 14px rgba(244, 114, 182, 0.08);
+}
+.pf-badges {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.pf-badge-gold {
+  background: #fce7f3;
+  color: #be185d;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.pf-badge-green {
+  background: #fdf2f8;
+  color: #db2777;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #fbcfe8;
+}
+.pf-user-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.pf-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid #f472b6;
+  object-fit: cover;
+  background: #fdf2f8;
+}
+.pf-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.pf-verified {
+  background: #ec4899;
+  color: #ffffff;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+.pf-sub {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 3px;
+}
+.pf-copy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf-copy-box {
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9d174d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.pf-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pf-stat-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 14px 8px;
+  text-align: center;
+  border: 1px solid #fce7f3;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.06);
+}
+.pf-stat-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #db2777;
+  margin-bottom: 4px;
+}
+.pf-stat-lbl {
+  font-size: 11px;
+  color: #6b7280;
+}
+.pf-health-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.pf-progress-bg {
+  width: 100%;
+  height: 8px;
+  background: #fce7f3;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.pf-progress-fill {
+  width: 90%;
+  height: 100%;
+  background: #f472b6;
+  border-radius: 999px;
+}
+.pf-promo-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pf-promo-input {
+  flex: 1;
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  outline: none;
+}
+.pf-promo-btn {
+  background: #f472b6;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 0 18px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pf-sec-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #9d174d;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-dot {
+  width: 8px;
+  height: 8px;
+  background: #ec4899;
+  border-radius: 50%;
+}
+.pf-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #fdf2f8;
+  cursor: pointer;
+}
+.pf-item:last-child { border-bottom: none; padding-bottom: 0; }
+.pf-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pf-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.pf-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.pf-item-sub {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+.pf-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+}
+.pf-switch input { opacity: 0; width: 0; height: 0; }
+.pf-slider {
+  position: absolute;
+  inset: 0;
+  background-color: #fbcfe8;
+  border-radius: 999px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+.pf-slider:before {
+  content: "";
+  position: absolute;
+  height: 18px; width: 18px;
+  left: 3px; bottom: 3px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.pf-switch input:checked + .pf-slider { background-color: #f472b6; }
+.pf-switch input:checked + .pf-slider:before { transform: translateX(20px); }
+.pf-refresh-btn {
+  width: 100%;
+  padding: 14px;
+  background: #ffffff;
+  border: 1.5px solid #f472b6;
+  color: #db2777;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
 
 </style>
 </head>
@@ -711,20 +954,200 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </section>
 
 <section id="profile" class="page">
- <div class="card" style="text-align:center">
-  <div class="avatar" id="profileAvatar" style="margin:auto">👤</div>
-  <h2 id="profileName">My Profile</h2>
-  <h1 id="profileBalance">৳0.00</h1>
-  <p id="uid"></p>
-  <p id="status">Telegram login checking...</p>
- </div>
- <div class="card menu-grid">
-  <button class="menu-card" onclick="openPage('daily')"><span>🎁</span>Daily Reward</button>
-  <button class="menu-card" onclick="openPage('invite')"><span>👥</span>Invite Friends</button>
-  <button class="menu-card" onclick="openPage('wallet')"><span>💳</span>My Wallet</button>
-  <button class="menu-card" onclick="openPage('history')"><span>📜</span>History</button>
-  <button class="menu-card" onclick="openPage('leaderboard')"><span>🏆</span>Leaderboard</button>
- </div>
+  <!-- ইউজার কার্ড -->
+  <div class="pf-card">
+    <div class="pf-badges">
+      <span class="pf-badge-gold">👑 নতুন মেম্বার</span>
+      <span class="pf-badge-green">✔ টেলিগ্রাম ভেরিফাইড</span>
+    </div>
+
+    <div class="pf-user-box">
+      <img id="pfAvatar" class="pf-avatar" src="https://placeholder.com" alt="Profile">
+      <div>
+        <div class="pf-name-row">
+          <span id="pfName">ইউজার নাম</span>
+          <span class="pf-verified">✓</span>
+        </div>
+        <div class="pf-sub"><span id="pfUsername">@username</span> • সক্রিয় সদস্য</div>
+      </div>
+    </div>
+
+    <div class="pf-copy-grid">
+      <div class="pf-copy-box" onclick="copyProfileText('pfIdFull')">
+        <span id="pfIdShort">আইডি: #000000...</span>
+        <span>📋</span>
+      </div>
+      <div class="pf-copy-box" onclick="copyProfileText('pfUserFull')">
+        <span id="pfUserShort">ইউজার: @user...</span>
+        <span>📋</span>
+      </div>
+    </div>
+    <input type="hidden" id="pfIdFull" value="">
+    <input type="hidden" id="pfUserFull" value="">
+  </div>
+
+  <!-- ৩টি স্ট্যাটাস কার্ড -->
+  <div class="pf-stats-grid">
+    <div class="pf-stat-card">
+      <div class="pf-stat-val" id="pfTotalEarn">৳০.০০</div>
+      <div class="pf-stat-lbl">মোট আয়</div>
+    </div>
+    <div class="pf-stat-card">
+      <div class="pf-stat-val" id="pfTotalWithdraw">৳০.০০</div>
+      <div class="pf-stat-lbl">ক্যাশআউট</div>
+    </div>
+    <div class="pf-stat-card">
+      <div class="pf-stat-val" id="pfReferCount">০ জন</div>
+      <div class="pf-stat-lbl">রেফারেল</div>
+    </div>
+  </div>
+
+  <!-- অ্যাকাউন্ট হেলথ স্কোর -->
+  <div class="pf-card">
+    <div class="pf-health-top">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">💓</div>
+        <div>
+          <div class="pf-item-title">অ্যাকাউন্ট হেলথ স্কোর</div>
+          <div class="pf-item-sub">সততা ও নিয়মিত কাজের মানদণ্ড</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <span class="pf-badge-green" style="font-size:11px; padding:4px 10px;">সুরক্ষিত ✓</span>
+        <div style="font-size:18px; font-weight:800; color:#db2777; margin-top:4px;">৯০%</div>
+      </div>
+    </div>
+    <div class="pf-progress-bg"><div class="pf-progress-fill"></div></div>
+    <div style="font-size:12px; color:#374151; font-weight:600;">চমৎকার! নিয়ম মেনে কাজ করায় আপনার অ্যাকাউন্ট ৯০% সুরক্ষিত</div>
+  </div>
+
+  <!-- প্রোমো / গিফট কোড -->
+  <div class="pf-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:700; font-size:14px;">🎟 প্রোমো / গিফট কোড</span>
+      <span class="pf-badge-gold">🎁 বোনাস</span>
+    </div>
+    <div class="pf-promo-row">
+      <input type="text" id="pfPromoInput" class="pf-promo-input" placeholder="কোড লিখুন">
+      <button class="pf-promo-btn" onclick="claimProfilePromo()">ক্লেইম</button>
+    </div>
+  </div>
+
+  <!-- অ্যাকাউন্ট ও সেটিংস -->
+  <div class="pf-card">
+    <div class="pf-sec-title"><span class="pf-dot"></span> অ্যাকাউন্ট ও সেটিংস</div>
+
+    <div class="pf-item">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🛡️</div>
+        <div>
+          <div class="pf-item-title">অ্যাকাউন্ট নিরাপত্তা ও সেশন</div>
+          <div class="pf-item-sub">টেলিগ্রাম ভেরিফিকেশন ও লেনদেন সুরক্ষা</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div class="pf-item">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🔔</div>
+        <div>
+          <div class="pf-item-title">নোটিফিকেশন অ্যালার্ট</div>
+          <div class="pf-item-sub">নতুন টাস্ক ও পেমেন্ট আপডেট: চালু</div>
+        </div>
+      </div>
+      <label class="pf-switch"><input type="checkbox" checked><span class="pf-slider"></span></label>
+    </div>
+
+    <div class="pf-item">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🔊</div>
+        <div>
+          <div class="pf-item-title">ওয়েলকাম বাংলা ভয়েস</div>
+          <div class="pf-item-sub">স্বাগতম ভয়েস মেসেজ: চালু</div>
+        </div>
+      </div>
+      <label class="pf-switch"><input type="checkbox" checked><span class="pf-slider"></span></label>
+    </div>
+  </div>
+
+  <!-- সহায়তা ও অফিশিয়াল সাপোর্ট -->
+  <div class="pf-card">
+    <div class="pf-sec-title"><span class="pf-dot"></span> সহায়তা ও অফিশিয়াল সাপোর্ট</div>
+
+    <div class="pf-item" onclick="openPage('support')">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">✈️</div>
+        <div>
+          <div class="pf-item-title">টেলিগ্রাম অফিশিয়াল সাপোর্ট</div>
+          <div class="pf-item-sub">২৪/৭ লাইভ পেমেন্ট প্রুফ ও মেম্বার সাহায্য</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div class="pf-item" onclick="openPage('support')">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">👨‍💼</div>
+        <div>
+          <div class="pf-item-title">সরাসরি অ্যাডমিন ইনবক্স</div>
+          <div class="pf-item-sub">সরাসরি এডমিনের সাথে মেসেজে কথা বলুন</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div class="pf-item" onclick="openPage('rules')">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">❓</div>
+        <div>
+          <div class="pf-item-title">অ্যাপ ব্যবহারের নিয়মাবলী</div>
+          <div class="pf-item-sub">সঠিক নিয়মে ইনকাম ও উত্তোলনের গাইডলাইন</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+  </div>
+
+  <!-- দ্রুত অ্যাকশন -->
+  <div class="pf-card">
+    <div class="pf-sec-title"><span class="pf-dot"></span> দ্রুত অ্যাকশন</div>
+
+    <div class="pf-item" onclick="openPage('leaderboard')">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🏆</div>
+        <div>
+          <div class="pf-item-title">লিডারবোর্ড</div>
+          <div class="pf-item-sub">সেরা ২৫ রেফারার</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div class="pf-item" onclick="openPage('history')">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🕒</div>
+        <div>
+          <div class="pf-item-title">লেনদেন ইতিহাস</div>
+          <div class="pf-item-sub">সব লেনদেন</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div class="pf-item" onclick="location.reload()">
+      <div class="pf-item-left">
+        <div class="pf-icon-box">🚪</div>
+        <div>
+          <div class="pf-item-title">লগ আউট</div>
+          <div class="pf-item-sub">ডিভাইস লক রিসেট হবে</div>
+        </div>
+      </div>
+      <span>›</span>
+    </div>
+  </div>
+
+  <button class="pf-refresh-btn" onclick="location.reload()">🔄 অ্যাপ আপডেট / রিফ্রেশ করুন</button>
 </section>
 
 <section id="notifications" class="page">
@@ -1672,6 +2095,51 @@ function toggleHomeBalance() {
       }
     }, 4000);
   }
+  function syncProfileData() {
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    if (tgUser) {
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'ইউজার';
+      const uName = tgUser.username ? '@' + tgUser.username : '@user';
+      const uId = String(tgUser.id || '');
+
+      if (document.getElementById('pfName')) document.getElementById('pfName').innerText = fullName;
+      if (document.getElementById('pfUsername')) document.getElementById('pfUsername').innerText = uName;
+      if (tgUser.photo_url && document.getElementById('pfAvatar')) {
+        document.getElementById('pfAvatar').src = tgUser.photo_url;
+      }
+
+      if (document.getElementById('pfIdFull')) document.getElementById('pfIdFull').value = uId;
+      if (document.getElementById('pfUserFull')) document.getElementById('pfUserFull').value = uName;
+      if (document.getElementById('pfIdShort')) document.getElementById('pfIdShort').innerText = 'আইডি: #' + uId.slice(0, 7) + '...';
+      if (document.getElementById('pfUserShort')) document.getElementById('pfUserShort').innerText = 'ইউজার: ' + uName.slice(0, 8) + '...';
+    }
+
+    if (typeof account !== 'undefined' && account) {
+      const bal = (Number(account.balance_paisa || 0) / 100).toFixed(2);
+      const wd = (Number(account.withdrawn_paisa || 0) / 100).toFixed(2);
+      const refs = Number(account.referral_count || 0);
+
+      if (document.getElementById('pfTotalEarn')) document.getElementById('pfTotalEarn').innerText = '৳' + bal;
+      if (document.getElementById('pfTotalWithdraw')) document.getElementById('pfTotalWithdraw').innerText = '৳' + wd;
+      if (document.getElementById('pfReferCount')) document.getElementById('pfReferCount').innerText = refs + ' জন';
+    }
+  }
+
+  function copyProfileText(inputId) {
+    const val = document.getElementById(inputId)?.value;
+    if (val) {
+      navigator.clipboard.writeText(val);
+      if (typeof showTopSuccess === 'function') showTopSuccess('কপি হয়েছে');
+    }
+  }
+
+  function claimProfilePromo() {
+    const code = document.getElementById('pfPromoInput')?.value.trim();
+    if (!code) return;
+    alert('প্রোমো কোড যাচাই করা হচ্ছে: ' + code);
+  }
+
+  setInterval(syncProfileData, 1500);
 
 </script>
 </body>
