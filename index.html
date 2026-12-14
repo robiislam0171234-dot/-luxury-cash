@@ -1585,9 +1585,29 @@ function toggleHomeBalance() {
     }
   }, 90);
 })();
-      let lsSpins = 2; // দৈনিক স্পিন সংখ্যা
+   const LS_DAILY_LIMIT = 2;
+  const lsTodayKey = 'ls_spin_data_' + new Date().toISOString().slice(0, 10);
+  let lsUsedSpins = parseInt(localStorage.getItem(lsTodayKey) || '0', 10);
+  let lsSpins = Math.max(0, LS_DAILY_LIMIT - lsUsedSpins);
   let lsRotation = 0;
   const lsRewards = new Array(1, 2, 3, 4);
+
+  function updateLuckySpinUI() {
+    const btn = document.getElementById('lsSpinBtn');
+    const countText = document.getElementById('lsSpinLeft');
+    const banglaDigits = new Array('০', '১', '২');
+
+    if (countText) {
+      countText.innerText = banglaDigits[lsSpins] !== undefined ? banglaDigits[lsSpins] : lsSpins;
+    }
+    if (btn && lsSpins <= 0) {
+      btn.disabled = true;
+      btn.innerText = '🕒 আজকের লিমিট শেষ';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', updateLuckySpinUI);
+  setTimeout(updateLuckySpinUI, 300);
 
   function showTopSuccess(amount) {
     let toast = document.getElementById('lsTopToast');
@@ -1611,7 +1631,6 @@ function toggleHomeBalance() {
 
     const btn = document.getElementById('lsSpinBtn');
     const wheel = document.getElementById('lsWheel');
-    const countText = document.getElementById('lsSpinLeft');
     const resultBox = document.getElementById('lsResultBox');
 
     btn.disabled = true;
@@ -1627,9 +1646,10 @@ function toggleHomeBalance() {
 
     setTimeout(() => {
       lsSpins--;
-      const banglaDigits = new Array('০', '১', '২');
-      countText.innerText = banglaDigits[lsSpins];
+      lsUsedSpins++;
+      localStorage.setItem(lsTodayKey, lsUsedSpins.toString());
 
+      updateLuckySpinUI();
       showTopSuccess(wonAmount);
 
       if (resultBox) {
@@ -1640,9 +1660,6 @@ function toggleHomeBalance() {
       if (lsSpins > 0) {
         btn.disabled = false;
         btn.innerText = 'স্পিন করুন';
-      } else {
-        btn.disabled = true;
-        btn.innerText = '🕒 আজকের লিমিট শেষ';
       }
     }, 4000);
   }
