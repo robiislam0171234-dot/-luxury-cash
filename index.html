@@ -235,9 +235,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <div class="avatar" id="homeAvatar">👤</div>
   <div style="flex:1;min-width:0">
    <div class="profile-name" id="homeName">Welcome</div>
-    <button class="balance-pill" onclick="openPage('wallet')">
-    <span style="background:#23a892;color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px">৳</span>
-    <span id="homeBalance">0.00</span>
+    <button class="balance-pill" onclick="toggleHomeBalance()" style="min-width:125px;justify-content:flex-start;transition:all 0.2s ease">
+    <span style="background:#23a892;color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">৳</span>
+    <span id="homeBalanceText">ব্যালেন্স দেখুন</span>
    </button>
   </div>
   <div class="notification-group">
