@@ -3939,11 +3939,17 @@ function toggleHomeBalance() {
   let scCurrentPrize = 0;
 
   function getScState() {
-    const today = new Date().toISOString().slice(0, 10);
-    const key = 'bd_scratch_card_' + today;
-    const used = parseInt(localStorage.getItem(key) || '0', 10);
-    return { today, key, used };
-  }
+  const now = new Date();
+  const bdTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+  const year = bdTime.getFullYear();
+  const month = String(bdTime.getMonth() + 1).padStart(2, '0');
+  const day = String(bdTime.getDate()).padStart(2, '0');
+  
+  const today = `${year}-${month}-${day}`;
+  const key = 'bd_scratch_card_' + today;
+  const used = parseInt(localStorage.getItem(key) || '0', 10);
+  return { today, key, used };
+}
 
   function initLuckyScratchCard() {
     const state = getScState();
