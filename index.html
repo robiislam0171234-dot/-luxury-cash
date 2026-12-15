@@ -2696,7 +2696,7 @@ html, body {
 <section id="scratch" class="page">
   <div class="sc-top-bar">
     <span class="sc-pill" onclick="openPage('home')">← হোম পেজ</span>
-    <span class="sc-pill">🎟 বাকি কার্ড: <span id="scLeftCount">১</span> / ১</span>
+    <span class="sc-pill">🎟 বাকি কার্ড: <span id="scLeftCount">২</span> / ২</span>
   </div>
 
   <div class="sc-card">
@@ -3924,7 +3924,7 @@ function toggleHomeBalance() {
     openMathQuizModal();
   }
 
-  // নিচের 'কাজ' বা হোম পেজের 'ম্যাথা কুইজ' বাটনে চাপলে সরাসরি এই পপ-আপটি খুলবে
+  // নিচের 'কাজ' বা হোম পেজের 'ম্যাথ কুইজ' বাটনে চাপলে সরাসরি এই পপ-আপটি খুলবে
   const prevOpenPageForQuiz = window.openPage;
   window.openPage = function(pageId) {
     if (pageId === 'quiz') {
