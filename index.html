@@ -4597,6 +4597,112 @@ function selectMethod(m) {
     height: fit-content !important;
   }
 </style>
+<!-- ৭ দিনের ডেইলি রিওয়ার্ড পপ-আপ -->
+<div id="dailyRewardModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #fff; width: 100%; max-width: 340px; border-radius: 24px; padding: 24px 20px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);">
+    
+    <!-- ওপরের গিফট আইকন -->
+    <div style="width: 68px; height: 68px; background: #ffe4ec; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+      🎁
+    </div>
+    
+    <h3 style="margin: 0 0 16px; font-size: 18px; font-weight: 800; color: #1e293b;">৭ দিনের ডেইলি রিওয়ার্ড</h3>
+    
+    <!-- ৭ দিনের বক্স গ্রিড -->
+    <div id="modalDaysGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px;"></div>
+    
+    <p id="modalStatusMsg" style="font-size: 12px; color: #64748b; margin: 0 0 18px; line-height: 1.4;">
+      আজকের চেক-ইন সম্পন্ন! রাত ১২:০০ টার পর নতুন দিন আনলক হবে।
+    </p>
+    
+    <!-- অ্যাকশন বাটন -->
+    <button id="modalActionBtn" style="width: 100%; padding: 13px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ff7597, #ff8fab); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;">
+      ঠিক আছে
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const modal = document.getElementById('dailyRewardModal');
+  const grid = document.getElementById('modalDaysGrid');
+  const statusMsg = document.getElementById('modalStatusMsg');
+  const actionBtn = document.getElementById('modalActionBtn');
+
+  function openDailyModal() {
+    // হোমপেজের ডেইলি রিওয়ার্ড কার্ড থেকে বর্তমান দিন ও অবস্থা পড়ে নেওয়া
+    const dayItems = document.querySelectorAll('[class*="day"], [id*="day"]');
+    const claimBtn = Array.from(document.querySelectorAll('button, span, div')).find(
+      el => el.children.length === 0 && (el.textContent.includes('সম্পন্ন') || el.textContent.includes('ক্লেইম'))
+    );
+    
+    const isClaimed = claimBtn && claimBtn.textContent.includes('সম্পন্ন');
+    let html = '';
+
+    for (let i = 1; i <= 7; i++) {
+      // হোমপেজে কত দিন পর্যন্ত টিক চিহ্ন আছে তা চেক করা
+      const pageDayEl = Array.from(document.querySelectorAll('div, span')).find(
+        el => el.children.length === 0 && el.textContent.trim() === 'দিন ' + i
+      );
+      const parentBox = pageDayEl ? pageDayEl.parentElement : null;
+      const isDone = parentBox && (parentBox.textContent.includes('✓') || parentBox.innerHTML.includes('check') || i <= 2 && isClaimed);
+
+      if (isDone) {
+        html += `<div style="border: 2px solid #ff7597; background: #fff5f7; border-radius: 12px; padding: 10px 4px;">
+          <div style="color: #ff7597; font-weight: 800; font-size: 13px;">✓</div>
+          <div style="font-size: 12px; font-weight: 700; color: #334155; margin-top: 2px;">৳${i}</div>
+        </div>`;
+      } else {
+        html += `<div style="border: 1px solid #e2e8f0; background: #fff; border-radius: 12px; padding: 10px 4px;">
+          <div style="color: #64748b; font-size: 11px;">দিন ${i}</div>
+          <div style="font-size: 12px; font-weight: 700; color: #334155; margin-top: 2px;">৳${i}</div>
+        </div>`;
+      }
+    }
+
+    grid.innerHTML = html;
+
+    if (isClaimed) {
+      statusMsg.textContent = 'আজকের চেক-ইন সম্পন্ন! রাত ১২:০০ টার পর নতুন দিন আনলক হবে।';
+      actionBtn.textContent = 'ঠিক আছে';
+      actionBtn.onclick = () => { modal.style.display = 'none'; };
+    } else {
+      statusMsg.textContent = 'আজকের বোনাস ক্লেইম করতে নিচের বাটনে চাপ দিন!';
+      actionBtn.textContent = 'ক্লেইম করুন';
+      actionBtn.onclick = () => {
+        if (claimBtn) claimBtn.click();
+        setTimeout(openDailyModal, 300);
+      };
+    }
+
+    modal.style.display = 'flex';
+  }
+
+  // "সম্পন্ন" বা "ক্লেইম" বাটনে চাপ দিলে পপ-আপ খোলা
+  document.addEventListener('click', function(e) {
+    const target = e.target.closest('button, div, span');
+    if (target && (target.textContent.trim() === '✓ সম্পন্ন' || target.textContent.trim().includes('ক্লেইম'))) {
+      if (!modal.contains(target)) {
+        openDailyModal();
+      }
+    }
+  });
+
+  // বটে ঢুকলেই (রাত ১২টার পর নতুন দিন হলে বা দিনে একবার) অটোমেটিক পপ-আপ দেখানো
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      const todayKey = 'daily_popup_' + new Date().toLocaleDateString('en-CA');
+      const claimBtn = Array.from(document.querySelectorAll('button, span, div')).find(
+        el => el.children.length === 0 && el.textContent.includes('ক্লেইম')
+      );
+      if (claimBtn || !localStorage.getItem(todayKey)) {
+        openDailyModal();
+        localStorage.setItem(todayKey, 'shown');
+      }
+    }, 900);
+  });
+})();
+</script>
 
 </body>
 </html>
