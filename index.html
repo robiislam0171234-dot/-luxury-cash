@@ -4703,6 +4703,71 @@ function selectMethod(m) {
   });
 })();
 </script>
+<!-- LUXURY LIFE-এ ৪টি নতুন বাটন যোগ করার কোড -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+    // পেজে "লিডারবোর্ড" বাটনটি খুঁজে বের করা
+    const allElements = Array.from(document.querySelectorAll('span, p, div, button'));
+    const leaderboardText = allElements.find(el => el.textContent.trim() === 'লিডারবোর্ড');
+    
+    if (leaderboardText) {
+        // লিডারবোর্ড বাটনের মূল কন্টেইনার (গ্রিড) খুঁজে বের করা
+        const leaderboardBtn = leaderboardText.closest('button') || leaderboardText.parentElement;
+        const gridContainer = leaderboardBtn ? leaderboardBtn.parentElement : null;
+
+        // যদি গ্রিড পাওয়া যায় এবং বাটনগুলো আগে থেকে যোগ করা না থাকে
+        if (gridContainer && !document.getElementById('luxury-extra-btns')) {
+            const newButtonsHTML = `
+                <!-- মিস্ট্রি বক্স -->
+                <button id="luxury-extra-btns" onclick="handleLuxuryFeature('mystery_box')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
+                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; color:#673ab7; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <span style="font-size:11px; font-weight:600; color:#333;">মিস্ট্রি বক্স</span>
+                </button>
+
+                <!-- অ্যাড বোনাস -->
+                <button onclick="handleLuxuryFeature('ad_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
+                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; color:#5e35b1; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <span style="font-size:11px; font-weight:600; color:#333;">অ্যাড বোনাস</span>
+                </button>
+
+                <!-- আওয়ারলি -->
+                <button onclick="handleLuxuryFeature('hourly_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
+                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; color:#5e35b1; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <span style="font-size:11px; font-weight:600; color:#333;">আওয়ারলি</span>
+                </button>
+
+                <!-- শেয়ার বোনাস -->
+                <button onclick="handleLuxuryFeature('share_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
+                    <div style="width:52px; height:52px; border-radius:16px; background:#fce4ec; color:#d81b60; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <span style="font-size:11px; font-weight:600; color:#333;">শেয়ার বোনাস</span>
+                </button>
+            `;
+            
+            // লিডারবোর্ডের ঠিক পরেই ৪টি বাটন যুক্ত করে দেবে
+            gridContainer.insertAdjacentHTML('beforeend', newButtonsHTML);
+        }
+    }
+});
+
+// নতুন ৪টি বাটনে ক্লিক করলে কী হবে তার ফাংশন
+function handleLuxuryFeature(type) {
+    if (type === 'share_bonus') {
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.openTelegramLink("https://t.me");
+        }
+    } else {
+        alert(type + " চালু হচ্ছে! এখানে আপনার বোনাস বা অ্যাড কোড বসান।");
+    }
+}
+</script>
 
 </body>
 </html>
