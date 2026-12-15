@@ -3785,26 +3785,49 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-    // ১. নিচের মেনুর প্রথম বাটন (কাজ বাটন)-এ সরাসরি ক্লিক করে BD PROFITX-এর মতো পেজ ওপেন করবে
-    const navButtons = document.querySelectorAll('nav button, .bottom-nav button, .nav-bar button');
-    if (navButtons.length > 0) {
-        navButtons[0].click(); // নিচের মেনুর একদম বামের বাটনটিতে (কাজ) ক্লিক করবে
+    // ১. ম্যাথ কুইজ বা অন্য কোনো পপআপ খোলা থাকলে তা বন্ধ করবে
+    document.querySelectorAll('.modal, .popup, .overlay, [id*="quiz"], [class*="quiz"]').forEach(el => {
+        if (el.id !== 'quiz') { // মূল পেজ বাদে শুধু পপআপ লুকাবে
+            el.style.display = 'none';
+        }
+    });
+
+    // ২. কোডের ভেতর থেকে 'আজকের সম্ভাব্য আয়' (BD PROFITX-এর মতো টাস্ক পেজ) খুঁজে বের করে ওপেন করবে
+    let targetPageId = '';
+    document.querySelectorAll('.page, section').forEach(sec => {
+        if (sec.innerText && sec.innerText.includes('আজকের সম্ভাব্য আয়')) {
+            targetPageId = sec.id;
+        }
+    });
+
+    if (targetPageId && typeof openPage === 'function') {
+        openPage(targetPageId);
+    } else if (typeof openPage === 'function') {
+        // যদি ওই পেজটি না থাকে, তবে টেলিগ্রাম পেজ ওপেন করবে
+        openPage('telegram');
     }
 
-    // ২. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে (হোম বাটন ঠিক রেখে)
+    // ৩. শুধুমাত্র ওই পেজটির জন্য হালকা গোলাপি ও সাদা থিম দেবে
     if (!document.getElementById('pink-white-theme-style')) {
         const style = document.createElement('style');
         style.id = 'pink-white-theme-style';
         style.innerHTML = `
-            body, .app-shell, .page.active { 
+            body:has(#${targetPageId || 'telegram'}.active),
+            body:has(#${targetPageId || 'telegram'}.active) .app-shell,
+            #${targetPageId || 'telegram'} { 
                 background-color: #fff0f5 !important; 
             }
-            .card, .hm-card, .hm-stat-box, .task-item, .box { 
+            #${targetPageId || 'telegram'} .card, 
+            #${targetPageId || 'telegram'} .hm-card, 
+            #${targetPageId || 'telegram'} .hm-stat-box, 
+            #${targetPageId || 'telegram'} .task-item, 
+            #${targetPageId || 'telegram'} .box { 
                 background: #ffffff !important; 
                 border: 1px solid #ffc2d6 !important; 
                 box-shadow: 0 4px 12px rgba(255, 105, 180, 0.08) !important;
             }
-            .tab.active, .action {
+            #${targetPageId || 'telegram'} .tab.active, 
+            #${targetPageId || 'telegram'} .action {
                 background: #ff5c8a !important;
                 color: #ffffff !important;
             }
