@@ -4703,6 +4703,59 @@ function selectMethod(m) {
   });
 })();
 </script>
+<!-- ডেইলি রিওয়ার্ড পপআপ কন্ট্রোল করার কোড -->
+<script>
+(function() {
+    // আজকের তারিখ বের করা (যেমন: 15/12/2026)
+    const todayDate = new Date().toLocaleDateString();
+    const storageKey = 'luxury_daily_claimed_date';
+
+    function controlDailyPopup() {
+        const allElements = Array.from(document.querySelectorAll('h1, h2, h3, h4, p, div, span, button'));
+        
+        // "৭ দিনের ডেইলি রিওয়ার্ড" লেখাটি খুঁজে বের করা
+        const rewardHeading = allElements.find(el => el.textContent.trim() === '৭ দিনের ডেইলি রিওয়ার্ড');
+        
+        if (rewardHeading) {
+            // পপআপের মূল ব্যাকগ্রাউন্ড বা ওভারলে বক্সটি খুঁজে বের করা
+            let popupModal = rewardHeading.closest('[id*="modal"], [id*="popup"], [class*="modal"], [class*="popup"], [class*="overlay"]');
+            if (!popupModal && rewardHeading.parentElement && rewardHeading.parentElement.parentElement) {
+                popupModal = rewardHeading.parentElement.parentElement;
+            }
+
+            // ১. যদি আজকে ইতোমধ্যে ক্লেইম করা হয়ে থাকে, তবে পপআপটি সাথে সাথে হাইড করে দেবে
+            if (localStorage.getItem(storageKey) === todayDate) {
+                if (popupModal) {
+                    popupModal.style.setProperty('display', 'none', 'important');
+                }
+            } 
+            // ২. যদি ক্লেইম করা না হয়ে থাকে, তবে পপআপটি দেখাবে এবং "ক্লেইম করুন" বাটনে ক্লিক সেট করবে
+            else {
+                const claimBtn = allElements.find(el => el.textContent.trim() === 'ক্লেইম করুন');
+                if (claimBtn && !claimBtn.dataset.listenerAdded) {
+                    claimBtn.dataset.listenerAdded = 'true';
+                    claimBtn.addEventListener('click', function() {
+                        // ক্লেইম বাটনে চাপ দিলেই আজকের তারিখ সেভ হয়ে যাবে
+                        localStorage.setItem(storageKey, todayDate);
+                        
+                        // সামান্য সময় পর (যাতে আপনার আগের ব্যালেন্স যোগ হওয়ার কোড কাজ করতে পারে) পপআপ বন্ধ হবে
+                        setTimeout(() => {
+                            if (popupModal) {
+                                popupModal.style.setProperty('display', 'none', 'important');
+                            }
+                        }, 300);
+                    });
+                }
+            }
+        }
+    }
+
+    // অ্যাপ লোড হওয়ার পর প্রতি ২০০ মিলিসেকেন্ড পরপর চেক করবে পপআপ এসেছে কি না
+    const checkInterval = setInterval(controlDailyPopup, 200);
+    // ৫ সেকেন্ড পর চেকিং বন্ধ হবে
+    setTimeout(() => clearInterval(checkInterval), 5000);
+})();
+</script>
 
 </body>
 </html>
