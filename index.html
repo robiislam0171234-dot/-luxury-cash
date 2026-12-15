@@ -4538,6 +4538,43 @@ setTimeout(loadTop25Leaderboard, 2000);
     window.Telegram.WebApp.setHeaderColor('#FFB6C1');
   }
 </script>
+<script>
+function selectMethod(m) {
+  const bkashCard = document.getElementById('methodCardBkash');
+  const nagadCard = document.getElementById('methodCardNagad');
+  const methodInput = document.getElementById('method');
+  
+  if (methodInput) methodInput.value = m;
+  
+  if (m === 'nagad') {
+    nagadCard.classList.add('selected');
+    bkashCard.classList.remove('selected');
+  } else {
+    bkashCard.classList.add('selected');
+    nagadCard.classList.remove('selected');
+  }
+
+  document.querySelectorAll('label, b, span, div, p').forEach(el => {
+    if (el.children.length === 0) {
+      if (m === 'nagad' && el.textContent.includes('বিকাশ পার্সোনাল নম্বর')) {
+        el.textContent = el.textContent.replace('বিকাশ', 'নগদ');
+      } else if (m === 'bkash' && el.textContent.includes('নগদ পার্সোনাল নম্বর')) {
+        el.textContent = el.textContent.replace('নগদ', 'বিকাশ');
+      }
+    }
+  });
+
+  document.querySelectorAll('input').forEach(inp => {
+    if (inp.placeholder) {
+      if (m === 'nagad' && inp.placeholder.includes('বিকাশ')) {
+        inp.placeholder = inp.placeholder.replace('বিকাশ', 'নগদ');
+      } else if (m === 'bkash' && inp.placeholder.includes('নগদ')) {
+        inp.placeholder = inp.placeholder.replace('নগদ', 'বিকাশ');
+      }
+    }
+  });
+}
+</script>
 
 </body>
 </html>
