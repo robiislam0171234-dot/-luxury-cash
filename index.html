@@ -3785,25 +3785,41 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-  // ১. শুধুমাত্র নিচের মেনুর 'কাজ' বাটনটি খুঁজে ক্লিক করবে
-  const bottomBtns = document.querySelectorAll('.nav-btn, nav button, .bottom-bar button, .bottom-nav button');
-  bottomBtns.forEach(btn => {
-    if (btn.innerText.trim() === 'কাজ') {
-      btn.click();
-    }
-  });
+    // ১. যদি কোনো ম্যাথ কুইজ বা পপআপ খোলা থাকে, তা বন্ধ করবে
+    document.querySelectorAll('.modal, .popup, [id*="quiz"], [class*="quiz"]').forEach(el => {
+        el.style.display = 'none';
+    });
 
-  // ২. হালকা গোলাপি ও সাদা থিম দেবে
-  if (!document.getElementById('pink-white-theme-style')) {
-    const style = document.createElement('style');
-    style.id = 'pink-white-theme-style';
-    style.innerHTML = `
-      body, .page, .app-shell { background-color: #fff5f8 !important; }
-      .card, .hm-card, .hm-stat-box { background-color: #ffffff !important; border: 1px solid #ffd6e5 !important; }
-      .top-header, .header { background: linear-gradient(135deg, #f472b6, #ec4899) !important; }
-    `;
-    document.head.appendChild(style);
-  }
+    // ২. সরাসরি কাজ/টাস্ক পেজ ওপেন করবে
+    // (বি.দ্র.: নিচের মেনুর 'কাজ' বাটনে openPage('...') এর ভেতরে যে নামটি আছে, যেমন 'tasks' বা 'work', সেটি এখানে দিন)
+    if (typeof openPage === 'function') {
+        openPage('tasks'); 
+    }
+
+    // ৩. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে
+    if (!document.getElementById('pink-white-theme-style')) {
+        const style = document.createElement('style');
+        style.id = 'pink-white-theme-style';
+        style.innerHTML = `
+            body, .page, .app-shell { 
+                background-color: #fff0f5 !important; 
+            }
+            .card, .hm-card, .hm-stat-box, .task-item, .box { 
+                background: #ffffff !important; 
+                border: 1px solid #ffc2d6 !important; 
+                box-shadow: 0 4px 12px rgba(255, 105, 180, 0.08) !important;
+            }
+            .top-header, .header { 
+                background: linear-gradient(135deg, #ff7597, #ff9ebb) !important; 
+                color: #ffffff !important;
+            }
+            .tab.active, .btn-primary, button.active {
+                background: #ff5c8a !important;
+                color: #ffffff !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
 }
 
 async function watchServiceVideoAd() {
