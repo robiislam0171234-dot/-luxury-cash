@@ -4551,6 +4551,12 @@ setTimeout(loadTop25Leaderboard, 2000);
     <div class="mq-help-link" onclick="closeMathQuizModal(); openPage('support');">হেল্প সহায়ক</div>
   </div>
 </div>
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.setHeaderColor('#FFB6C1');
+  }
+</script>
 
 </body>
 </html>
