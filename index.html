@@ -1936,36 +1936,6 @@ html, body {
     display: none !important;
   }
 </style>
-	<style>
-@keyframes luxuryPulseFloat {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-4px);
-    }
-}
-
-.luxury-custom-box {
-    width: 52px !important;
-    height: 52px !important;
-    border-radius: 16px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin-bottom: 6px !important;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.06) !important;
-    animation-name: luxuryPulseFloat !important;
-    animation-duration: 2.2s !important;
-    animation-timing-function: ease-in-out !important;
-    animation-iteration-count: infinite !important;
-}
-
-.box-mystery { background: #f3e5f5 !important; animation-delay: 0s !important; }
-.box-ad      { background: #e8eaf6 !important; animation-delay: 0.4s !important; }
-.box-hourly  { background: #e0f2f1 !important; animation-delay: 0.8s !important; }
-.box-share   { background: #fce4ec !important; animation-delay: 1.2s !important; }
-</style>
 
 </head>
 <!-- লোডিং স্ক্রিন -->
@@ -4732,66 +4702,6 @@ function selectMethod(m) {
     }, 900);
   });
 })();
-</script>
-<!-- LUXURY LIFE-এ হুবহু VEXO-এর মতো আইকনসহ ৪টি বাটন যোগ করার কোড -->
-<script>
-window.addEventListener('DOMContentLoaded', () => {
-    const allElements = Array.from(document.querySelectorAll('span, p, div, button'));
-    const leaderboardText = allElements.find(el => el.textContent.trim() === 'লিডারবোর্ড');
-    
-    if (leaderboardText) {
-        const leaderboardBtn = leaderboardText.closest('button') || leaderboardText.parentElement;
-        const gridContainer = leaderboardBtn ? leaderboardBtn.parentElement : null;
-
-        if (gridContainer && !document.getElementById('luxury-extra-btns')) {
-            const newButtonsHTML = `
-                <!-- ১. মিস্ট্রি বক্স (গিফট বক্স আইকন) -->
-                <button id="luxury-extra-btns" onclick="handleLuxuryFeature('mystery_box')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
-                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; display:flex; align-items:center; justify-content:center; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#673ab7"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
-                    </div>
-                    <span style="font-size:11px; font-weight:600; color:#333;">মিস্ট্রি বক্স</span>
-                </button>
-
-                <!-- ২. অ্যাড বোনাস (প্লে বাটন আইকন) -->
-                <button onclick="handleLuxuryFeature('ad_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
-                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; display:flex; align-items:center; justify-content:center; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#5e35b1"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-                    </div>
-                    <span style="font-size:11px; font-weight:600; color:#333;">অ্যাড বোনাস</span>
-                </button>
-
-                <!-- ৩. আওয়ারলি (ঘড়ি আইকন) -->
-                <button onclick="handleLuxuryFeature('hourly_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
-                    <div style="width:52px; height:52px; border-radius:16px; background:#ede7f6; display:flex; align-items:center; justify-content:center; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#5e35b1"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-                    </div>
-                    <span style="font-size:11px; font-weight:600; color:#333;">আওয়ারলি</span>
-                </button>
-
-                <!-- ৪. শেয়ার বোনাস (শেয়ার আইকন) -->
-                <button onclick="handleLuxuryFeature('share_bonus')" style="display:flex; flex-direction:column; align-items:center; background:none; border:none; cursor:pointer; padding:5px;">
-                    <div style="width:52px; height:52px; border-radius:16px; background:#fce4ec; display:flex; align-items:center; justify-content:center; margin-bottom:6px; box-shadow:0 4px 8px rgba(0,0,0,0.06);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#d81b60"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-                    </div>
-                    <span style="font-size:11px; font-weight:600; color:#333;">শেয়ার বোনাস</span>
-                </button>
-            `;
-            
-            gridContainer.insertAdjacentHTML('beforeend', newButtonsHTML);
-        }
-    }
-});
-
-function handleLuxuryFeature(type) {
-    if (type === 'share_bonus') {
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.openTelegramLink("https://t.me");
-        }
-    } else {
-        alert(type + " চালু হচ্ছে!");
-    }
-}
 </script>
 
 </body>
