@@ -3938,15 +3938,19 @@ function toggleHomeBalance() {
   let scRewardClaimed = false;
   let scCurrentPrize = 0;
 
-  function getScState() {
+function getScState() {
   const now = new Date();
   const bdTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
   const year = bdTime.getFullYear();
   const month = String(bdTime.getMonth() + 1).padStart(2, '0');
   const day = String(bdTime.getDate()).padStart(2, '0');
   
+  // প্রতিটি মেম্বারের আলাদা Telegram ID বের করা
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const userId = tgUser?.id || localStorage.getItem('current_user_id') || 'guest';
+
   const today = `${year}-${month}-${day}`;
-  const key = 'bd_scratch_card_' + today;
+  const key = `bd_scratch_card_${userId}_${today}`;
   const used = parseInt(localStorage.getItem(key) || '0', 10);
   return { today, key, used };
 }
