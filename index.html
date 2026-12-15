@@ -3785,17 +3785,18 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-    // ১. সরাসরি টেলিগ্রাম টাস্ক পেজ ওপেন করবে
-    if (typeof openPage === 'function') {
-        openPage('telegram');
+    // ১. নিচের মেনুর প্রথম বাটন (কাজ বাটন)-এ সরাসরি ক্লিক করে BD PROFITX-এর মতো পেজ ওপেন করবে
+    const navButtons = document.querySelectorAll('nav button, .bottom-nav button, .nav-bar button');
+    if (navButtons.length > 0) {
+        navButtons[0].click(); // নিচের মেনুর একদম বামের বাটনটিতে (কাজ) ক্লিক করবে
     }
 
-    // ২. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে
+    // ২. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে (হোম বাটন ঠিক রেখে)
     if (!document.getElementById('pink-white-theme-style')) {
         const style = document.createElement('style');
         style.id = 'pink-white-theme-style';
         style.innerHTML = `
-            body, .page, .app-shell { 
+            body, .app-shell, .page.active { 
                 background-color: #fff0f5 !important; 
             }
             .card, .hm-card, .hm-stat-box, .task-item, .box { 
@@ -3803,11 +3804,7 @@ function openTelegramPinkPage() {
                 border: 1px solid #ffc2d6 !important; 
                 box-shadow: 0 4px 12px rgba(255, 105, 180, 0.08) !important;
             }
-            .top-header, .header { 
-                background: linear-gradient(135deg, #ff7597, #ff9ebb) !important; 
-                color: #ffffff !important;
-            }
-            .tab.active, .btn-primary, button.active, .action {
+            .tab.active, .action {
                 background: #ff5c8a !important;
                 color: #ffffff !important;
             }
@@ -3815,7 +3812,6 @@ function openTelegramPinkPage() {
         document.head.appendChild(style);
     }
 }
-
 
 async function watchServiceVideoAd() {
   const now = new Date();
