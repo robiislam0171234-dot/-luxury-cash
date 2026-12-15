@@ -1935,14 +1935,14 @@ html, body {
   .profile-strip::after, .profile-strip::before {
     display: none !important;
   }
-<!-- LUXURY LIFE-এ হুবহু উপরের বাটনগুলোর অ্যানিমেশন ও রঙ কপি করার কোড -->
-<style>
+</style>
+	<style>
 @keyframes luxuryPulseFloat {
     0%, 100% {
-        transform: translateY(0px) scale(1) !important;
+        transform: translateY(0px);
     }
     50% {
-        transform: translateY(-5px) scale(1.03) !important;
+        transform: translateY(-4px);
     }
 }
 
@@ -1955,14 +1955,18 @@ html, body {
     justify-content: center !important;
     margin-bottom: 6px !important;
     box-shadow: 0 4px 10px rgba(0,0,0,0.06) !important;
-    animation: luxuryPulseFloat 2.2s ease-in-out infinite !important;
+    animation-name: luxuryPulseFloat !important;
+    animation-duration: 2.2s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
 }
 
 .box-mystery { background: #f3e5f5 !important; animation-delay: 0s !important; }
-.box-ad      { background: #e8eaf6 !important; animation-delay: 0.3s !important; }
-.box-hourly  { background: #e0f2f1 !important; animation-delay: 0.6s !important; }
-.box-share   { background: #fce4ec !important; animation-delay: 0.9s !important; }
+.box-ad      { background: #e8eaf6 !important; animation-delay: 0.4s !important; }
+.box-hourly  { background: #e0f2f1 !important; animation-delay: 0.8s !important; }
+.box-share   { background: #fce4ec !important; animation-delay: 1.2s !important; }
 </style>
+
 </head>
 <!-- লোডিং স্ক্রিন -->
 <div id="luxuryLoader">
