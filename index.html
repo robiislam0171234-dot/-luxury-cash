@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#512dbb">
 <title>Luxury Life</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='https://libtl.com' data-zone='12494878' data-sdk='show_12494878'></script>
 
 <style>
 *{box-sizing:border-box}
@@ -3768,7 +3769,8 @@ function toggleHomeBalance() {
     }
 
     // আজকের অ্যাড কাউন্ট ও রেফার আপডেট
-    const adKey = 'hm_ads_' + state.today;
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+	const adKey = `hm_ads_${tgUser?.id || localStorage.getItem('current_user_id') || 'guest'}_${state.today}`;
     const adUsed = parseInt(localStorage.getItem(adKey) || '0', 10);
     if (document.getElementById('hmAdCountText')) document.getElementById('hmAdCountText').innerText = adUsed + '/500';
     if (document.getElementById('hmAdBarFill')) document.getElementById('hmAdBarFill').style.width = Math.min(100, (adUsed / 500) * 100) + '%';
@@ -3785,37 +3787,55 @@ function toggleHomeBalance() {
   }
 
   async function watchHomeInstantAd() {
-    const today = new Date().toISOString().slice(0, 10);
-    const adKey = 'hm_ads_' + today;
-    let adUsed = parseInt(localStorage.getItem(adKey) || '0', 10);
-    if (adUsed >= 500) {
-      alert('আজকের ৫০০টি অ্যাডের লিমিট শেষ!');
-      return;
-    }
+  const now = new Date();
+  const bdTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+  const today = `${bdTime.getFullYear()}-${String(bdTime.getMonth() + 1).padStart(2, '0')}-${String(bdTime.getDate()).padStart(2, '0')}`;
+  
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const userId = tgUser?.id || localStorage.getItem('current_user_id') || 'guest';
+  const adKey = `hm_ads_${userId}_${today}`;
 
-    const btn = document.getElementById('hmWatchAdBtn');
-    btn.disabled = true;
-    btn.innerText = '⏳ অ্যাড চলছে (১৫ সেকেন্ড)...';
+  let adUsed = parseInt(localStorage.getItem(adKey) || '0', 10);
+  if (adUsed >= 500) {
+    alert('আজকের ৫০০টি অ্যাডের লিমিট শেষ!');
+    return;
+  }
 
-    setTimeout(async () => {
+  const btn = document.getElementById('hmWatchAdBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ অ্যাড লোড হচ্ছে...';
+
+  if (typeof show_12494878 === 'function') {
+    show_12494878().then(async () => {
       try {
-        await api("spin_reward", { amount_paisa: 10 }); // ৳0.10 = 10 পয়সা
+        await api("spin_reward", { amount_paisa: 5 });
         if (typeof refreshAccount === "function") await refreshAccount();
       } catch (e) {
         if (typeof account !== "undefined" && account) {
-          account.balance_paisa = Number(account.balance_paisa || 0) + 10;
+          account.balance_paisa = Number(account.balance_paisa || 0) + 5;
           if (typeof showBalance === "function") showBalance();
         }
       }
 
       adUsed++;
       localStorage.setItem(adKey, adUsed.toString());
-      if (typeof showTopSuccess === 'function') showTopSuccess('0.10');
+      if (typeof showTopSuccess === 'function') showTopSuccess('অ্যাড দেখার বোনাস ৳0.05 যোগ হয়েছে!');
+      
       btn.disabled = false;
       btn.innerText = '▶ অ্যাড দেখুন';
       renderHomeDailyCard();
-    }, 3000);
+    }).catch((err) => {
+      alert('অ্যাডটি সম্পূর্ণ দেখা হয়নি অথবা এই মুহূর্তে অ্যাড নেই।');
+      btn.disabled = false;
+      btn.innerText = '▶ অ্যাড দেখুন';
+    });
+  } else {
+    alert('অ্যাড সার্ভার লোড হচ্ছে, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।');
+    btn.disabled = false;
+    btn.innerText = '▶ অ্যাড দেখুন';
   }
+}
+
 
   setInterval(renderHomeDailyCard, 1200);
   const MQ_DAILY_LIMIT = 3;
