@@ -2023,7 +2023,7 @@ html, body {
     <span class="service-label">লাকি স্পিন</span>
    </button>
 
-   <button class="service" onclick="openPage('video')">
+	<button class="service" onclick="watchServiceVideoAd()">
     <span class="service-icon red">
      <svg viewBox="0 0 48 48" fill="currentColor">
       <rect x="4" y="10" width="40" height="28" rx="8"/>
@@ -3784,6 +3784,43 @@ function toggleHomeBalance() {
       renderHomeDailyCard();
     }
   }
+async function watchServiceVideoAd() {
+  const now = new Date();
+  const bdTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+  const today = `${bdTime.getFullYear()}-${String(bdTime.getMonth() + 1).padStart(2, '0')}-${String(bdTime.getDate()).padStart(2, '0')}`;
+  
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const userId = tgUser?.id || localStorage.getItem('current_user_id') || 'guest';
+  const vidKey = `srv_video_ads_${userId}_${today}`;
+
+  let vidUsed = parseInt(localStorage.getItem(vidKey) || '0', 10);
+  if (vidUsed >= 50) {
+    alert('আজকের ৫০টি ভিডিও অ্যাডের লিমিট শেষ! রাত ১২টার পর আবার পাবেন।');
+    return;
+  }
+
+  if (typeof show_12494878 === 'function') {
+    show_12494878().then(async () => {
+      try {
+        await api("spin_reward", { amount_paisa: 5 });
+        if (typeof refreshAccount === "function") await refreshAccount();
+      } catch (e) {
+        if (typeof account !== "undefined" && account) {
+          account.balance_paisa = Number(account.balance_paisa || 0) + 5;
+          if (typeof showBalance === "function") showBalance();
+        }
+      }
+
+      vidUsed++;
+      localStorage.setItem(vidKey, vidUsed.toString());
+      if (typeof showTopSuccess === 'function') showTopSuccess('ভিডিও অ্যাড বোনাস ৳0.05 যোগ হয়েছে!');
+    }).catch((err) => {
+      alert('অ্যাডটি সম্পূর্ণ দেখা হয়নি অথবা এই মুহূর্তে অ্যাড নেই।');
+    });
+  } else {
+    alert('অ্যাড সার্ভার লোড হচ্ছে, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।');
+  }
+}
 
   async function watchHomeInstantAd() {
   const now = new Date();
