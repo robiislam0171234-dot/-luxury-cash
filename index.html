@@ -4788,20 +4788,42 @@ function selectMethod(m) {
     setTimeout(() => clearInterval(initChecker), 3500);
 })();
 </script>
-<!-- LUXURY LIFE টেলিগ্রাম চ্যানেল ও গ্রুপ জয়েন টাস্ক কার্ড -->
+<!-- LUXURY LIFE টেলিগ্রাম চ্যানেল ও গ্রুপ জয়েন টাস্ক কার্ড (Success ব্যানার ও বাটনসহ) -->
 <script>
 (function() {
-    // আপনার দেওয়া চ্যানেল, গ্রুপ এবং লোগোর তথ্য
     const TASK_CONFIG = {
         title: "আমাদের সকল জয়েন চ্যানেলে যুক্ত হন",
         reward: 1.00, // বোনাসের পরিমাণ (৳১.০০)
-        channelLink: "https://t.me/freeearnbd24daily",
-        groupLink: "https://t.me/+BY0m75qWE0U5ZjY1",
+        channelLink: "https://t.me",
+        groupLink: "https://t.me",
         logoUrl: "file_00000000803c82a7aa1637bf59852d78.png"
     };
 
     let joinedChannel = false;
     let joinedGroup = false;
+
+    // উপরে সবুজ Success পপআপ দেখানোর ফাংশন (আপনার ভিডিও অ্যাড বোনাসের মতো)
+    function showTopSuccessToast(message) {
+        const oldToast = document.getElementById('luxury-custom-toast');
+        if (oldToast) oldToast.remove();
+
+        const toastHTML = `
+            <div id="luxury-custom-toast" style="position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10b981; color:#ffffff; padding:12px 22px; border-radius:28px; font-size:13.5px; font-weight:700; z-index:999999; box-shadow:0 8px 25px rgba(16, 185, 129, 0.4); display:flex; align-items:center; gap:8px; width:max-content; max-width:90%; line-height:1.4; transition:opacity 0.3s;">
+                <span style="font-size:16px;">✓</span>
+                <span>${message}</span>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', toastHTML);
+
+        // ৩.৫ সেকেন্ড পর পপআপটি অটোমেটিক মিলিয়ে যাবে
+        setTimeout(() => {
+            const t = document.getElementById('luxury-custom-toast');
+            if (t) {
+                t.style.opacity = '0';
+                setTimeout(() => t.remove(), 300);
+            }
+        }, 3500);
+    }
 
     function injectLuxuryTelegramTask() {
         const allDivs = Array.from(document.querySelectorAll('div, p, span'));
@@ -4839,7 +4861,7 @@ function selectMethod(m) {
                         <span>⚠️</span> <span>বোনাস দাবি করার আগে অবশ্যই চ্যানেল ও গ্রুপ উভয় জায়গায় যুক্ত হতে হবে!</span>
                     </div>
 
-                    <!-- চ্যানেল ও গ্রুপ জয়েন বাটন (২টি) -->
+                    <!-- চ্যানেল ও গ্রুপ জয়েন বাটন -->
                     <div style="display:flex; gap:8px; margin-bottom:12px;">
                         <button id="btn-join-channel" onclick="joinLuxuryLink('channel')" style="flex:1; background:linear-gradient(135deg, #ff9800, #f57c00); color:white; border:none; padding:9px; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 3px 8px rgba(245,124,0,0.25);">
                             <span>📢</span> চ্যানেল জয়েন
@@ -4855,9 +4877,9 @@ function selectMethod(m) {
                         <span style="font-weight:600;">আনলিমিটেড</span>
                     </div>
 
-                    <!-- বোনাস নিন বাটন -->
-                    <button id="luxury-claim-task-btn" onclick="claimLuxuryTaskBonus()" style="width:100%; background:${isClaimed ? '#9e9e9e' : 'linear-gradient(135deg, #ec407a, #d81b60)'}; color:white; border:none; padding:11px; border-radius:25px; font-size:13.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 10px rgba(216,27,96,0.3);">
-                        <span>🎁</span> ${isClaimed ? 'বোনাস নেওয়া হয়েছে' : 'বোনাস নিন'}
+                    <!-- বোনাস নিন / Success বাটন -->
+                    <button id="luxury-claim-task-btn" onclick="claimLuxuryTaskBonus()" style="width:100%; background:${isClaimed ? '#10b981' : 'linear-gradient(135deg, #ec407a, #d81b60)'}; color:white; border:none; padding:11px; border-radius:25px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 10px rgba(216,27,96,0.25);">
+                        <span>${isClaimed ? '✅' : '🎁'}</span> ${isClaimed ? 'Success' : 'বোনাস নিন'}
                     </button>
                 </div>
             `;
@@ -4875,7 +4897,6 @@ function selectMethod(m) {
         if (zeroCount) zeroCount.textContent = completedRatio;
     }
 
-    // চ্যানেল ও গ্রুপ লিংক ওপেন করার ফাংশন
     window.joinLuxuryLink = function(type) {
         const url = type === 'channel' ? TASK_CONFIG.channelLink : TASK_CONFIG.groupLink;
         
@@ -4896,10 +4917,9 @@ function selectMethod(m) {
         }
     };
 
-    // বোনাস ক্লেইম করার ফাংশন
     window.claimLuxuryTaskBonus = function() {
         if (localStorage.getItem('luxury_tg_all_joined_claimed') === 'true') {
-            alert('আপনি ইতোমধ্যে এই টাস্কের বোনাস নিয়ে নিয়েছেন!');
+            showTopSuccessToast(`Success টেলিগ্রাম টাস্ক বোনাস ৳${TASK_CONFIG.reward.toFixed(2)} আগেই নেওয়া হয়েছে!`);
             return;
         }
         if (!joinedChannel || !joinedGroup) {
@@ -4908,19 +4928,24 @@ function selectMethod(m) {
         }
 
         localStorage.setItem('luxury_tg_all_joined_claimed', 'true');
+        
+        // নিচের বাটনটি সবুজ হয়ে "Success" দেখাবে
         const claimBtn = document.getElementById('luxury-claim-task-btn');
         if (claimBtn) {
-            claimBtn.style.background = '#9e9e9e';
-            claimBtn.innerHTML = '<span>✅</span> বোনাস নেওয়া হয়েছে';
+            claimBtn.style.background = '#10b981';
+            claimBtn.innerHTML = '<span>✅</span> Success';
         }
         
         updateTaskSummaryStats('৳০.০০', '১ / ১টি');
-        alert(`🎉 অভিনন্দন! চ্যানেল ও গ্রুপে জয়েন করার জন্য ৳${TASK_CONFIG.reward.toFixed(2)} বোনাস যোগ হয়েছে!`);
+        
+        // উপরে সবুজ বক্সে Success মেসেজ দেখাবে
+        showTopSuccessToast(`Success টেলিগ্রাম টাস্ক বোনাস ৳${TASK_CONFIG.reward.toFixed(2)} যোগ হয়েছে!`);
     };
 
     setInterval(injectLuxuryTelegramTask, 400);
 })();
 </script>
+
 	
 </body>
 <html>
