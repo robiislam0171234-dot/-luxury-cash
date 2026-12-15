@@ -3785,36 +3785,22 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-  // ১. নিচের "কাজ" বাটনে সরাসরি ক্লিক করিয়ে আসল টাস্ক পেজটি ওপেন করবে
-  const navButtons = document.querySelectorAll('nav button, .bottom-nav button, button[data-page]');
-  let workBtn = null;
-  navButtons.forEach(btn => {
-    if (btn.innerText.includes('কাজ') && btn.getAttribute('data-page') !== 'home') {
-      workBtn = btn;
+  // ১. শুধুমাত্র নিচের মেনুর 'কাজ' বাটনটি খুঁজে ক্লিক করবে
+  const bottomBtns = document.querySelectorAll('.nav-btn, nav button, .bottom-bar button, .bottom-nav button');
+  bottomBtns.forEach(btn => {
+    if (btn.innerText.trim() === 'কাজ') {
+      btn.click();
     }
   });
 
-  if (workBtn) {
-    workBtn.click();
-  } else if (typeof openPage === 'function') {
-    openPage('job');
-  }
-
-  // ২. হোম বাটন বা অন্য ডিজাইন নষ্ট না করে শুধু হালকা গোলাপি ও সাদা থিম দেবে
+  // ২. হালকা গোলাপি ও সাদা থিম দেবে
   if (!document.getElementById('pink-white-theme-style')) {
     const style = document.createElement('style');
     style.id = 'pink-white-theme-style';
     style.innerHTML = `
-      body, .page, .app-shell {
-        background-color: #fff5f8 !important;
-      }
-      .card, .hm-card, .hm-stat-box {
-        background-color: #ffffff !important;
-        border: 1px solid #ffd6e5 !important;
-      }
-      .top-header, .header {
-        background: linear-gradient(135deg, #f472b6, #ec4899) !important;
-      }
+      body, .page, .app-shell { background-color: #fff5f8 !important; }
+      .card, .hm-card, .hm-stat-box { background-color: #ffffff !important; border: 1px solid #ffd6e5 !important; }
+      .top-header, .header { background: linear-gradient(135deg, #f472b6, #ec4899) !important; }
     `;
     document.head.appendChild(style);
   }
