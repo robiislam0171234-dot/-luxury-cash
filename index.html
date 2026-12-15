@@ -4703,59 +4703,52 @@ function selectMethod(m) {
   });
 })();
 </script>
-<!-- ডেইলি রিওয়ার্ড পপআপ কন্ট্রোল করার কোড -->
+<!-- ডেইলি রিওয়ার্ড পপআপ (dailyRewardModal) কন্ট্রোল করার নিখুঁত কোড -->
 <script>
 (function() {
-    // আজকের তারিখ বের করা (যেমন: 15/12/2026)
     const todayDate = new Date().toLocaleDateString();
-    const storageKey = 'luxury_daily_claimed_date';
+    const storageKey = 'luxury_daily_claimed_' + todayDate;
 
-    function controlDailyPopup() {
-        const allElements = Array.from(document.querySelectorAll('h1, h2, h3, h4, p, div, span, button'));
-        
-        // "৭ দিনের ডেইলি রিওয়ার্ড" লেখাটি খুঁজে বের করা
-        const rewardHeading = allElements.find(el => el.textContent.trim() === '৭ দিনের ডেইলি রিওয়ার্ড');
-        
-        if (rewardHeading) {
-            // পপআপের মূল ব্যাকগ্রাউন্ড বা ওভারলে বক্সটি খুঁজে বের করা
-            let popupModal = rewardHeading.closest('[id*="modal"], [id*="popup"], [class*="modal"], [class*="popup"], [class*="overlay"]');
-            if (!popupModal && rewardHeading.parentElement && rewardHeading.parentElement.parentElement) {
-                popupModal = rewardHeading.parentElement.parentElement;
-            }
+    function checkAndControlDailyModal() {
+        const modal = document.getElementById('dailyRewardModal');
+        if (!modal) return;
 
-            // ১. যদি আজকে ইতোমধ্যে ক্লেইম করা হয়ে থাকে, তবে পপআপটি সাথে সাথে হাইড করে দেবে
-            if (localStorage.getItem(storageKey) === todayDate) {
-                if (popupModal) {
-                    popupModal.style.setProperty('display', 'none', 'important');
-                }
-            } 
-            // ২. যদি ক্লেইম করা না হয়ে থাকে, তবে পপআপটি দেখাবে এবং "ক্লেইম করুন" বাটনে ক্লিক সেট করবে
-            else {
-                const claimBtn = allElements.find(el => el.textContent.trim() === 'ক্লেইম করুন');
-                if (claimBtn && !claimBtn.dataset.listenerAdded) {
-                    claimBtn.dataset.listenerAdded = 'true';
-                    claimBtn.addEventListener('click', function() {
-                        // ক্লেইম বাটনে চাপ দিলেই আজকের তারিখ সেভ হয়ে যাবে
-                        localStorage.setItem(storageKey, todayDate);
-                        
-                        // সামান্য সময় পর (যাতে আপনার আগের ব্যালেন্স যোগ হওয়ার কোড কাজ করতে পারে) পপআপ বন্ধ হবে
-                        setTimeout(() => {
-                            if (popupModal) {
-                                popupModal.style.setProperty('display', 'none', 'important');
-                            }
-                        }, 300);
-                    });
-                }
+        // ১. যদি আজকে ইতোমধ্যে ক্লেইম করা হয়ে থাকে, তবে পপআপটি পুরোপুরি বন্ধ ও রিমুভ করে দেবে
+        if (localStorage.getItem(storageKey) === 'true') {
+            modal.style.setProperty('display', 'none', 'important');
+            modal.style.setProperty('visibility', 'hidden', 'important');
+            modal.style.setProperty('opacity', '0', 'important');
+            modal.style.setProperty('pointer-events', 'none', 'important');
+        } 
+        // ২. যদি ক্লেইম করা না হয়ে থাকে, তবে বাটনে ক্লিক ইভেন্ট যুক্ত করবে
+        else {
+            const claimBtn = modal.querySelector('.dr-btn');
+            if (claimBtn && !claimBtn.dataset.luxuryHooked) {
+                claimBtn.dataset.luxuryHooked = 'true';
+                
+                claimBtn.addEventListener('click', function() {
+                    // বাটনে চাপ দেওয়ার সাথে সাথে আজকের জন্য ক্লেইমড সেভ হবে
+                    localStorage.setItem(storageKey, 'true');
+                    
+                    // আপনার আগের ব্যালেন্স যোগ হওয়ার কোডটি কাজ করার জন্য সামান্য সময় দিয়ে পপআপ বন্ধ করবে
+                    setTimeout(() => {
+                        modal.style.setProperty('display', 'none', 'important');
+                        modal.style.setProperty('visibility', 'hidden', 'important');
+                    }, 500);
+                });
             }
         }
     }
 
-    // অ্যাপ লোড হওয়ার পর প্রতি ২০০ মিলিসেকেন্ড পরপর চেক করবে পপআপ এসেছে কি না
-    const checkInterval = setInterval(controlDailyPopup, 200);
-    // ৫ সেকেন্ড পর চেকিং বন্ধ হবে
-    setTimeout(() => clearInterval(checkInterval), 5000);
+    // অ্যাপ চালু হওয়ার সাথে সাথে এবং প্রতি ১০০ মিলিসেকেন্ড পরপর চেক করবে যাতে কোনো স্ক্রিপ্ট এটিকে জোর করে খুলতে না পারে
+    checkAndControlDailyModal();
+    const guardTimer = setInterval(checkAndControlDailyModal, 100);
+    
+    // ১০ সেকেন্ড পর টাইমার বন্ধ হবে
+    setTimeout(() => clearInterval(guardTimer), 10000);
 })();
 </script>
+
 
 </body>
 </html>
