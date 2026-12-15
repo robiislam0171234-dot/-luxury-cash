@@ -3785,18 +3785,12 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-    // ১. যদি কোনো ম্যাথ কুইজ বা পপআপ খোলা থাকে, তা বন্ধ করবে
-    document.querySelectorAll('.modal, .popup, [id*="quiz"], [class*="quiz"]').forEach(el => {
-        el.style.display = 'none';
-    });
-
-    // ২. সরাসরি কাজ/টাস্ক পেজ ওপেন করবে
-    // (বি.দ্র.: নিচের মেনুর 'কাজ' বাটনে openPage('...') এর ভেতরে যে নামটি আছে, যেমন 'tasks' বা 'work', সেটি এখানে দিন)
+    // ১. সরাসরি টেলিগ্রাম টাস্ক পেজ ওপেন করবে
     if (typeof openPage === 'function') {
-        openPage('tasks'); 
+        openPage('telegram');
     }
 
-    // ৩. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে
+    // ২. হালকা গোলাপি ও সাদা থিম অ্যাপ্লাই করবে
     if (!document.getElementById('pink-white-theme-style')) {
         const style = document.createElement('style');
         style.id = 'pink-white-theme-style';
@@ -3813,7 +3807,7 @@ function openTelegramPinkPage() {
                 background: linear-gradient(135deg, #ff7597, #ff9ebb) !important; 
                 color: #ffffff !important;
             }
-            .tab.active, .btn-primary, button.active {
+            .tab.active, .btn-primary, button.active, .action {
                 background: #ff5c8a !important;
                 color: #ffffff !important;
             }
@@ -3821,6 +3815,7 @@ function openTelegramPinkPage() {
         document.head.appendChild(style);
     }
 }
+
 
 async function watchServiceVideoAd() {
   const now = new Date();
