@@ -3785,56 +3785,244 @@ function toggleHomeBalance() {
     }
   }
 function openTelegramPinkPage() {
-    // ১. ম্যাথ কুইজ বা অন্য কোনো পপআপ খোলা থাকলে তা বন্ধ করবে
-    document.querySelectorAll('.modal, .popup, .overlay, [id*="quiz"], [class*="quiz"]').forEach(el => {
-        if (el.id !== 'quiz') { // মূল পেজ বাদে শুধু পপআপ লুকাবে
-            el.style.display = 'none';
-        }
-    });
-
-    // ২. কোডের ভেতর থেকে 'আজকের সম্ভাব্য আয়' (BD PROFITX-এর মতো টাস্ক পেজ) খুঁজে বের করে ওপেন করবে
-    let targetPageId = '';
-    document.querySelectorAll('.page, section').forEach(sec => {
-        if (sec.innerText && sec.innerText.includes('আজকের সম্ভাব্য আয়')) {
-            targetPageId = sec.id;
-        }
-    });
-
-    if (targetPageId && typeof openPage === 'function') {
-        openPage(targetPageId);
-    } else if (typeof openPage === 'function') {
-        // যদি ওই পেজটি না থাকে, তবে টেলিগ্রাম পেজ ওপেন করবে
+    // ১. টেলিগ্রাম পেজ ওপেন করবে
+    if (typeof openPage === 'function') {
         openPage('telegram');
     }
 
-    // ৩. শুধুমাত্র ওই পেজটির জন্য হালকা গোলাপি ও সাদা থিম দেবে
+    // ২. হালকা গোলাপি ও সাদা থিম যোগ করবে (শুধুমাত্র টেলিগ্রাম পেজের জন্য)
     if (!document.getElementById('pink-white-theme-style')) {
         const style = document.createElement('style');
         style.id = 'pink-white-theme-style';
         style.innerHTML = `
-            body:has(#${targetPageId || 'telegram'}.active),
-            body:has(#${targetPageId || 'telegram'}.active) .app-shell,
-            #${targetPageId || 'telegram'} { 
-                background-color: #fff0f5 !important; 
+            body:has(#telegram.active), 
+            body:has(#telegram.active) .app-shell,
+            #telegram { 
+                background-color: #fff2f6 !important; 
             }
-            #${targetPageId || 'telegram'} .card, 
-            #${targetPageId || 'telegram'} .hm-card, 
-            #${targetPageId || 'telegram'} .hm-stat-box, 
-            #${targetPageId || 'telegram'} .task-item, 
-            #${targetPageId || 'telegram'} .box { 
-                background: #ffffff !important; 
-                border: 1px solid #ffc2d6 !important; 
-                box-shadow: 0 4px 12px rgba(255, 105, 180, 0.08) !important;
+            .px-summary-card {
+                background: #ffffff;
+                border-radius: 20px;
+                padding: 18px;
+                margin: -30px 14px 16px 14px;
+                box-shadow: 0 6px 18px rgba(255, 92, 138, 0.1);
+                border: 1px solid #ffd6e4;
+                position: relative;
+                z-index: 10;
             }
-            #${targetPageId || 'telegram'} .tab.active, 
-            #${targetPageId || 'telegram'} .action {
-                background: #ff5c8a !important;
-                color: #ffffff !important;
+            .px-top-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 6px;
+            }
+            .px-dot-title {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: #555;
+                font-weight: 600;
+            }
+            .px-dot {
+                width: 9px;
+                height: 9px;
+                background: #ff5c8a;
+                border-radius: 50%;
+            }
+            .px-chart-icon {
+                width: 36px;
+                height: 36px;
+                background: #fff0f5;
+                color: #ff5c8a;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+            }
+            .px-main-amount {
+                font-size: 30px;
+                font-weight: 800;
+                color: #222;
+                margin: 4px 0 16px 0;
+            }
+            .px-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .px-stat-box {
+                background: #fff8fa;
+                border: 1px solid #ffe0eb;
+                border-radius: 14px;
+                padding: 10px 6px;
+                text-align: center;
+            }
+            .px-stat-label {
+                font-size: 11px;
+                color: #666;
+                margin-bottom: 4px;
+            }
+            .px-stat-val {
+                font-size: 14px;
+                font-weight: 800;
+                color: #222;
+            }
+            .px-stat-val.pending { color: #ff6b35; }
+            .px-tabs {
+                display: flex;
+                gap: 8px;
+                padding: 0 14px;
+                margin-bottom: 14px;
+                overflow-x: auto;
+            }
+            .px-tab {
+                flex: 1;
+                padding: 10px 8px;
+                border-radius: 22px;
+                background: #ffffff;
+                border: 1px solid #ffd6e4;
+                color: #444;
+                font-size: 12px;
+                font-weight: 700;
+                text-align: center;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .px-tab.active {
+                background: #ff5c8a;
+                color: #ffffff;
+                border-color: #ff5c8a;
+                box-shadow: 0 4px 10px rgba(255, 92, 138, 0.25);
+            }
+            .px-task-list {
+                padding: 0 14px 80px 14px;
+            }
+            .px-task-item {
+                background: #ffffff;
+                border-radius: 16px;
+                padding: 14px;
+                margin-bottom: 10px;
+                border-left: 5px solid #ff5c8a;
+                border-top: 1px solid #ffe3ec;
+                border-right: 1px solid #ffe3ec;
+                border-bottom: 1px solid #ffe3ec;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 3px 10px rgba(255, 92, 138, 0.06);
+            }
+            .px-task-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .px-task-icon {
+                width: 38px;
+                height: 38px;
+                background: #fff0f5;
+                color: #ff5c8a;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                font-weight: bold;
+            }
+            .px-task-title {
+                font-size: 13px;
+                font-weight: 700;
+                color: #222;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .px-badge {
+                background: #ffe3ec;
+                color: #d6336c;
+                font-size: 10px;
+                padding: 2px 6px;
+                border-radius: 6px;
+            }
+            .px-task-sub {
+                font-size: 11px;
+                color: #888;
+                margin-top: 3px;
+            }
+            .px-task-reward {
+                font-size: 14px;
+                font-weight: 800;
+                color: #ff5c8a;
             }
         `;
         document.head.appendChild(style);
     }
+
+    // ৩. #telegram পেজের ভেতরের ডিজাইন পরিবর্তন করে হুবহু BD PROFITX-এর মতো বানাবে
+    const tgPage = document.getElementById('telegram');
+    if (tgPage) {
+        tgPage.innerHTML = `
+            <div class="px-summary-card">
+                <div class="px-top-row">
+                    <div class="px-dot-title"><span class="px-dot"></span> আজকের সম্ভাব্য আয়</div>
+                    <div class="px-chart-icon">📊</div>
+                </div>
+                <div class="px-main-amount">৳০.০০</div>
+                <div class="px-stats-grid">
+                    <div class="px-stat-box">
+                        <div class="px-stat-label">মোট সম্পন্ন</div>
+                        <div class="px-stat-val">০ / ০টি</div>
+                    </div>
+                    <div class="px-stat-box">
+                        <div class="px-stat-label">পেন্ডিং রিভিউ</div>
+                        <div class="px-stat-val pending">৳০.০০</div>
+                    </div>
+                    <div class="px-stat-box">
+                        <div class="px-stat-label">টাস্ক থেকে আয়</div>
+                        <div class="px-stat-val">৳০.০০</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-tabs">
+                <div class="px-tab active" onclick="switchPxTab(this, 'tg')">টেলিগ্রাম</div>
+                <div class="px-tab" onclick="switchPxTab(this, 'micro')">মাইক্রো</div>
+                <div class="px-tab" onclick="switchPxTab(this, 'social')">সোশ্যাল</div>
+                <div class="px-tab" onclick="switchPxTab(this, 'sub')">সাবমিশন</div>
+            </div>
+
+            <div id="px-task-container" class="px-task-list">
+                <div style="text-align:center; padding: 30px 15px; background:#fff; border-radius:16px; border:1px solid #ffd6e4; color:#666; font-size:13px;">
+                    এই মুহূর্তে কোনো সক্রিয় টেলিগ্রাম টাস্ক পাওয়া যায়নি।
+                </div>
+            </div>
+        `;
+    }
 }
+
+// ট্যাব পরিবর্তনের ফাংশন
+function switchPxTab(el, type) {
+    document.querySelectorAll('.px-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const container = document.getElementById('px-task-container');
+    if (!container) return;
+
+    if (type === 'sub') {
+        container.innerHTML = `
+            <div style="text-align:center; padding: 30px 15px; background:#fff; border-radius:16px; border:1px solid #ffd6e4; color:#666; font-size:13px;">
+                এখনো কোনো সাবমিশন হিস্ট্রি নেই।
+            </div>
+        `;
+    } else {
+        container.innerHTML = `
+            <div style="text-align:center; padding: 30px 15px; background:#fff; border-radius:16px; border:1px solid #ffd6e4; color:#666; font-size:13px;">
+                এই ক্যাটাগরিতে বর্তমানে কোনো সক্রিয় টাস্ক নেই।
+            </div>
+        `;
+    }
+}
+
 
 async function watchServiceVideoAd() {
   const now = new Date();
