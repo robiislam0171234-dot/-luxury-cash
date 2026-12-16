@@ -4934,10 +4934,12 @@ function selectMethod(m) {
         if (zeroCount) zeroCount.textContent = completedRatio;
     }
 
-    window.joinLuxuryLink = function(type) {
-        const url = type === 'channel' ? TASK_CONFIG.channelLink : TASK_CONFIG.groupLink;
+        window.joinLuxuryLink = function(type) {
+        const url = type === 'channel' 
+            ? "https://t.me/freeearnbd24daily"
+            : "https://t.me/+BY0m75qWE0U5ZjY1";
         
-                if (type === 'channel') {
+        if (type === 'channel') {
             joinedChannel = true;
             const btn = document.getElementById('btn-join-channel');
             if (btn) btn.innerHTML = '<span>✅</span> চ্যানেল ভিজিটেড';
@@ -4947,10 +4949,10 @@ function selectMethod(m) {
             if (btn) btn.innerHTML = '<span>✅</span> গ্রুপ ভিজিটেড';
         }
 
-        if (window.Telegram && window.Telegram.WebApp) {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
             window.Telegram.WebApp.openTelegramLink(url);
         } else {
-            window.open(url, '_blank');
+            window.location.href = url;
         }
     };
 
