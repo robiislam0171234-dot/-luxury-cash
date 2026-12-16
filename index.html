@@ -5409,32 +5409,37 @@ function selectMethod(m) {
         document.getElementById('lux-game-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:12px;color:#a7f3d0;font-weight:700;">প্রশ্ন ' + (qIdx + 1) + ' / 2</span><span style="font-size:12px;background:#059669;padding:3px 10px;border-radius:20px;font-weight:800;">পুরস্কার: ৳' + (wonPaisa / 100).toFixed(2) + '</span></div><div style="font-size:15px;font-weight:800;line-height:1.5;margin-bottom:14px;">' + item.q + '</div><div>' + btns + '</div>';
     }
 
-        window.pickQuizOpt = async function(choice) {
+            window.pickQuizOpt = async function(choice) {
         if (choice === gameQs[qIdx].ans) {
             wonPaisa += PAY_CFG.rewardPaisa;
-            try {
-                if (typeof api === 'function') {
-                    await api("spin_reward", { amount_paisa: PAY_CFG.rewardPaisa });
-                }
-                if (typeof refreshAccount === "function") {
-                    await refreshAccount();
-                } else if (typeof account !== "undefined" && account) {
-                    account.balance_paisa = Number(account.balance_paisa || 0) + PAY_CFG.rewardPaisa;
-                    if (typeof showBalance === "function") showBalance();
-                }
-            } catch (e) {
-                if (typeof account !== "undefined" && account) {
-                    account.balance_paisa = Number(account.balance_paisa || 0) + PAY_CFG.rewardPaisa;
-                    if (typeof showBalance === "function") showBalance();
+            let saved = false;
+            let lastErr = '';
+            const routes = ['quiz_reward', 'math_reward', 'task_reward', 'spin_reward'];
+            
+            for (const route of routes) {
+                if (saved) break;
+                try {
+                    if (typeof api === 'function') {
+                        await api(route, { amount_paisa: PAY_CFG.rewardPaisa, paisa: PAY_CFG.rewardPaisa });
+                        saved = true;
+                    }
+                } catch (e) {
+                    lastErr = route + ': ' + (e.message || e);
                 }
             }
-            showToastMsg('সঠিক উত্তর! +৳৭.৫০ মূল ব্যালেন্সে যোগ হয়েছে!', true);
+
+            if (saved) {
+                if (typeof refreshAccount === "function") await refreshAccount();
+                showToastMsg('সঠিক উত্তর! +৳৭.৫০ মূল ব্যালেন্সে স্থায়ীভাবে যোগ হয়েছে!', true);
+            } else {
+                showToastMsg('সার্ভার সেভ এরর: ' + lastErr, false);
+            }
         } else {
             showToastMsg('ভুল উত্তর! ধাঁধাটি ধরতে পারেননি।', false);
         }
         qIdx++;
         if (qIdx < 2) {
-            setTimeout(renderGameStep, 700);
+            setTimeout(renderGameStep, 1200);
         } else {
             setTimeout(async function() {
                 const uid = getUid();
@@ -5442,7 +5447,7 @@ function selectMethod(m) {
                     await fetch(SB_URL + '?uid=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: SB_HEADERS });
                 } catch (e) {}
                 document.getElementById('lux-game-box').innerHTML = '<div style="text-align:center;padding:10px 0;"><div style="font-size:36px;margin-bottom:8px;">🎉</div><div style="font-size:18px;font-weight:800;margin-bottom:6px;">পেইড কুইজ সম্পন্ন হয়েছে!</div><div style="font-size:14px;color:#a7f3d0;margin-bottom:16px;">আপনি মোট জিতেছেন: <b>৳' + (wonPaisa / 100).toFixed(2) + '</b></div><button onclick="document.getElementById(\'lux-quiz-game-modal\').remove()" style="width:100%;background:#10b981;color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;">হোমে ফিরে যান</button></div>';
-            }, 700);
+            }, 1200);
         }
     };
 
