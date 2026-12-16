@@ -5442,7 +5442,163 @@ function selectMethod(m) {
         }
     };
 
-    
+        // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
+    const WD_URL = "https://" + "ndbnnoevvskznunqgbha.supabase.co/rest/v1/withdraw_requests";
+
+    // ক্যাশআউট সাবমিট করলে ডাটাবেসে সেভ ও হিস্ট্রি আপডেট করার ইন্টারসেপ্টর
+    const origWithdraw = window.withdraw;
+    window.withdraw = async function() {
+        const amtVal = Number(document.getElementById("amount")?.value || 0);
+        const mtdVal = document.getElementById("method")?.value || "bkash";
+        const numVal = (document.getElementById("accountNumber")?.value || "").trim();
+        const prevBal = Number(account?.balance_paisa || 0);
+
+        if (typeof origWithdraw === "function") {
+            await origWithdraw();
+        }
+
+        const newBal = Number(account?.balance_paisa || 0);
+        // ব্যাকএন্ড থেকে সফলভাবে টাকা কাটা হলে Supabase-এ রিকোয়েস্ট জমা হবে
+        if (amtVal >= 55 && numVal && newBal < prevBal) {
+            try {
+                await fetch(WD_URL, {
+                    method: "POST",
+                    headers: {
+                        "apikey": SB_KEY,
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal"
+                    },
+                    body: JSON.stringify({
+                        uid: getUid(),
+                        uname: getUname(),
+                        method: mtdVal,
+                        account_number: numVal,
+                        amount: amtVal,
+                        status: "Pending"
+                    })
+                });
+                loadMemberWithdrawHistory();
+            } catch (e) {}
+        }
+    };
+
+    // মেম্বারের লেনদেন হিস্ট্রি বক্সে Pending / Paid / Rejected দেখানো
+    async function loadMemberWithdrawHistory() {
+        const uid = getUid();
+        try {
+            const res = await fetch(WD_URL + "?uid=eq." + encodeURIComponent(uid) + "&select=*&order=id.desc", { headers: SB_HEADERS });
+            const list = await res.json();
+            const cards = document.querySelectorAll("#wallet .card, #wallet div");
+            let historyBox = null;
+            cards.forEach(el => {
+                if (el.innerText && el.innerText.includes("কোনো লেনদেন পাওয়া যায়নি")) {
+                    historyBox = el;
+                }
+            });
+            if (!historyBox || !Array.isArray(list) || list.length === 0) return;
+
+            historyBox.innerHTML = list.map(r => {
+                const st = r.status || "Pending";
+                const badgeColor = st === "Paid" ? "#059669" : (st === "Rejected" ? "#dc2626" : "#d97706");
+                return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left;">' +
+                    '<div>' +
+                        '<div style="font-size:13px;font-weight:800;color:#0f172a;">৳' + r.amount + ' (' + (r.method || '').toUpperCase() + ')</div>' +
+                        '<div style="font-size:11px;color:#475569;">নম্বর: <b>' + r.account_number + '</b></div>' +
+                    '</div>' +
+                    '<span style="background:' + badgeColor + ';color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;">' + st + '</span>' +
+                '</div>';
+            }).join('');
+        } catch (e) {}
+    }
+
+    // অ্যাডমিনের জন্য "Admin Withdraw" বাটন যোগ করা
+    function addAdminWithdrawBtn() {
+        let currentTgId = "";
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            currentTgId = String(window.Telegram.WebApp.initDataUnsafe.user.id);
+        } else if (typeof account !== "undefined" && account && account.telegram_id) {
+            currentTgId = String(account.telegram_id);
+        }
+        if (currentTgId !== PAY_CFG.adminId) return;
+        if (document.getElementById('lux-admin-wd-btn')) return;
+
+        document.body.insertAdjacentHTML('beforeend', '<button id="lux-admin-wd-btn" onclick="openAdminWithdrawModal()" style="position:fixed;bottom:122px;right:14px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:none;padding:9px 14px;border-radius:50px;font-size:12px;font-weight:900;z-index:99999;box-shadow:0 4px 15px rgba(236,72,153,0.5);cursor:pointer;">💸 Admin Withdraw</button>');
+    }
+
+    // অ্যাডমিন উইথড্র প্যানেল (Approve & Reject সহ)
+    window.openAdminWithdrawModal = async function() {
+        const old = document.getElementById('lux-admin-wd-modal');
+        if (old) old.remove();
+
+        showToastMsg('উইথড্র রিকোয়েস্ট লোড হচ্ছে...', true);
+        let reqs = [];
+        try {
+            const res = await fetch(WD_URL + '?select=*&order=id.desc', { headers: SB_HEADERS });
+            reqs = await res.json();
+        } catch (e) {
+            showToastMsg('লোড করতে ব্যর্থ হয়েছে!', false);
+            return;
+        }
+
+        const rows = (!reqs || reqs.length === 0)
+            ? '<div style="text-align:center;color:#9ca3af;padding:20px;">কোনো উইথড্র রিকোয়েস্ট নেই</div>'
+            : reqs.map(function(r) {
+                const st = r.status || 'Pending';
+                const badgeBg = st === 'Paid' ? '#059669' : (st === 'Rejected' ? '#dc2626' : '#d97706');
+                const actionBtns = (st === 'Pending')
+                    ? '<div style="display:flex;gap:8px;margin-top:8px;">' +
+                        '<button onclick="decideWithdrawReq(' + r.id + ', \'' + r.uid + '\', ' + r.amount + ', \'Paid\')" style="flex:1;background:#10b981;color:#fff;border:none;padding:7px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">✓ Approve (Paid)</button>' +
+                        '<button onclick="decideWithdrawReq(' + r.id + ', \'' + r.uid + '\', ' + r.amount + ', \'Rejected\')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:7px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">✕ Reject (Refund)</button>' +
+                      '</div>'
+                    : '';
+
+                return '<div style="background:#133124;border:1px solid #244b3b;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                        '<b style="font-size:14px;color:#fff;">' + (r.uname || 'Member') + ' (ID: ' + r.uid + ')</b>' +
+                        '<span style="font-size:11px;background:' + badgeBg + ';padding:2px 8px;border-radius:10px;font-weight:700;">' + st + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px;color:#d1d5db;">মাধ্যম: <b>' + (r.method || '').toUpperCase() + '</b> | নম্বর: <b>' + r.account_number + '</b></div>' +
+                    '<div style="font-size:13px;color:#fbbf24;font-weight:800;margin-top:2px;">পরিমাণ: ৳' + r.amount + '</div>' +
+                    actionBtns +
+                '</div>';
+            }).join('');
+
+        document.body.insertAdjacentHTML('beforeend', '<div id="lux-admin-wd-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;"><div style="background:#0d231a;border:1px solid #1e4635;width:100%;max-width:400px;max-height:80vh;overflow-y:auto;border-radius:20px;padding:18px;color:#fff;position:relative;font-family:sans-serif;"><button onclick="document.getElementById(\'lux-admin-wd-modal\').remove()" style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:1px solid #2b5945;background:#153628;color:#a7f3d0;cursor:pointer;">✕</button><div style="font-size:16px;font-weight:800;margin-bottom:12px;">💸 অ্যাডমিন উইথড্র রিকোয়েস্ট</div>' + rows + '</div></div>');
+    };
+
+    // Approve দিলে Paid হবে, আর Reject দিলে ইউজারের টাকা ব্যালেন্সে ফেরত যাবে
+    window.decideWithdrawReq = async function(reqId, targetUid, amountTk, newStatus) {
+        try {
+            const res = await fetch(WD_URL + '?id=eq.' + reqId, {
+                method: 'PATCH',
+                headers: SB_HEADERS,
+                body: JSON.stringify({ status: newStatus })
+            });
+            if (!res.ok) throw new Error('Update failed');
+
+            if (newStatus === 'Rejected') {
+                // রিজেক্ট করলে ৩০০ পয়সা করে ভেঙে ইউজারের মূল ব্যালেন্সে টাকা ফেরত পাঠানো
+                let remPaisa = Math.round(Number(amountTk) * 100);
+                if (typeof api === 'function') {
+                    while (remPaisa >= 300) { await api('spin_reward', { amount_paisa: 300 }); remPaisa -= 300; }
+                    while (remPaisa >= 200) { await api('spin_reward', { amount_paisa: 200 }); remPaisa -= 200; }
+                    while (remPaisa >= 100) { await api('spin_reward', { amount_paisa: 100 }); remPaisa -= 100; }
+                }
+                if (typeof refreshAccount === 'function') await refreshAccount();
+                showToastMsg('Rejected হয়েছে এবং ৳' + amountTk + ' ব্যালেন্সে ফেরত পাঠানো হয়েছে!', false);
+            } else {
+                showToastMsg('Approved (Paid) করা হয়েছে!', true);
+            }
+            openAdminWithdrawModal();
+            loadMemberWithdrawHistory();
+        } catch (e) {
+            showToastMsg('আপডেট করতে সমস্যা হয়েছে!', false);
+        }
+    };
+
+    setInterval(addAdminWithdrawBtn, 400);
+    setInterval(loadMemberWithdrawHistory, 3000);
+
     setInterval(addAdminFloatBtn, 400);
 })();
 </script>
