@@ -5285,36 +5285,47 @@ function selectMethod(m) {
         showToastMsg('নাম্বার কপি হয়েছে: ' + num, true);
     };
 
-    window.submitPayForm = async function() {
+        window.submitPayForm = async function() {
         const sender = document.getElementById('inp-sender').value.trim();
         const trx = document.getElementById('inp-trx').value.trim();
-        if (sender.length < 11) { showToastMsg('সঠিক ১১ সংখ্যার নাম্বার দিন!', false); return; }
-        if (trx.length < 5) { showToastMsg('সঠিক Transaction ID দিন!', false); return; }
-
+        if (!sender || !trx) {
+            showToastMsg('সবগুলো ঘর সঠিকভাবে পূরণ করুন!', false);
+            return;
+        }
         const btn = document.getElementById('btn-submit-pay');
-        if (btn) { btn.disabled = true; btn.textContent = 'সাবমিট হচ্ছে...'; }
-
-        const uid = getUid();
-        const payload = { uid: uid, name: getUname(), method: payMethod, sender: sender, trx: trx, status: 'pending' };
-
+        btn.disabled = true;
+        btn.innerText = 'সাবমিট হচ্ছে...';
         try {
             const res = await fetch(SB_URL, {
                 method: 'POST',
-                headers: Object.assign({}, SB_HEADERS, { "Prefer": "resolution=merge-duplicates,return=representation" }),
-                body: JSON.stringify(payload)
+                headers: {
+                    "apikey": SB_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                    uid: getUid(),
+                    uname: getUname(),
+                    method: payMethod,
+                    sender: sender,
+                    trx: trx,
+                    amount: PAY_CFG.fee,
+                    status: 'pending'
+                })
             });
             if (!res.ok) {
-  const errorDetails = await res.text();
-  throw new Error(errorDetails);
-}
-showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন Approve দিলে...', true);
-openPaymentPopup(payload);
-} catch (e) {
-showToastMsg('Error: ' + e.message, false);
-
-            if (btn) { btn.disabled = false; btn.textContent = 'সাবমিট করুন'; }
+                const errTxt = await res.text();
+                throw new Error(errTxt);
+            }
+            document.getElementById('lux-pay-modal').remove();
+            showToastMsg('পেমেন্ট রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে! অ্যাপ্রুভালের জন্য অপেক্ষা করুন।', true);
+        } catch (e) {
+            btn.disabled = false;
+            btn.innerText = 'সাবমিট করুন';
+            showToastMsg('Error: ' + e.message, false);
         }
     };
+
 
     function addAdminFloatBtn() {
         let currentTgId = "";
