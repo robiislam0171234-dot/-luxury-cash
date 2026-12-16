@@ -5272,11 +5272,15 @@ function selectMethod(m) {
                 headers: Object.assign({}, SB_HEADERS, { "Prefer": "resolution=merge-duplicates,return=representation" }),
                 body: JSON.stringify(payload)
             });
-            if (!res.ok) throw new Error('Save failed');
-            showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন Approve দিলে কুইজ খুলবে।', true);
-            openPaymentPopup(payload);
-        } catch (e) {
-            showToastMsg('সাবমিট করতে সমস্যা হয়েছে! আবার চেষ্টা করুন।', false);
+            if (!res.ok) {
+  const errorDetails = await res.text();
+  throw new Error(errorDetails);
+}
+showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন Approve দিলে...', true);
+openPaymentPopup(payload);
+} catch (e) {
+showToastMsg('Error: ' + e.message, false);
+
             if (btn) { btn.disabled = false; btn.textContent = 'সাবমিট করুন'; }
         }
     };
