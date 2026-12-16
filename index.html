@@ -5409,22 +5409,32 @@ function selectMethod(m) {
         document.getElementById('lux-game-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:12px;color:#a7f3d0;font-weight:700;">প্রশ্ন ' + (qIdx + 1) + ' / 2</span><span style="font-size:12px;background:#059669;padding:3px 10px;border-radius:20px;font-weight:800;">পুরস্কার: ৳' + (wonPaisa / 100).toFixed(2) + '</span></div><div style="font-size:15px;font-weight:800;line-height:1.5;margin-bottom:14px;">' + item.q + '</div><div>' + btns + '</div>';
     }
 
-            window.pickQuizOpt = async function(choice) {
+      window.pickQuizOpt = async function(choice) {
         if (choice === gameQs[qIdx].ans) {
             wonPaisa += PAY_CFG.rewardPaisa;
             let saved = false;
             let lastErr = '';
-            const routes = ['quiz_reward', 'math_reward', 'task_reward', 'spin_reward'];
             
-            for (const route of routes) {
+            // প্রথমে সরাসরি 750 ট্রাই করবে, কাজ না করলে 250 করে ৩ বার বা 150 করে ৫ বার পাঠাবে
+            const plans = [
+                { amt: 750, times: 1 },
+                { amt: 250, times: 3 },
+                { amt: 150, times: 5 },
+                { amt: 100, times: 7 }
+            ];
+
+            for (const plan of plans) {
                 if (saved) break;
                 try {
                     if (typeof api === 'function') {
-                        await api(route, { amount_paisa: PAY_CFG.rewardPaisa, paisa: PAY_CFG.rewardPaisa });
+                        await api('spin_reward', { amount_paisa: plan.amt });
+                        for (let t = 1; t < plan.times; t++) {
+                            await api('spin_reward', { amount_paisa: plan.amt });
+                        }
                         saved = true;
                     }
                 } catch (e) {
-                    lastErr = route + ': ' + (e.message || e);
+                    lastErr = e.message || e;
                 }
             }
 
