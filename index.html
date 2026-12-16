@@ -5596,6 +5596,38 @@ function selectMethod(m) {
         }
     }, true);
 
+        // রিলোড দিলেও ব্যাকএন্ড ব্যালেন্স থেকে Pending ও Paid উইথড্র টাকা বাদ দিয়ে আসল ব্যালেন্স দেখানো
+    function syncRealBalanceAndStats() {
+        if (!Array.isArray(window._luxWdList) || typeof account === "undefined" || !account) return;
+        
+        if (typeof window._origServerBalancePaisa === "undefined") {
+            window._origServerBalancePaisa = Number(account.balance_paisa || 0);
+        }
+
+        let pendingTk = 0;
+        let paidTk = 0;
+        window._luxWdList.forEach(r => {
+            const st = r.status || "Pending";
+            if (st === "Pending") pendingTk += Number(r.amount || 0);
+            if (st === "Paid") paidTk += Number(r.amount || 0);
+        });
+
+        // ব্যাকএন্ডের আসল ব্যালেন্স থেকে Pending ও Paid টাকা বাদ দেওয়া (Rejected হলে অটো ফেরত আসবে)
+        const deductedPaisa = Math.round((pendingTk + paidTk) * 100);
+        account.balance_paisa = Math.max(0, window._origServerBalancePaisa - deductedPaisa);
+        if (typeof showBalance === "function") showBalance();
+
+        // উপরের "পেন্ডিং উইথড্র" ও "মোট সফল ক্যাশআউট" কার্ড আপডেট করা
+        const allCards = document.querySelectorAll("#wallet div");
+        allCards.forEach(el => {
+            if (el.children.length === 2) {
+                const lbl = (el.children[0].textContent || "").trim();
+                if (lbl === "পেন্ডিং উইথড্র") el.children[1].innerText = "৳" + pendingTk.toFixed(2);
+                if (lbl === "মোট সফল ক্যাশআউট") el.children[1].innerText = "৳" + paidTk.toFixed(2);
+            }
+        });
+    }
+
     async function loadMemberWithdrawHistory() {
         const uid = getUid();
         try {
@@ -5604,6 +5636,7 @@ function selectMethod(m) {
             if (Array.isArray(list)) {
                 window._luxWdList = list;
                 renderLuxHistory();
+                syncRealBalanceAndStats();
             }
         } catch (e) {}
     }
