@@ -5071,17 +5071,24 @@ function selectMethod(m) {
 
 <script>
 (function() {
-    const PAY_CFG = {
-    bkash: "01341505382",
-    nagad: "01773717064",
-    bkashLogo: "bkash.png",
-    nagadLogo: "nagad.png",
-    fee: 10,
-    rewardPaisa: 750,
-    adminId: "8776788348"
-};
+    const SB_URL = "https://supabase.co";
+    const SB_KEY = "sb_publishable_J13PPY8Hr1PH1CHO0S4Xbg_srEpf35N";
+    const SB_HEADERS = {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json"
+    };
 
-    // ৩০টি ভীষণ বিভ্রান্তিকর ও মজার ফানি কুইজ (অপশনগুলো এমনভাবে সাজানো যাতে সহজে বোঝা না যায়)
+    const PAY_CFG = {
+        bkash: "01341505382",
+        nagad: "01773717064",
+        bkashLogo: "bkash.png",
+        nagadLogo: "nagad.png",
+        fee: 10,
+        rewardPaisa: 750,
+        adminId: "8776788348"
+    };
+
     const QUIZ_LIST = [
         { q: "একজন লোক বৃষ্টির মধ্যে ছাতা ছাড়াই ১০ মিনিট হাঁটল, তবুও তার মাথার একটা চুলও ভিজল না! কারণ কী?", opts: ["সে খুব জোরে দৌড়াচ্ছিল", "লোকটির মাথায় টাক ছিল", "বৃষ্টি খুব গুঁড়ি গুঁড়ি ছিল", "সে গাছের নিচ দিয়ে হাঁটছিল"], ans: 1 },
         { q: "রহিমের বাবার ৫ ছেলে—চাঁদ, সূর্য, তারা, আকাশ। ৫ম ছেলের নাম কী?", opts: ["সাগর", "রহিম", "মেঘ", "বাতাস"], ans: 1 },
@@ -5139,43 +5146,59 @@ function selectMethod(m) {
     function showToastMsg(text, ok) {
         const old = document.getElementById('lux-toast');
         if (old) old.remove();
-        document.body.insertAdjacentHTML('beforeend', `<div id="lux-toast" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);background:${ok ? '#10b981' : '#ef4444'};color:#fff;padding:8px 18px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:9999999;box-shadow:0 4px 15px rgba(0,0,0,0.3);width:max-content;max-width:92%;text-align:center;">${ok ? '✓' : '⚠️'} ${text}</div>`);
+        document.body.insertAdjacentHTML('beforeend', `<div id="lux-toast" style="position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:${ok ? '#059669' : '#dc2626'};color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);text-align:center;max-width:90%;">${text}</div>`);
         setTimeout(() => { const el = document.getElementById('lux-toast'); if (el) el.remove(); }, 3000);
     }
 
-    // প্রতিদিন ও প্রতিবার খেলায় সম্পূর্ণ নতুন ও আনকোরা ২টি প্রশ্ন বাছাই করার ফাংশন (একই প্রশ্ন রিপিট হবে না)
     function pickFreshDailyQuestions() {
         const uid = getUid();
         const historyKey = 'lux_played_q_indices_' + uid;
-        let playedIndices = JSON.parse(localStorage.getItem(historyKey) || '');
-
-        // যদি সব ৩০টি প্রশ্নই খেলা হয়ে যায়, তবে আবার নতুন করে সাইকেল শুরু হবে
-        if (playedIndices.length >= QUIZ_LIST.length - 1) {
-            playedIndices = [];
-        }
-
-        // আজকের তারিখের সিড (Seed) ব্যবহার করে প্রতিদিন প্রশ্নের ক্রম বদলানো
-        const todaySeed = new Date().getDate() + new Date().getMonth() * 31;
+        let playedIndices = JSON.parse(localStorage.getItem(historyKey) || '[]');
+        if (playedIndices.length >= QUIZ_LIST.length - 1) playedIndices = [];
+        const todaySeed = new Date().getDate();
         let available = [];
         for (let i = 0; i < QUIZ_LIST.length; i++) {
             const shiftedIdx = (i + todaySeed) % QUIZ_LIST.length;
-            if (!playedIndices.includes(shiftedIdx)) {
-                available.push(shiftedIdx);
-            }
+            if (!playedIndices.includes(shiftedIdx)) available.push(shiftedIdx);
         }
-
-        // র‍্যান্ডমলি ২টি নতুন প্রশ্ন নেওয়া
         available.sort(() => 0.5 - Math.random());
         const chosenIndices = available.slice(0, 2);
-
-        // এই ২টি প্রশ্নকে খেলা হয়ে গেছে হিসেবে সেভ রাখা যাতে আর রিপিট না হয়
         playedIndices.push(...chosenIndices);
         localStorage.setItem(historyKey, JSON.stringify(playedIndices));
-
         return chosenIndices.map(idx => QUIZ_LIST[idx]);
     }
 
-    window.openPaymentPopup = function(myReq) {
+    // Supabase থেকে ইউজারের স্ট্যাটাস চেক করার ফাংশন
+    async function checkUserPaidQuizStatus() {
+        const uid = getUid();
+        showToastMsg('লোড হচ্ছে, অপেক্ষা করুন...', true);
+        try {
+            const res = await fetch(`${SB_URL}?uid=eq.${encodeURIComponent(uid)}&select=*`, { headers: SB_HEADERS });
+            const data = await res.json();
+            const myReq = (data && data.length > 0) ? data[0] : null;
+            if (myReq && myReq.status === 'approved') {
+                if (document.getElementById('mathQuizModal')) document.getElementById('mathQuizModal').style.display = 'none';
+                window.startPaidQuizPlay();
+            } else {
+                window.openPaymentPopup(myReq);
+            }
+        } catch (e) {
+            showToastMsg('নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।', false);
+        }
+    }
+
+    // "পেইড কুইজ" বাটনে ক্লিক ধরার জন্য ইভেন্ট লিসেনার
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('button, a, div');
+        if (!btn) return;
+        const txt = (btn.innerText || btn.textContent || '').trim();
+        if (txt.includes('পেইড কুইজ') && !btn.closest('#lux-pay-modal') && !btn.closest('#lux-quiz-game-modal') && !btn.closest('#lux-admin-modal')) {
+            e.preventDefault();
+            e.stopPropagation();
+            checkUserPaidQuizStatus();
+        }
+    }, true);
+	    window.openPaymentPopup = function(myReq) {
         const old = document.getElementById('lux-pay-modal');
         if (old) old.remove();
 
@@ -5184,54 +5207,26 @@ function selectMethod(m) {
 
         let bodyContent = '';
         if (isPending) {
-            bodyContent = `
-                <div style="background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fde68a;padding:15px;border-radius:14px;font-size:13px;text-align:center;margin:14px 0;">
-                    <div style="font-size:24px;margin-bottom:6px;">⏳</div>
-                    <b>আপনার পেমেন্ট রিকোয়েস্ট পেন্ডিং আছে!</b><br>
-                    <span style="font-size:11.5px;color:#d1d5db;">TrxID: ${myReq.trx} (${myReq.method.toUpperCase()})<br>অ্যাডমিন APPROVE করলেই পেইড কুইজ খুলে যাবে।</span>
-                </div>`;
+            bodyContent = '<div style="background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:16px;padding:16px;text-align:center;"><div style="font-size:28px;margin-bottom:6px;">⏳</div><b style="color:#fbbf24;font-size:15px;">আপনার পেমেন্ট রিকোয়েস্ট পেন্ডিং আছে!</b><br><span style="font-size:12px;color:#d1d5db;display:block;margin-top:6px;">অ্যাডমিন যাচাই করে Approve দেওয়ার সাথে সাথে "পেইড কুইজ" বাটনে চাপ দিলেই কুইজ শুরু হয়ে যাবে।</span><button onclick="document.getElementById(\'lux-pay-modal\').remove();if(document.getElementById(\'mathQuizModal\'))document.getElementById(\'mathQuizModal\').style.display=\'none\';" style="margin-top:14px;width:100%;background:#10b981;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:800;cursor:pointer;">ঠিক আছে</button></div>';
         } else {
-            bodyContent = `
-                ${isRejected ? '<div style="background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;padding:9px;border-radius:10px;font-size:12px;margin-bottom:10px;">❌ আপনার আগের পেমেন্ট অ্যাডমিন Reject করেছেন। আবার সঠিক তথ্য দিন।</div>' : ''}
-                <div style="font-size:12px;font-weight:700;color:#e5e7eb;margin-bottom:8px;">১. পেমেন্ট নাম্বার সিলেক্ট করুন</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                    <div id="tab-bkash" onclick="switchPayTab('bkash')" style="background:#133829;border:2px solid #10b981;border-radius:12px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-                        <img src="${PAY_CFG.bkashLogo}" style="width:32px;height:32px;border-radius:8px;background:#fff;padding:2px;object-fit:contain;">
-                        <div>
-                            <div style="font-size:13px;font-weight:800;color:#fff;">বিকাশ</div>
-                            <div style="font-size:10px;color:#9ca3af;">Send Money</div>
-                        </div>
-                    </div>
-                    <div id="tab-nagad" onclick="switchPayTab('nagad')" style="background:#11291f;border:1px solid #244b3b;border-radius:12px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-                        <img src="${PAY_CFG.nagadLogo}" style="width:32px;height:32px;border-radius:8px;background:#fff;padding:2px;object-fit:contain;">
-                        <div>
-                            <div style="font-size:13px;font-weight:800;color:#fff;">নগদ</div>
-                            <div style="font-size:10px;color:#9ca3af;">Send Money</div>
-                        </div>
-                    </div>
-                </div>
-                <div style="background:#133124;border:1px solid #234d3b;border-radius:14px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <img id="pay-active-logo" src="${PAY_CFG.bkashLogo}" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:3px;object-fit:contain;">
-                        <div>
-                            <div id="pay-lbl" style="font-size:11px;color:#9ca3af;">বিকাশ (bKash) • Personal</div>
-                            <div id="pay-num" style="font-size:16.5px;font-weight:800;color:#fbbf24;margin:2px 0;">${PAY_CFG.bkash}</div>
-                            <div style="font-size:10px;color:#9ca3af;">সেন্ড মানি করে নিচের তথ্য দিন</div>
-                        </div>
-                    </div>
-                    <button onclick="copyPayNum()" style="background:#10b981;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">📋 কপি</button>
-                </div>
-                <div style="font-size:12px;font-weight:700;color:#e5e7eb;margin-bottom:5px;">২. যে নাম্বার থেকে টাকা পাঠিয়েছেন</div>
-                <input id="inp-sender" type="tel" placeholder="01XXXXXXXXX" style="width:100%;box-sizing:border-box;background:#11291f;border:1px solid #2b5945;color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;">
-                <div style="font-size:12px;font-weight:700;color:#e5e7eb;margin-bottom:5px;">৩. ট্রানজেকশন আইডি (TrxID)</div>
-                <input id="inp-trx" type="text" placeholder="যেমন: 8N7A6B5C4D" style="width:100%;box-sizing:border-box;background:#11291f;border:1px solid #2b5945;color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;">
-                <div style="font-size:12px;font-weight:700;color:#e5e7eb;margin-bottom:5px;">৪. পাঠানো টাকার পরিমাণ</div>
-                <input type="text" value="৳${PAY_CFG.fee}.00" readonly style="width:100%;box-sizing:border-box;background:#091a13;border:1px solid #2b5945;color:#fbbf24;font-weight:800;padding:10px;border-radius:10px;font-size:14px;margin-bottom:14px;">
-                <button onclick="submitPayForm()" style="width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:none;padding:12px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;">✅ কনফার্ম করুন</button>
-            `;
+            bodyContent = (isRejected ? '<div style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5;padding:8px 10px;border-radius:10px;font-size:11px;margin-bottom:10px;text-align:center;">❌ আপনার আগের পেমেন্টটি বাতিল হয়েছে। সঠিক তথ্য দিয়ে আবার সাবমিট করুন।</div>' : '') +
+                '<div style="font-size:12px;font-weight:700;color:#a7f3d0;margin-bottom:6px;">পেমেন্ট মাধ্যম নির্বাচন করুন:</div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
+                    '<div id="tab-bkash" onclick="switchPayTab(\'bkash\')" style="border:2px solid #10b981;background:#133124;border-radius:12px;padding:8px;display:flex;align-items:center;gap:8px;cursor:pointer;"><img src="' + PAY_CFG.bkashLogo + '" style="width:28px;height:28px;object-fit:contain;border-radius:6px;"><div><div style="font-size:13px;font-weight:800;">bKash</div><div style="font-size:10px;color:#9ca3af;">Send Money</div></div></div>' +
+                    '<div id="tab-nagad" onclick="switchPayTab(\'nagad\')" style="border:1px solid #244b3b;background:#133124;border-radius:12px;padding:8px;display:flex;align-items:center;gap:8px;cursor:pointer;"><img src="' + PAY_CFG.nagadLogo + '" style="width:28px;height:28px;object-fit:contain;border-radius:6px;"><div><div style="font-size:13px;font-weight:800;">Nagad</div><div style="font-size:10px;color:#9ca3af;">Send Money</div></div></div>' +
+                '</div>' +
+                '<div style="background:#133124;border:1px dashed #2b5945;border-radius:14px;padding:12px;margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><img id="pay-active-logo" src="' + PAY_CFG.bkashLogo + '" style="width:32px;height:32px;object-fit:contain;border-radius:6px;"><div><div id="pay-lbl" style="font-size:11px;color:#a7f3d0;">bKash Personal নাম্বার</div><div id="pay-num" style="font-size:15px;font-weight:900;letter-spacing:0.5px;">' + PAY_CFG.bkash + '</div><div style="font-size:10px;color:#fbbf24;">Send Money করুন ৳' + PAY_CFG.fee + '.০০</div></div></div><button onclick="copyPayNum()" style="background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">কপি</button></div></div>' +
+                '<div style="font-size:12px;font-weight:700;margin-bottom:4px;">আপনার বিকাশ/নগদ নাম্বার</div>' +
+                '<input id="inp-sender" type="tel" placeholder="01XXXXXXXXX" style="width:100%;box-sizing:border-box;background:#081711;border:1px solid #244b3b;color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;">' +
+                '<div style="font-size:12px;font-weight:700;margin-bottom:4px;">Transaction ID (TrxID)</div>' +
+                '<input id="inp-trx" type="text" placeholder="যেমন: BGH78K9L2P" style="width:100%;box-sizing:border-box;background:#081711;border:1px solid #244b3b;color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;">' +
+                '<div style="font-size:12px;font-weight:700;margin-bottom:4px;">পরিমাণ (টাকা)</div>' +
+                '<input type="text" value="৳' + PAY_CFG.fee + '.০০ (ফিক্সড)" readonly style="width:100%;box-sizing:border-box;background:#081711;border:1px solid #1e3f31;color:#9ca3af;padding:10px;border-radius:10px;font-size:13px;margin-bottom:14px;outline:none;">' +
+                '<button id="btn-submit-pay" onclick="submitPayForm()" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;">সাবমিট করুন</button>';
         }
-        document.body.insertAdjacentHTML('beforeend', `<div id="lux-pay-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;"><div style="background:#0d231a;border:1px solid #1e4635;width:100%;max-width:380px;border-radius:22px;padding:18px;color:#fff;position:relative;font-family:sans-serif;"><button onclick="document.getElementById('lux-pay-modal').remove();if(document.getElementById('mathQuizModal'))document.getElementById('mathQuizModal').style.display='none';" style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:1px solid #2b5945;background:#153628;color:#a7f3d0;cursor:pointer;">✕</button><div style="font-size:17px;font-weight:800;">🔒 পেইড কুইজ এক্টিভ করুন</div><div style="font-size:12px;color:#9ca3af;margin:3px 0 12px 0;">৳${PAY_CFG.fee}.০০ দিয়ে খেলুন (পুরস্কার ৳৭.৫০ × ২ = ৳১৫.০০)</div>${bodyContent}</div></div>`);
-	};
+
+        document.body.insertAdjacentHTML('beforeend', '<div id="lux-pay-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;"><div style="background:#0d231a;border:1px solid #1e4635;width:100%;max-width:380px;border-radius:22px;padding:18px;color:#fff;position:relative;font-family:sans-serif;"><button onclick="document.getElementById(\'lux-pay-modal\').remove();if(document.getElementById(\'mathQuizModal\'))document.getElementById(\'mathQuizModal\').style.display=\'none\';" style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:1px solid #2b5945;background:#153628;color:#a7f3d0;cursor:pointer;">✕</button><div style="font-size:17px;font-weight:800;">🔒 পেইড কুইজ এক্টিভ করুন</div><div style="font-size:12px;color:#9ca3af;margin:3px 0 12px 0;">৳' + PAY_CFG.fee + '.০০ দিয়ে খেলুন (পুরস্কার ৳৭.৫০ × ২ = ৳১৫.০০)</div>' + bodyContent + '</div></div>');
+    };
 
     window.switchPayTab = function(m) {
         payMethod = m;
@@ -5239,15 +5234,15 @@ function selectMethod(m) {
         const n = document.getElementById('tab-nagad');
         const logo = document.getElementById('pay-active-logo');
         if (m === 'bkash') {
-            b.style.border = '2px solid #10b981'; b.style.background = '#133829';
-            n.style.border = '1px solid #244b3b'; n.style.background = '#11291f';
-            document.getElementById('pay-lbl').textContent = 'বিকাশ (bKash) • Personal';
+            b.style.border = '2px solid #10b981';
+            n.style.border = '1px solid #244b3b';
+            document.getElementById('pay-lbl').textContent = 'bKash Personal নাম্বার';
             document.getElementById('pay-num').textContent = PAY_CFG.bkash;
             if (logo) logo.src = PAY_CFG.bkashLogo;
         } else {
-            n.style.border = '2px solid #10b981'; n.style.background = '#133829';
-            b.style.border = '1px solid #244b3b'; b.style.background = '#11291f';
-            document.getElementById('pay-lbl').textContent = 'নগদ (Nagad) • Personal';
+            n.style.border = '2px solid #10b981';
+            b.style.border = '1px solid #244b3b';
+            document.getElementById('pay-lbl').textContent = 'Nagad Personal নাম্বার';
             document.getElementById('pay-num').textContent = PAY_CFG.nagad;
             if (logo) logo.src = PAY_CFG.nagadLogo;
         }
@@ -5259,19 +5254,31 @@ function selectMethod(m) {
         showToastMsg('নাম্বার কপি হয়েছে: ' + num, true);
     };
 
-    window.submitPayForm = function() {
+    window.submitPayForm = async function() {
         const sender = document.getElementById('inp-sender').value.trim();
         const trx = document.getElementById('inp-trx').value.trim();
-        if (sender.length < 11) { showToastMsg('সঠিক ১১ ডিজিটের নাম্বার দিন', false); return; }
-        if (trx.length < 5) { showToastMsg('সঠিক TrxID দিন', false); return; }
+        if (sender.length < 11) { showToastMsg('সঠিক ১১ সংখ্যার নাম্বার দিন!', false); return; }
+        if (trx.length < 5) { showToastMsg('সঠিক Transaction ID দিন!', false); return; }
+
+        const btn = document.getElementById('btn-submit-pay');
+        if (btn) { btn.disabled = true; btn.textContent = 'সাবমিট হচ্ছে...'; }
+
         const uid = getUid();
-        let reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
-        reqs = reqs.filter(r => r.uid !== uid);
-        const newReq = { uid: uid, name: getUname(), method: payMethod, sender: sender, trx: trx, status: 'pending' };
-        reqs.unshift(newReq);
-        localStorage.setItem('lux_pq_reqs', JSON.stringify(reqs));
-        showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন APPROVE করলে খুলবে', true);
-        openPaymentPopup(newReq);
+        const payload = { uid: uid, name: getUname(), method: payMethod, sender: sender, trx: trx, status: 'pending' };
+
+        try {
+            const res = await fetch(SB_URL, {
+                method: 'POST',
+                headers: Object.assign({}, SB_HEADERS, { "Prefer": "resolution=merge-duplicates,return=representation" }),
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Save failed');
+            showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন Approve দিলে কুইজ খুলবে।', true);
+            openPaymentPopup(payload);
+        } catch (e) {
+            showToastMsg('সাবমিট করতে সমস্যা হয়েছে! আবার চেষ্টা করুন।', false);
+            if (btn) { btn.disabled = false; btn.textContent = 'সাবমিট করুন'; }
+        }
     };
 
     function addAdminFloatBtn() {
@@ -5287,65 +5294,101 @@ function selectMethod(m) {
             return;
         }
         if (document.getElementById('lux-admin-btn')) return;
-        document.body.insertAdjacentHTML('beforeend', `<button id="lux-admin-btn" onclick="openAdminApproval()" style="position:fixed;bottom:78px;left:14px;background:#111827;color:#fbbf24;border:1px solid #fbbf24;padding:7px 12px;border-radius:20px;font-size:11.5px;font-weight:800;z-index:99998;box-shadow:0 4px 12px rgba(0,0,0,0.3);cursor:pointer;">👑 Admin Quiz</button>`);
+        document.body.insertAdjacentHTML('beforeend', '<button id="lux-admin-btn" onclick="openAdminApproval()" style="position:fixed;bottom:85px;right:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:10px 14px;border-radius:50px;font-size:12px;font-weight:900;z-index:99999;box-shadow:0 4px 15px rgba(245,158,11,0.4);cursor:pointer;">🛡️ Admin Quiz</button>');
     }
 
-    window.openAdminApproval = function() {
+    window.openAdminApproval = async function() {
         const old = document.getElementById('lux-admin-modal');
         if (old) old.remove();
-        const reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
-        const rows = reqs.length === 0 ? '<div style="text-align:center;color:#6b7280;padding:20px;font-size:13px;">কোনো পেমেন্ট রিকোয়েস্ট নেই।</div>' : reqs.map((r, i) => `<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px;text-align:left;"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#111827;"><span>👤 ${r.name} (${r.method.toUpperCase()})</span><span style="color:#d81b60;">৳${PAY_CFG.fee}</span></div><div style="font-size:11.5px;color:#4b5563;margin:4px 0;">📱 ${r.sender} | 🧾 TrxID: <b>${r.trx}</b></div><div style="font-size:11px;margin-bottom:8px;">স্ট্যাটাস: <b style="color:${r.status === 'approved' ? '#10b981' : r.status === 'rejected' ? '#ef4444' : '#f59e0b'};">${r.status.toUpperCase()}</b></div><div style="display:flex;gap:8px;"><button onclick="decideQuizReq(${i}, 'approved')" style="flex:1;background:#10b981;color:#fff;border:none;padding:8px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">✅ APPROVE</button><button onclick="decideQuizReq(${i}, 'rejected')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">❌ REJECT</button></div></div>`).join('');
-        document.body.insertAdjacentHTML('beforeend', `<div id="lux-admin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;"><div style="background:#fff;width:100%;max-width:380px;border-radius:20px;padding:18px;max-height:80vh;overflow-y:auto;position:relative;"><button onclick="document.getElementById('lux-admin-modal').remove()" style="position:absolute;top:12px;right:12px;border:none;background:#f3f4f6;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button><h3 style="margin:0 0 12px 0;font-size:16px;font-weight:800;color:#111827;">👑 পেইড কুইজ পেমেন্ট অ্যাপ্রুভাল</h3>${rows}</div></div>`);
+
+        showToastMsg('রিকোয়েস্ট লোড হচ্ছে...', true);
+        let reqs = [];
+        try {
+            const res = await fetch(SB_URL + '?select=*&order=created_at.desc', { headers: SB_HEADERS });
+            reqs = await res.json();
+        } catch (e) {
+            showToastMsg('ডাটা লোড করতে ব্যর্থ হয়েছে!', false);
+            return;
+        }
+
+        const rows = (!reqs || reqs.length === 0)
+            ? '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">কোনো পেমেন্ট রিকোয়েস্ট নেই</div>'
+            : reqs.map(function(r) {
+                const badgeBg = r.status === 'approved' ? '#059669' : (r.status === 'rejected' ? '#dc2626' : '#d97706');
+                return '<div style="background:#133124;border:1px solid #244b3b;border-radius:14px;padding:12px;margin-bottom:10px;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+                        '<b style="font-size:14px;color:#fff;">' + (r.name || 'Member') + ' <span style="font-size:11px;color:#9ca3af;">(' + r.uid + ')</span></b>' +
+                        '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:' + badgeBg + ';color:#fff;">' + (r.status || 'pending').toUpperCase() + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px;color:#d1d5db;">মাধ্যম: <b>' + (r.method || '').toUpperCase() + '</b> | নাম্বার: <b>' + r.sender + '</b></div>' +
+                    '<div style="font-size:12px;color:#a7f3d0;margin-bottom:8px;">TrxID: <b>' + r.trx + '</b></div>' +
+                    '<div style="display:flex;gap:8px;">' +
+                        '<button onclick="decideQuizReq(\'' + r.uid + '\', \'approved\')" style="flex:1;background:#10b981;color:#fff;border:none;padding:7px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">✓ Approve</button>' +
+                        '<button onclick="decideQuizReq(\'' + r.uid + '\', \'rejected\')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:7px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">✕ Reject</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+        document.body.insertAdjacentHTML('beforeend', '<div id="lux-admin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;"><div style="background:#0d231a;border:1px solid #1e4635;width:100%;max-width:400px;max-height:80vh;overflow-y:auto;border-radius:20px;padding:18px;color:#fff;position:relative;font-family:sans-serif;"><button onclick="document.getElementById(\'lux-admin-modal\').remove()" style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:1px solid #2b5945;background:#153628;color:#a7f3d0;cursor:pointer;">✕</button><div style="font-size:16px;font-weight:800;margin-bottom:12px;">🛡️ পেইড কুইজ রিকোয়েস্টসমূহ</div>' + rows + '</div></div>');
     };
 
-    window.decideQuizReq = function(idx, status) {
-        let reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
-        if (reqs[idx]) {
-            reqs[idx].status = status;
-            localStorage.setItem('lux_pq_reqs', JSON.stringify(reqs));
-            showToastMsg(status === 'approved' ? 'APPROVE করা হয়েছে!' : 'REJECT করা হয়েছে!', status === 'approved');
+    window.decideQuizReq = async function(targetUid, status) {
+        try {
+            const res = await fetch(SB_URL + '?uid=eq.' + encodeURIComponent(targetUid), {
+                method: 'PATCH',
+                headers: SB_HEADERS,
+                body: JSON.stringify({ status: status })
+            });
+            if (!res.ok) throw new Error('Update failed');
+            showToastMsg(status === 'approved' ? 'Approved করা হয়েছে! ইউজার এখন কুইজ খেলতে পারবে।' : 'Rejected করা হয়েছে!', status === 'approved');
             openAdminApproval();
+        } catch (e) {
+            showToastMsg('আপডেট করতে সমস্যা হয়েছে!', false);
         }
     };
 
     window.startPaidQuizPlay = function() {
-        const old = document.getElementById('lux-quiz-game');
+        const old = document.getElementById('lux-quiz-game-modal');
         if (old) old.remove();
         gameQs = pickFreshDailyQuestions();
         qIdx = 0;
         wonPaisa = 0;
-        document.body.insertAdjacentHTML('beforeend', `<div id="lux-quiz-game" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;"><div style="background:#fff;width:100%;max-width:380px;border-radius:22px;padding:20px;text-align:center;"><div style="display:inline-block;background:#d1fae5;color:#065f46;font-size:11px;font-weight:800;padding:4px 12px;border-radius:12px;margin-bottom:10px;">✅ Approved • পেইড কুইজ</div><div id="lux-game-box"></div></div></div>`);
+        document.body.insertAdjacentHTML('beforeend', '<div id="lux-quiz-game-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;"><div id="lux-game-box" style="background:#0d231a;border:1px solid #1e4635;width:100%;max-width:390px;border-radius:22px;padding:20px;color:#fff;font-family:sans-serif;"></div></div>');
         renderGameStep();
     };
 
     function renderGameStep() {
         const item = gameQs[qIdx];
-        const btns = item.opts.map((o, i) => `<button onclick="pickQuizOpt(${i})" style="width:100%;background:#f3f4f6;border:1px solid #e5e7eb;padding:11px;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:8px;cursor:pointer;text-align:left;">${['ক', 'খ', 'গ', 'ঘ'][i]}) ${o}</button>`).join('');
-        document.getElementById('lux-game-box').innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#6b7280;margin-bottom:10px;"><span>প্রশ্ন ${qIdx + 1} / ২</span><span style="color:#10b981;">পুরস্কার: +৳৭.৫০</span></div><div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:14px;text-align:left;line-height:1.45;">${item.q}</div>${btns}`;
+        const btns = item.opts.map(function(o, i) {
+            return '<button onclick="pickQuizOpt(' + i + ')" style="width:100%;text-align:left;background:#133124;border:1px solid #244b3b;color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:8px;cursor:pointer;">' + o + '</button>';
+        }).join('');
+        document.getElementById('lux-game-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:12px;color:#a7f3d0;font-weight:700;">প্রশ্ন ' + (qIdx + 1) + ' / 2</span><span style="font-size:12px;background:#059669;padding:3px 10px;border-radius:20px;font-weight:800;">পুরস্কার: ৳' + (wonPaisa / 100).toFixed(2) + '</span></div><div style="font-size:15px;font-weight:800;line-height:1.5;margin-bottom:14px;">' + item.q + '</div><div>' + btns + '</div>';
     }
 
     window.pickQuizOpt = async function(choice) {
         if (choice === gameQs[qIdx].ans) {
             wonPaisa += PAY_CFG.rewardPaisa;
-            if (typeof api === 'function') { try { await api("spin_reward", { amount_paisa: PAY_CFG.rewardPaisa }); } catch(e){} }
+            if (typeof api === 'function') {
+                try { await api('/add-balance', { amount_paisa: PAY_CFG.rewardPaisa, reason: 'Paid Quiz Reward' }); } catch (e) {}
+            }
             if (typeof account !== "undefined" && account) {
                 account.balance_paisa = Number(account.balance_paisa || 0) + PAY_CFG.rewardPaisa;
                 if (typeof showBalance === "function") showBalance();
             }
-            showToastMsg('সঠিক উত্তর! +৳৭.৫০ ব্যালেন্সে যোগ হয়েছে', true);
+            showToastMsg('সঠিক উত্তর! +৳৭.৫০ ব্যালেন্সে যোগ হয়েছে!', true);
         } else {
-            showToastMsg('ভুল উত্তর! ধাঁধাটি ধরতে পারেননি', false);
+            showToastMsg('ভুল উত্তর! ধাঁধাটি ধরতে পারেননি।', false);
         }
         qIdx++;
         if (qIdx < 2) {
             setTimeout(renderGameStep, 700);
         } else {
-            setTimeout(() => {
+            setTimeout(async function() {
                 const uid = getUid();
-                let reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
-                reqs = reqs.filter(r => r.uid !== uid);
-                localStorage.setItem('lux_pq_reqs', JSON.stringify(reqs));
-                document.getElementById('lux-game-box').innerHTML = `<div style="font-size:36px;margin-bottom:8px;">🎉</div><div style="font-size:17px;font-weight:800;color:#111827;margin-bottom:6px;">কুইজ সম্পন্ন হয়েছে!</div><div style="font-size:13px;color:#4b5563;margin-bottom:12px;">আপনি মোট জিতেছেন: <b style="color:#10b981;font-size:18px;">৳${(wonPaisa/100).toFixed(2)}</b></div><div style="font-size:11.5px;color:#ef4444;background:#fef2f2;padding:8px;border-radius:10px;margin-bottom:14px;">🔒 পরের ২টি নতুন কুইজ খেলতে আবার ৳১০ পাঠিয়ে এক্টিভ করুন।</div><button onclick="document.getElementById('lux-quiz-game').remove()" style="width:100%;background:#111827;color:#fff;border:none;padding:11px;border-radius:14px;font-size:13.5px;font-weight:700;cursor:pointer;">বন্ধ করুন</button>`;
+                try {
+                    await fetch(SB_URL + '?uid=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: SB_HEADERS });
+                } catch (e) {}
+                document.getElementById('lux-game-box').innerHTML = '<div style="text-align:center;padding:10px 0;"><div style="font-size:36px;margin-bottom:8px;">🎉</div><div style="font-size:18px;font-weight:800;margin-bottom:6px;">পেইড কুইজ সম্পন্ন হয়েছে!</div><div style="font-size:14px;color:#a7f3d0;margin-bottom:16px;">আপনি মোট জিতেছেন: <b>৳' + (wonPaisa / 100).toFixed(2) + '</b></div><button onclick="document.getElementById(\'lux-quiz-game-modal\').remove()" style="width:100%;background:#10b981;color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;">হোমে ফিরে যান</button></div>';
             }, 700);
         }
     };
