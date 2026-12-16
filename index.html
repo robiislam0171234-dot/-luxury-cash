@@ -5013,68 +5013,62 @@ function selectMethod(m) {
 })();
 </script>
 
-<!-- স্পেশাল মিশন অফার কার্ড বা "দেখুন" বাটনে চাপ দিলে রেফার পেজে নিয়ে যাওয়ার নিখুঁত কোড -->
+<!-- শুধুমাত্র "দেখুন" বাটনে রেফার পেজ এবং "পেইড কুইজ" বাটনে পেমেন্ট ফর্ম খোলার নিখুঁত কোড -->
 <script>
 (function() {
-    function openReferPageDirectly() {
-        // পদ্ধতি ১: যদি অ্যাপে সরাসরি কোনো পেজ চেঞ্জ ফাংশন (যেমন switchTab, showPage, openTab) থাকে
-        if (typeof switchTab === 'function') { switchTab('refer'); return; }
-        if (typeof showPage === 'function') { showPage('refer'); return; }
-        if (typeof openTab === 'function') { openTab('refer'); return; }
+    function fixButtonsProperly() {
+        const allEls = Array.from(document.querySelectorAll('button, span, div, p'));
 
-        // পদ্ধতি ২: নিচের মেনুবারের ২য় বাটন ("রেফার") খুঁজে বের করে সরাসরি ক্লিক করানো
-        const allNavTexts = Array.from(document.querySelectorAll('span, div, p, a, button'));
-        const referTextEl = allNavTexts.find(el => el.textContent.trim() === 'রেফার' && el.getBoundingClientRect().top > window.innerHeight * 0.7);
-        
-        if (referTextEl) {
-            const targetBtn = referTextEl.closest('button, a, [onclick], div[class*="nav"], div[class*="tab"], div[class*="item"]') || referTextEl.parentElement || referTextEl;
-            
-            // সব রকম ক্লিক ইভেন্ট পাঠানো (যাতে মোবাইল টাচ ও মাউস ক্লিক উভয়ই কাজ করে)
-            targetBtn.click();
-            targetBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+        // ১. শুধুমাত্র স্পেশাল অফার কার্ডের ভেতরের "দেখুন" বাটনে রেফার পেজ সেট করা
+        const dekhunBtn = allEls.find(el => el.textContent.trim() === 'দেখুন');
+        if (dekhunBtn && !dekhunBtn.dataset.safeReferBtn) {
+            dekhunBtn.dataset.safeReferBtn = 'true';
+            dekhunBtn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const navTexts = Array.from(document.querySelectorAll('span, div, p, button'));
+                const referNav = navTexts.find(el => el.textContent.trim() === 'রেফার' && el.getBoundingClientRect().top > window.innerHeight * 0.75);
+                if (referNav) {
+                    const tabBtn = referNav.closest('button, a, div') || referNav;
+                    tabBtn.click();
+                }
+            };
         }
-    }
 
-    function attachSpecialOfferClick() {
-        const allElements = Array.from(document.querySelectorAll('div, p, span, h1, h2, h3, h4, button'));
-        
-        // "আপনার জন্য স্পেশাল মিশন অফার" লেখাটি খুঁজে বের করা
-        const offerTitle = allElements.find(el => el.textContent.includes('আপনার জন্য স্পেশাল মিশন অফার'));
-        
-        if (offerTitle) {
-            // পুরো গোলাপি কার্ড কন্টেইনার খুঁজে বের করা
-            let offerCard = offerTitle.parentElement;
-            while (offerCard && offerCard.parentElement && offerCard.offsetWidth < window.innerWidth * 0.8) {
-                offerCard = offerCard.parentElement;
-            }
+        // ২. "পেইড কুইজ" বাটনকে ক্লোন করে আগের সব ভুল ক্লিক ইভেন্ট মুছে ফেলা
+        const pqLabel = allEls.find(el => el.textContent.trim() === 'পেইড কুইজ' || el.textContent.trim() === 'ম্যাথা কুইজ');
+        if (pqLabel) {
+            pqLabel.textContent = 'পেইড কুইজ';
+            const pqBtn = pqLabel.closest('button') || pqLabel.parentElement;
+            
+            if (pqBtn && !pqBtn.dataset.pqCleanHooked) {
+                // পুরনো সব ইভেন্ট লিসেনার মুছতে বাটনটি ক্লোন করে রিপ্লেস করা
+                const cleanBtn = pqBtn.cloneNode(true);
+                cleanBtn.dataset.pqCleanHooked = 'true';
+                pqBtn.parentNode.replaceChild(cleanBtn, pqBtn);
 
-            if (offerCard && !offerCard.dataset.vexoReferReady) {
-                offerCard.dataset.vexoReferReady = 'true';
-                offerCard.style.cursor = 'pointer';
-
-                // পুরো কার্ডে ক্লিক করলে রেফার পেজে যাবে
-                offerCard.addEventListener('click', function(e) {
+                cleanBtn.addEventListener('click', function(e) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
-                    openReferPageDirectly();
-                }, true);
+                    
+                    const uid = (typeof account !== "undefined" && account && account.id) ? String(account.id) : "user_1";
+                    const reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
+                    const myReq = reqs.find(r => r.uid === uid);
 
-                // কার্ডের ভেতরের "দেখুন" বাটনে আলাদা করে ক্লিক ইভেন্ট বসানো
-                const dekhunBtn = Array.from(offerCard.querySelectorAll('button, div, span')).find(el => el.textContent.trim() === 'দেখুন');
-                if (dekhunBtn) {
-                    dekhunBtn.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        openReferPageDirectly();
-                    }, true);
-                }
+                    if (myReq && myReq.status === 'approved') {
+                        if (typeof startPaidQuizPlay === 'function') startPaidQuizPlay();
+                    } else {
+                        if (typeof openPaymentPopup === 'function') openPaymentPopup(myReq);
+                    }
+                });
             }
         }
     }
 
-    setInterval(attachSpecialOfferClick, 400);
+    setInterval(fixButtonsProperly, 300);
 })();
 </script>
+
 
 	<!-- LUXURY LIFE: পেইড কুইজ নাম পরিবর্তন + বিকাশ/নগদ পেমেন্ট + অ্যাডমিন APPROVE/REJECT -->
 <script>
@@ -5260,15 +5254,28 @@ function selectMethod(m) {
         showToastMsg('পেমেন্ট সাবমিট হয়েছে! অ্যাডমিন APPROVE করলে খুলবে', true);
         openPaymentPopup(newReq);
     };
+	    function addAdminFloatBtn() {
+        // এখানে আপনার নিজের টেলিগ্রাম নিউমেরিক আইডি দিন (যেমন: "6123456789")
+        const MY_ADMIN_ID = "8776788348"; 
 
-    function addAdminFloatBtn() {
+        let currentTgId = "";
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            currentTgId = String(window.Telegram.WebApp.initDataUnsafe.user.id);
+        } else if (typeof account !== "undefined" && account && account.telegram_id) {
+            currentTgId = String(account.telegram_id);
+        }
+
+        // আপনার আইডি না মিললে বাটনটি লুকিয়ে রাখবে
+        if (currentTgId !== MY_ADMIN_ID) {
+            const existingBtn = document.getElementById('lux-admin-btn');
+            if (existingBtn) existingBtn.remove();
+            return;
+        }
+
         if (document.getElementById('lux-admin-btn')) return;
-        const uid = getUid();
-        if (PAY_CFG.adminId && PAY_CFG.adminId !== uid) return;
         document.body.insertAdjacentHTML('beforeend', `<button id="lux-admin-btn" onclick="openAdminApproval()" style="position:fixed;bottom:78px;left:14px;background:#111827;color:#fbbf24;border:1px solid #fbbf24;padding:7px 12px;border-radius:20px;font-size:11.5px;font-weight:800;z-index:99998;box-shadow:0 4px 12px rgba(0,0,0,0.3);cursor:pointer;">👑 Admin Quiz</button>`);
     }
-
-    window.openAdminApproval = function() {
+	    window.openAdminApproval = function() {
         const old = document.getElementById('lux-admin-modal');
         if (old) old.remove();
 
@@ -5292,6 +5299,7 @@ function selectMethod(m) {
         document.body.insertAdjacentHTML('beforeend', `<div id="lux-admin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;"><div style="background:#fff;width:100%;max-width:380px;border-radius:20px;padding:18px;max-height:80vh;overflow-y:auto;position:relative;"><button onclick="document.getElementById('lux-admin-modal').remove()" style="position:absolute;top:12px;right:12px;border:none;background:#f3f4f6;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button><h3 style="margin:0 0 12px 0;font-size:16px;font-weight:800;color:#111827;">👑 পেইড কুইজ পেমেন্ট অ্যাপ্রুভাল</h3>${rows}</div></div>`);
     };
 
+    
     window.decideQuizReq = function(idx, status) {
         let reqs = JSON.parse(localStorage.getItem('lux_pq_reqs') || '[]');
         if (reqs[idx]) {
