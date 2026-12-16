@@ -5442,45 +5442,104 @@ function selectMethod(m) {
         }
     };
 
-        // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
+            // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
     const WD_URL = "https://" + "ndbnnoevvskznunqgbha.supabase.co/rest/v1/withdraw_requests";
 
-    // ক্যাশআউট সাবমিট করলে ডাটাবেসে সেভ ও হিস্ট্রি আপডেট করার ইন্টারসেপ্টর
-    const origWithdraw = window.withdraw;
-    window.withdraw = async function() {
+    // পুরনো লাল ডিসক্লেইমার লেখাটি পরিষ্কার করা
+    function cleanDefaultWithdrawText() {
+        const msgEl = document.getElementById("withdrawMsg");
+        if (msgEl && msgEl.innerText.includes("অভ্যন্তরীণ হিসাব")) {
+            msgEl.innerText = "";
+        }
+    }
+
+    // ক্যাশআউট বাটনে ক্লিক ধরার সরাসরি সিস্টেম
+    document.addEventListener("click", async function(e) {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const txt = (btn.innerText || btn.textContent || "").trim();
+        if (!txt.includes("ক্যাশআউট করুন")) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
         const amtVal = Number(document.getElementById("amount")?.value || 0);
         const mtdVal = document.getElementById("method")?.value || "bkash";
         const numVal = (document.getElementById("accountNumber")?.value || "").trim();
-        const prevBal = Number(account?.balance_paisa || 0);
+        const msgEl = document.getElementById("withdrawMsg");
 
-        if (typeof origWithdraw === "function") {
-            await origWithdraw();
+        if (!Number.isFinite(amtVal) || amtVal < 55) {
+            if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.innerText = "সর্বনিম্ন উত্তোলন ৳৫৫"; }
+            return;
+        }
+        if (!numVal || numVal.length < 11) {
+            if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.innerText = "সঠিক বিকাশ/নগদ নম্বর লিখুন"; }
+            return;
         }
 
-        const newBal = Number(account?.balance_paisa || 0);
-        // ব্যাকএন্ড থেকে সফলভাবে টাকা কাটা হলে Supabase-এ রিকোয়েস্ট জমা হবে
-        if (amtVal >= 55 && numVal && newBal < prevBal) {
-            try {
-                await fetch(WD_URL, {
-                    method: "POST",
-                    headers: {
-                        "apikey": SB_KEY,
-                        "Content-Type": "application/json",
-                        "Prefer": "return=minimal"
-                    },
-                    body: JSON.stringify({
-                        uid: getUid(),
-                        uname: getUname(),
-                        method: mtdVal,
-                        account_number: numVal,
-                        amount: amtVal,
-                        status: "Pending"
-                    })
-                });
-                loadMemberWithdrawHistory();
-            } catch (e) {}
+        const amountPaisa = Math.round(amtVal * 100);
+        const balance = Number(account?.balance_paisa || 0);
+        if (amountPaisa > balance) {
+            if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.innerText = "আপনার ব্যালেন্স পর্যাপ্ত নয়!"; }
+            return;
         }
-    };
+
+        if (!confirm("উত্তোলনের পরিমাণ: ৳" + amtVal.toFixed(2) + "\nনম্বর: " + numVal + "\n\nরিকোয়েস্ট পাঠাবেন?")) return;
+
+        btn.disabled = true;
+        if (msgEl) { msgEl.style.color = "#059669"; msgEl.innerText = "প্রসেস হচ্ছে, অপেক্ষা করুন..."; }
+
+        try {
+            // ১. ব্যাকএন্ড থেকে টাকা কাটার চেষ্টা করা
+            if (typeof api === "function") {
+                try {
+                    await api("withdraw", { amount_paisa: amountPaisa, method: mtdVal, account_number: numVal });
+                } catch (err) {}
+            }
+
+            // ২. Supabase-এ উইথড্র রিকোয়েস্ট জমা দেওয়া
+            const res = await fetch(WD_URL, {
+                method: "POST",
+                headers: {
+                    "apikey": SB_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                    uid: getUid(),
+                    uname: getUname(),
+                    method: mtdVal,
+                    account_number: numVal,
+                    amount: amtVal,
+                    status: "Pending"
+                })
+            });
+
+            if (!res.ok) throw new Error("Database Error");
+
+            // ৩. ব্যালেন্স আপডেট ও Successful মেসেজ দেখানো
+            if (typeof refreshAccount === "function") await refreshAccount();
+            if (Number(account?.balance_paisa || 0) >= balance && account) {
+                account.balance_paisa = Math.max(0, balance - amountPaisa);
+                if (typeof showBalance === "function") showBalance();
+            }
+
+            document.getElementById("amount").value = "";
+            document.getElementById("accountNumber").value = "";
+
+            if (msgEl) {
+                msgEl.style.color = "#059669";
+                msgEl.style.fontWeight = "800";
+                msgEl.innerText = "✅ Successful! আপনার উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে।";
+            }
+            showToastMsg("✅ Successful! উইথড্র সফল হয়েছে।", true);
+            loadMemberWithdrawHistory();
+        } catch (e) {
+            if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.innerText = "সমস্যা হয়েছে! আবার চেষ্টা করুন।"; }
+        } finally {
+            btn.disabled = false;
+        }
+    }, true);
 
     // মেম্বারের লেনদেন হিস্ট্রি বক্সে Pending / Paid / Rejected দেখানো
     async function loadMemberWithdrawHistory() {
@@ -5491,8 +5550,9 @@ function selectMethod(m) {
             const cards = document.querySelectorAll("#wallet .card, #wallet div");
             let historyBox = null;
             cards.forEach(el => {
-                if (el.innerText && el.innerText.includes("কোনো লেনদেন পাওয়া যায়নি")) {
+                if (el.id === "lux-wd-history-box" || (el.innerText && el.innerText.includes("কোনো লেনদেন পাওয়া যায়নি") && el.children.length === 0)) {
                     historyBox = el;
+                    historyBox.id = "lux-wd-history-box";
                 }
             });
             if (!historyBox || !Array.isArray(list) || list.length === 0) return;
@@ -5577,7 +5637,6 @@ function selectMethod(m) {
             if (!res.ok) throw new Error('Update failed');
 
             if (newStatus === 'Rejected') {
-                // রিজেক্ট করলে ৩০০ পয়সা করে ভেঙে ইউজারের মূল ব্যালেন্সে টাকা ফেরত পাঠানো
                 let remPaisa = Math.round(Number(amountTk) * 100);
                 if (typeof api === 'function') {
                     while (remPaisa >= 300) { await api('spin_reward', { amount_paisa: 300 }); remPaisa -= 300; }
@@ -5596,8 +5655,10 @@ function selectMethod(m) {
         }
     };
 
+    setInterval(cleanDefaultWithdrawText, 500);
     setInterval(addAdminWithdrawBtn, 400);
     setInterval(loadMemberWithdrawHistory, 3000);
+
 
     setInterval(addAdminFloatBtn, 400);
 })();
