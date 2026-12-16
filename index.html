@@ -5541,36 +5541,74 @@ function selectMethod(m) {
         }
     }, true);
 
-    // মেম্বারের লেনদেন হিস্ট্রি বক্সে Pending / Paid / Rejected দেখানো
+        // মেম্বারের লেনদেন হিস্ট্রি বক্সে Pending / Paid / Rejected দেখানো ও ফিল্টার করা
+    window._luxWdList = [];
+    window._luxWdFilter = 'সব';
+
+    function renderLuxHistory() {
+        let historyBox = document.getElementById("lux-wd-history-box");
+        if (!historyBox) {
+            const allEls = document.querySelectorAll("div, p, span");
+            for (let i = 0; i < allEls.length; i++) {
+                const el = allEls[i];
+                if (el.children.length === 0 && (el.textContent || "").trim() === "কোনো লেনদেন পাওয়া যায়নি") {
+                    historyBox = el;
+                    historyBox.id = "lux-wd-history-box";
+                    break;
+                }
+            }
+        }
+        if (!historyBox || !Array.isArray(window._luxWdList) || window._luxWdList.length === 0) return;
+
+        const filtered = window._luxWdList.filter(r => {
+            const st = r.status || "Pending";
+            if (window._luxWdFilter === "সফল") return st === "Paid";
+            if (window._luxWdFilter === "পেন্ডিং") return st === "Pending";
+            if (window._luxWdFilter === "বাতিল") return st === "Rejected";
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            historyBox.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px 0;font-size:13px;">এই ক্যাটাগরিতে কোনো লেনদেন নেই</div>';
+            return;
+        }
+
+        historyBox.innerHTML = filtered.map(r => {
+            const st = r.status || "Pending";
+            const badgeColor = st === "Paid" ? "#059669" : (st === "Rejected" ? "#dc2626" : "#d97706");
+            return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left;">' +
+                '<div>' +
+                    '<div style="font-size:13px;font-weight:800;color:#0f172a;">৳' + r.amount + ' (' + (r.method || '').toUpperCase() + ')</div>' +
+                    '<div style="font-size:11px;color:#475569;margin-top:2px;">নম্বর: <b>' + r.account_number + '</b></div>' +
+                '</div>' +
+                '<span style="background:' + badgeColor + ';color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;">' + st + '</span>' +
+            '</div>';
+        }).join('');
+    }
+
+    document.addEventListener("click", function(e) {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const t = (btn.innerText || btn.textContent || "").trim();
+        if (t === "সব" || t === "সফল" || t === "পেন্ডিং" || t === "বাতিল") {
+            window._luxWdFilter = t;
+            setTimeout(renderLuxHistory, 50);
+        }
+    }, true);
+
     async function loadMemberWithdrawHistory() {
         const uid = getUid();
         try {
             const res = await fetch(WD_URL + "?uid=eq." + encodeURIComponent(uid) + "&select=*&order=id.desc", { headers: SB_HEADERS });
             const list = await res.json();
-            const cards = document.querySelectorAll("#wallet .card, #wallet div");
-            let historyBox = null;
-            cards.forEach(el => {
-                if (el.id === "lux-wd-history-box" || (el.innerText && el.innerText.includes("কোনো লেনদেন পাওয়া যায়নি") && el.children.length === 0)) {
-                    historyBox = el;
-                    historyBox.id = "lux-wd-history-box";
-                }
-            });
-            if (!historyBox || !Array.isArray(list) || list.length === 0) return;
-
-            historyBox.innerHTML = list.map(r => {
-                const st = r.status || "Pending";
-                const badgeColor = st === "Paid" ? "#059669" : (st === "Rejected" ? "#dc2626" : "#d97706");
-                return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left;">' +
-                    '<div>' +
-                        '<div style="font-size:13px;font-weight:800;color:#0f172a;">৳' + r.amount + ' (' + (r.method || '').toUpperCase() + ')</div>' +
-                        '<div style="font-size:11px;color:#475569;">নম্বর: <b>' + r.account_number + '</b></div>' +
-                    '</div>' +
-                    '<span style="background:' + badgeColor + ';color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;">' + st + '</span>' +
-                '</div>';
-            }).join('');
+            if (Array.isArray(list)) {
+                window._luxWdList = list;
+                renderLuxHistory();
+            }
         } catch (e) {}
     }
 
+    
     // অ্যাডমিনের জন্য "Admin Withdraw" বাটন যোগ করা
     function addAdminWithdrawBtn() {
         let currentTgId = "";
