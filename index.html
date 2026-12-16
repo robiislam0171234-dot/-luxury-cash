@@ -4958,8 +4958,19 @@ function selectMethod(m) {
         if (isProcessingClaim || localStorage.getItem('luxury_tg_final_submitted') === 'true') {
             return;
         }
-        if (!joinedChannel || !joinedGroup) {
-            alert('⚠️ বোনাস নেওয়ার আগে অবশ্যই "চ্যানেল জয়েন" এবং "গ্রুপ জয়েন" দুটি বাটনেই ক্লিক করে যুক্ত হন!');
+                if (!joinedChannel || !joinedGroup) {
+            const oldErr = document.getElementById('luxury-custom-toast');
+            if (oldErr) oldErr.remove();
+            document.body.insertAdjacentHTML('beforeend', `
+                <div id="luxury-custom-toast" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#ef4444; color:#ffffff; padding:8px 16px; border-radius:20px; font-size:12px; font-weight:700; z-index:999999; box-shadow:0 4px 15px rgba(239, 68, 68, 0.4); display:flex; align-items:center; gap:6px; width:max-content; max-width:92%; text-align:center; transition:opacity 0.3s;">
+                    <span>⚠️</span>
+                    <span>আপনি গ্রুপ / চ্যানেল এ জয়েন করেন নাই জয়েন করে আবার চেষ্টা করুন</span>
+                </div>
+            `);
+            setTimeout(() => {
+                const t = document.getElementById('luxury-custom-toast');
+                if (t) { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }
+            }, 3000);
             return;
         }
 
