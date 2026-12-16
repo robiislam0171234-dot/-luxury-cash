@@ -5408,12 +5408,10 @@ function selectMethod(m) {
         }).join('');
         document.getElementById('lux-game-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:12px;color:#a7f3d0;font-weight:700;">প্রশ্ন ' + (qIdx + 1) + ' / 2</span><span style="font-size:12px;background:#059669;padding:3px 10px;border-radius:20px;font-weight:800;">পুরস্কার: ৳' + (wonPaisa / 100).toFixed(2) + '</span></div><div style="font-size:15px;font-weight:800;line-height:1.5;margin-bottom:14px;">' + item.q + '</div><div>' + btns + '</div>';
     }
-
-    window.pickQuizOpt = async function(choice) {
+	    window.pickQuizOpt = async function(choice) {
         if (choice === gameQs[qIdx].ans) {
-            // প্রথম প্রশ্নে ৭০০ পয়সা (৩০০+৩০০+১০০) এবং দ্বিতীয় প্রশ্নে ৮০০ পয়সা (৩০০+৩০০+২০০) = মোট ১৫০০ পয়সা (৳১৫.০০)
-            const chunks = (qIdx === 0) ? [300, 300, 100] :;
-            const earnedNow = (qIdx === 0) ? 700 : 800;
+             const chunks = new Array(300, 300, 100);
+            const earnedNow = 700;
             wonPaisa += earnedNow;
 
             try {
@@ -5423,7 +5421,7 @@ function selectMethod(m) {
                     }
                 }
                 if (typeof refreshAccount === "function") await refreshAccount();
-                showToastMsg('সঠিক উত্তর! +৳' + (earnedNow / 100).toFixed(2) + ' মূল ব্যালেন্সে স্থায়ীভাবে যোগ হয়েছে!', true);
+                showToastMsg('সঠিক উত্তর! +৳' + (earnedNow / 100).toFixed(2) + ' মূল ব্যালেন্সে যোগ হয়েছে!', true);
             } catch (e) {
                 showToastMsg('সার্ভার সেভ এরর: ' + (e.message || e), false);
             }
@@ -5444,6 +5442,7 @@ function selectMethod(m) {
         }
     };
 
+    
     setInterval(addAdminFloatBtn, 400);
 })();
 </script>
