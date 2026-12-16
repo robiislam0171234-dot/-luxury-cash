@@ -5012,5 +5012,47 @@ function selectMethod(m) {
     setInterval(manageTelegramAndSubmissionTabs, 400);
 })();
 </script>
+
+	<!-- স্পেশাল মিশন অফার কার্ডে চাপ দিলে রেফার পেজে নিয়ে যাওয়ার কোড -->
+<script>
+(function() {
+    function linkSpecialOfferToRefer() {
+        const allElements = Array.from(document.querySelectorAll('div, p, span, h1, h2, h3, h4, button'));
+        
+        // "আপনার জন্য স্পেশাল মিশন অফার!" লেখাটি খুঁজে বের করা
+        const offerTitle = allElements.find(el => el.textContent.includes('আপনার জন্য স্পেশাল মিশন অফার'));
+        
+        if (offerTitle) {
+            // পুরো গোলাপি কার্ডটি খুঁজে বের করা
+            let offerCard = offerTitle.closest('div[style*="border-radius"], div[class*="card"], div[class*="banner"]');
+            if (!offerCard && offerTitle.parentElement && offerTitle.parentElement.parentElement) {
+                offerCard = offerTitle.parentElement.parentElement;
+            }
+
+            if (offerCard && !offerCard.dataset.referLinked) {
+                offerCard.dataset.referLinked = 'true';
+                offerCard.style.cursor = 'pointer';
+
+                offerCard.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // নিচের মেনুবারের "রেফার" বাটনে অটোমেটিক ক্লিক করানো
+                    const navItems = Array.from(document.querySelectorAll('button, a, div, span'));
+                    const referTab = navItems.find(el => el.textContent.trim() === 'রেফার');
+                    
+                    if (referTab) {
+                        const clickableTab = referTab.closest('button, a, [onclick]') || referTab.parentElement || referTab;
+                        clickableTab.click();
+                    }
+                });
+            }
+        }
+    }
+
+    setInterval(linkSpecialOfferToRefer, 500);
+})();
+</script>
+
 </body>
 </html>
