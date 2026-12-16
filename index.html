@@ -4788,12 +4788,16 @@ function selectMethod(m) {
     setTimeout(() => clearInterval(initChecker), 3500);
 })();
 </script>
-<!-- LUXURY LIFE টেলিগ্রাম চ্যানেল ও গ্রুপ জয়েন টাস্ক কার্ড (Success ব্যানার ও বাটনসহ) -->
+	<!-- LUXURY LIFE টেলিগ্রাম টাস্ক কার্ড (SUCCESS দেখাবে, এরপর সাবমিশনে চলে যাবে) -->
 <script>
 (function() {
+    // আগের টেস্ট ডাটা রিসেট করা হলো যাতে এখন নতুনভাবে পরীক্ষা করতে পারেন
+    localStorage.removeItem('luxury_tg_submitted');
+    localStorage.removeItem('luxury_tg_task_v2_claimed');
+
     const TASK_CONFIG = {
         title: "আমাদের সকল জয়েন চ্যানেলে যুক্ত হন",
-        reward: 1.00, // বোনাসের পরিমাণ (৳১.০০)
+        reward: 1.00,
         channelLink: "https://t.me",
         groupLink: "https://t.me",
         logoUrl: "file_00000000803c82a7aa1637bf59852d78.png"
@@ -4801,106 +4805,139 @@ function selectMethod(m) {
 
     let joinedChannel = false;
     let joinedGroup = false;
+    let isProcessingClaim = false;
 
-    // উপরে সবুজ Success পপআপ দেখানোর ফাংশন (আপনার ভিডিও অ্যাড বোনাসের মতো)
-    function showTopSuccessToast(message) {
+    // উপরে ছোট করে সবুজ Successful পপআপ দেখানোর ফাংশন
+    function showTopSuccessfulToast(message) {
         const oldToast = document.getElementById('luxury-custom-toast');
         if (oldToast) oldToast.remove();
 
         const toastHTML = `
-            <div id="luxury-custom-toast" style="position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10b981; color:#ffffff; padding:12px 22px; border-radius:28px; font-size:13.5px; font-weight:700; z-index:999999; box-shadow:0 8px 25px rgba(16, 185, 129, 0.4); display:flex; align-items:center; gap:8px; width:max-content; max-width:90%; line-height:1.4; transition:opacity 0.3s;">
-                <span style="font-size:16px;">✓</span>
+            <div id="luxury-custom-toast" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#10b981; color:#ffffff; padding:8px 18px; border-radius:20px; font-size:12.5px; font-weight:700; z-index:999999; box-shadow:0 4px 15px rgba(16, 185, 129, 0.4); display:flex; align-items:center; gap:6px; width:max-content; transition:opacity 0.3s;">
+                <span>✓</span>
                 <span>${message}</span>
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', toastHTML);
 
-        // ৩.৫ সেকেন্ড পর পপআপটি অটোমেটিক মিলিয়ে যাবে
         setTimeout(() => {
             const t = document.getElementById('luxury-custom-toast');
             if (t) {
                 t.style.opacity = '0';
                 setTimeout(() => t.remove(), 300);
             }
-        }, 3500);
+        }, 3000);
     }
 
-    function injectLuxuryTelegramTask() {
+    function manageTelegramAndSubmissionTabs() {
+        const isFinalSubmitted = localStorage.getItem('luxury_tg_final_submitted') === 'true';
         const allDivs = Array.from(document.querySelectorAll('div, p, span'));
-        const emptyMsgBox = allDivs.find(el => el.textContent.trim() === 'এই মুহূর্তে কোনো সক্রিয় টেলিগ্রাম টাস্ক পাওয়া যায়নি।');
 
-        if (emptyMsgBox && !document.getElementById('luxury-tg-task-card')) {
-            emptyMsgBox.style.display = 'none';
+        // উপরের সামারি কার্ড আপডেট করা
+        if (!isFinalSubmitted && !isProcessingClaim) {
+            updateTaskSummaryStats('৳১.০০', '০ / ১টি');
+        } else {
+            updateTaskSummaryStats('৳০.০০', '১ / ১টি');
+        }
 
-            const isClaimed = localStorage.getItem('luxury_tg_all_joined_claimed') === 'true';
-            if (!isClaimed) {
-                updateTaskSummaryStats('৳১.০০', '০ / ১টি');
-            } else {
-                updateTaskSummaryStats('৳০.০০', '১ / ১টি');
-            }
-
-            const cardHTML = `
-                <div id="luxury-tg-task-card" style="background:#ffffff; border-radius:20px; padding:16px; margin-top:15px; box-shadow:0 4px 15px rgba(0,0,0,0.06); text-align:left; border:1px solid #f0f0f0;">
-                    
-                    <!-- উপরের অংশ: লোগো, টাইটেল ও ব্যাজ -->
-                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                        <img src="${TASK_CONFIG.logoUrl}" onerror="this.src='https://flaticon.com'" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:2px solid #fce4ec;">
-                        <div>
-                            <div style="font-size:14px; font-weight:700; color:#222; margin-bottom:5px;">
-                                🔗 ${TASK_CONFIG.title}
+        // ১. টেলিগ্রাম ট্যাবের কন্ট্রোল
+        const tgEmptyMsg = allDivs.find(el => el.textContent.trim() === 'এই মুহূর্তে কোনো সক্রিয় টেলিগ্রাম টাস্ক পাওয়া যায়নি।');
+        if (tgEmptyMsg) {
+            if (!isFinalSubmitted) {
+                tgEmptyMsg.style.display = 'none';
+                if (!document.getElementById('luxury-tg-task-card')) {
+                    const cardHTML = `
+                        <div id="luxury-tg-task-card" style="background:#ffffff; border-radius:20px; padding:16px; margin-top:15px; box-shadow:0 4px 15px rgba(0,0,0,0.06); text-align:left; border:1px solid #f0f0f0; transition:opacity 0.4s;">
+                            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                                <img src="${TASK_CONFIG.logoUrl}" onerror="this.src='https://flaticon.com'" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:2px solid #fce4ec;">
+                                <div>
+                                    <div style="font-size:14px; font-weight:700; color:#222; margin-bottom:5px;">
+                                        🔗 ${TASK_CONFIG.title}
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="background:#fff3e0; color:#e65100; font-size:11px; font-weight:700; padding:3px 8px; border-radius:8px;">টাস্ক ⚡ অটো</span>
+                                        <span style="background:#fce4ec; color:#d81b60; font-size:12px; font-weight:800; padding:3px 10px; border-radius:12px; border:1px solid #f8bbd0;">+৳${TASK_CONFIG.reward.toFixed(2)}</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="background:#fff3e0; color:#e65100; font-size:11px; font-weight:700; padding:3px 8px; border-radius:8px;">টাস্ক ⚡ অটো</span>
-                                <span style="background:#fce4ec; color:#d81b60; font-size:12px; font-weight:800; padding:3px 10px; border-radius:12px; border:1px solid #f8bbd0;">+৳${TASK_CONFIG.reward.toFixed(2)}</span>
+
+                            <div style="font-size:11.5px; color:#555; margin-bottom:10px; display:flex; align-items:center; gap:5px;">
+                                <span>⚠️</span> <span>বোনাস দাবি করার আগে অবশ্যই চ্যানেল ও গ্রুপ উভয় জায়গায় যুক্ত হতে হবে!</span>
+                            </div>
+
+                            <div style="display:flex; gap:8px; margin-bottom:12px;">
+                                <button id="btn-join-channel" onclick="joinLuxuryLink('channel')" style="flex:1; background:linear-gradient(135deg, #ff9800, #f57c00); color:white; border:none; padding:9px; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                                    <span>📢</span> চ্যানেল জয়েন
+                                </button>
+                                <button id="btn-join-group" onclick="joinLuxuryLink('group')" style="flex:1; background:linear-gradient(135deg, #29b6f6, #0288d1); color:white; border:none; padding:9px; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                                    <span>👥</span> গ্রুপ জয়েন
+                                </button>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; font-size:11px; color:#777; margin-bottom:12px; padding-top:8px; border-top:1px dashed #eee;">
+                                <span>👥 ০ জন করেছে</span>
+                                <span style="font-weight:600;">আনলিমিটেড</span>
+                            </div>
+
+                            <!-- CLAIM NOW বাটন -->
+                            <button id="luxury-claim-task-btn" onclick="claimLuxuryTaskBonus()" style="width:100%; background:linear-gradient(135deg, #ec407a, #d81b60); color:white; border:none; padding:11px; border-radius:25px; font-size:14px; font-weight:800; letter-spacing:0.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 10px rgba(216,27,96,0.25);">
+                                <span>🎁</span> CLAIM NOW
+                            </button>
+
+                            <!-- বাটনের ঠিক নিচে SUCCESS লেখা -->
+                            <div id="btn-bottom-success-text" style="display:none; text-align:center; color:#10b981; font-size:13px; font-weight:800; margin-top:8px; letter-spacing:0.5px;">
+                                ✓ SUCCESS
                             </div>
                         </div>
+                    `;
+                    tgEmptyMsg.parentElement.insertAdjacentHTML('beforeend', cardHTML);
+                }
+            } else {
+                const activeCard = document.getElementById('luxury-tg-task-card');
+                if (activeCard) activeCard.remove();
+                tgEmptyMsg.style.display = 'block';
+            }
+        }
+
+        // ২. সাবমিশন ট্যাবের কন্ট্রোল
+        if (isFinalSubmitted) {
+            const subEmptyMsg = allDivs.find(el => el.textContent.includes('সাবমিশন') && el.textContent.includes('পাওয়া যায়নি'));
+            if (subEmptyMsg && !document.getElementById('luxury-submission-card')) {
+                subEmptyMsg.style.display = 'none';
+                const claimedTime = localStorage.getItem('luxury_tg_claimed_time') || 'আজ';
+                const submissionHTML = `
+                    <div id="luxury-submission-card" style="background:#ffffff; border-radius:18px; padding:14px; margin-top:12px; box-shadow:0 3px 12px rgba(0,0,0,0.05); text-align:left; border:1px solid #e8f5e9; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${TASK_CONFIG.logoUrl}" onerror="this.src='https://flaticon.com'" style="width:42px; height:42px; border-radius:10px; object-fit:cover;">
+                            <div>
+                                <div style="font-size:13px; font-weight:700; color:#222;">${TASK_CONFIG.title}</div>
+                                <div style="font-size:11px; color:#777; margin-top:2px;">🕒 ${claimedTime} • কমপ্লিটেড</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:13px; font-weight:800; color:#d81b60;">+৳${TASK_CONFIG.reward.toFixed(2)}</div>
+                            <span style="display:inline-block; background:#e8f5e9; color:#10b981; font-size:11px; font-weight:800; padding:2px 8px; border-radius:8px; margin-top:3px;">✓ SUCCESS</span>
+                        </div>
                     </div>
-
-                    <!-- সতর্কবার্তা -->
-                    <div style="font-size:11.5px; color:#555; margin-bottom:10px; display:flex; align-items:center; gap:5px;">
-                        <span>⚠️</span> <span>বোনাস দাবি করার আগে অবশ্যই চ্যানেল ও গ্রুপ উভয় জায়গায় যুক্ত হতে হবে!</span>
-                    </div>
-
-                    <!-- চ্যানেল ও গ্রুপ জয়েন বাটন -->
-                    <div style="display:flex; gap:8px; margin-bottom:12px;">
-                        <button id="btn-join-channel" onclick="joinLuxuryLink('channel')" style="flex:1; background:linear-gradient(135deg, #ff9800, #f57c00); color:white; border:none; padding:9px; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 3px 8px rgba(245,124,0,0.25);">
-                            <span>📢</span> চ্যানেল জয়েন
-                        </button>
-                        <button id="btn-join-group" onclick="joinLuxuryLink('group')" style="flex:1; background:linear-gradient(135deg, #29b6f6, #0288d1); color:white; border:none; padding:9px; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 3px 8px rgba(2,136,209,0.25);">
-                            <span>👥</span> গ্রুপ জয়েন
-                        </button>
-                    </div>
-
-                    <!-- ইউজার কাউন্ট ও আনলিমিটেড -->
-                    <div style="display:flex; justify-content:space-between; font-size:11px; color:#777; margin-bottom:12px; padding-top:8px; border-top:1px dashed #eee;">
-                        <span>👥 ০ জন করেছে</span>
-                        <span style="font-weight:600;">আনলিমিটেড</span>
-                    </div>
-
-                    <!-- বোনাস নিন / Success বাটন -->
-                    <button id="luxury-claim-task-btn" onclick="claimLuxuryTaskBonus()" style="width:100%; background:${isClaimed ? '#10b981' : 'linear-gradient(135deg, #ec407a, #d81b60)'}; color:white; border:none; padding:11px; border-radius:25px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 10px rgba(216,27,96,0.25);">
-                        <span>${isClaimed ? '✅' : '🎁'}</span> ${isClaimed ? 'Success' : 'বোনাস নিন'}
-                    </button>
-                </div>
-            `;
-
-            emptyMsgBox.parentElement.insertAdjacentHTML('beforeend', cardHTML);
+                `;
+                subEmptyMsg.parentElement.insertAdjacentHTML('beforeend', submissionHTML);
+            }
         }
     }
 
     function updateTaskSummaryStats(potentialIncome, completedRatio) {
         const allTexts = Array.from(document.querySelectorAll('h1, h2, h3, div, span, p'));
-        const zeroBalance = allTexts.find(el => el.textContent.trim() === '৳০.০০' && el.previousElementSibling && el.previousElementSibling.textContent.includes('আজকের সম্ভাব্য আয়'));
+        const zeroBalance = allTexts.find(el => (el.textContent.trim() === '৳০.০০' || el.textContent.trim() === '৳১.০০') && el.previousElementSibling && el.previousElementSibling.textContent.includes('আজকের সম্ভাব্য আয়'));
         if (zeroBalance) zeroBalance.textContent = potentialIncome;
 
-        const zeroCount = allTexts.find(el => el.textContent.trim() === '০ / ০টি');
+        const zeroCount = allTexts.find(el => el.textContent.trim() === '০ / ০টি' || el.textContent.trim() === '০ / ১টি');
         if (zeroCount) zeroCount.textContent = completedRatio;
     }
 
     window.joinLuxuryLink = function(type) {
         const url = type === 'channel' ? TASK_CONFIG.channelLink : TASK_CONFIG.groupLink;
         
-        if (type === 'channel') {
+                if (type === 'channel') {
             joinedChannel = true;
             const btn = document.getElementById('btn-join-channel');
             if (btn) btn.innerHTML = '<span>✅</span> চ্যানেল ভিজিটেড';
@@ -4918,8 +4955,7 @@ function selectMethod(m) {
     };
 
     window.claimLuxuryTaskBonus = function() {
-        if (localStorage.getItem('luxury_tg_all_joined_claimed') === 'true') {
-            showTopSuccessToast(`Success টেলিগ্রাম টাস্ক বোনাস ৳${TASK_CONFIG.reward.toFixed(2)} আগেই নেওয়া হয়েছে!`);
+        if (isProcessingClaim || localStorage.getItem('luxury_tg_final_submitted') === 'true') {
             return;
         }
         if (!joinedChannel || !joinedGroup) {
@@ -4927,25 +4963,41 @@ function selectMethod(m) {
             return;
         }
 
-        localStorage.setItem('luxury_tg_all_joined_claimed', 'true');
-        
-        // নিচের বাটনটি সবুজ হয়ে "Success" দেখাবে
+        isProcessingClaim = true;
+
         const claimBtn = document.getElementById('luxury-claim-task-btn');
         if (claimBtn) {
-            claimBtn.style.background = '#10b981';
-            claimBtn.innerHTML = '<span>✅</span> Success';
+            claimBtn.disabled = true;
+            claimBtn.style.background = '#9e9e9e';
+            claimBtn.style.cursor = 'not-allowed';
         }
-        
+
+        const bottomText = document.getElementById('btn-bottom-success-text');
+        if (bottomText) {
+            bottomText.style.display = 'block';
+        }
+
+        showTopSuccessfulToast(`Successful ৳${TASK_CONFIG.reward.toFixed(2)} যোগ হয়েছে!`);
         updateTaskSummaryStats('৳০.০০', '১ / ১টি');
-        
-        // উপরে সবুজ বক্সে Success মেসেজ দেখাবে
-        showTopSuccessToast(`Success টেলিগ্রাম টাস্ক বোনাস ৳${TASK_CONFIG.reward.toFixed(2)} যোগ হয়েছে!`);
+
+        setTimeout(() => {
+            localStorage.setItem('luxury_tg_final_submitted', 'true');
+            const now = new Date();
+            localStorage.setItem('luxury_tg_claimed_time', now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+
+            const activeCard = document.getElementById('luxury-tg-task-card');
+            if (activeCard) {
+                activeCard.style.opacity = '0';
+                setTimeout(() => {
+                    activeCard.remove();
+                    manageTelegramAndSubmissionTabs();
+                }, 400);
+            }
+        }, 2500);
     };
 
-    setInterval(injectLuxuryTelegramTask, 400);
+    setInterval(manageTelegramAndSubmissionTabs, 400);
 })();
 </script>
-
-	
 </body>
-<html>
+</html>
