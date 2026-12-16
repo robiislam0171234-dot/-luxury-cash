@@ -5013,44 +5013,66 @@ function selectMethod(m) {
 })();
 </script>
 
-	<!-- স্পেশাল মিশন অফার কার্ডে চাপ দিলে রেফার পেজে নিয়ে যাওয়ার কোড -->
+<!-- স্পেশাল মিশন অফার কার্ড বা "দেখুন" বাটনে চাপ দিলে রেফার পেজে নিয়ে যাওয়ার নিখুঁত কোড -->
 <script>
 (function() {
-    function linkSpecialOfferToRefer() {
+    function openReferPageDirectly() {
+        // পদ্ধতি ১: যদি অ্যাপে সরাসরি কোনো পেজ চেঞ্জ ফাংশন (যেমন switchTab, showPage, openTab) থাকে
+        if (typeof switchTab === 'function') { switchTab('refer'); return; }
+        if (typeof showPage === 'function') { showPage('refer'); return; }
+        if (typeof openTab === 'function') { openTab('refer'); return; }
+
+        // পদ্ধতি ২: নিচের মেনুবারের ২য় বাটন ("রেফার") খুঁজে বের করে সরাসরি ক্লিক করানো
+        const allNavTexts = Array.from(document.querySelectorAll('span, div, p, a, button'));
+        const referTextEl = allNavTexts.find(el => el.textContent.trim() === 'রেফার' && el.getBoundingClientRect().top > window.innerHeight * 0.7);
+        
+        if (referTextEl) {
+            const targetBtn = referTextEl.closest('button, a, [onclick], div[class*="nav"], div[class*="tab"], div[class*="item"]') || referTextEl.parentElement || referTextEl;
+            
+            // সব রকম ক্লিক ইভেন্ট পাঠানো (যাতে মোবাইল টাচ ও মাউস ক্লিক উভয়ই কাজ করে)
+            targetBtn.click();
+            targetBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+        }
+    }
+
+    function attachSpecialOfferClick() {
         const allElements = Array.from(document.querySelectorAll('div, p, span, h1, h2, h3, h4, button'));
         
-        // "আপনার জন্য স্পেশাল মিশন অফার!" লেখাটি খুঁজে বের করা
+        // "আপনার জন্য স্পেশাল মিশন অফার" লেখাটি খুঁজে বের করা
         const offerTitle = allElements.find(el => el.textContent.includes('আপনার জন্য স্পেশাল মিশন অফার'));
         
         if (offerTitle) {
-            // পুরো গোলাপি কার্ডটি খুঁজে বের করা
-            let offerCard = offerTitle.closest('div[style*="border-radius"], div[class*="card"], div[class*="banner"]');
-            if (!offerCard && offerTitle.parentElement && offerTitle.parentElement.parentElement) {
-                offerCard = offerTitle.parentElement.parentElement;
+            // পুরো গোলাপি কার্ড কন্টেইনার খুঁজে বের করা
+            let offerCard = offerTitle.parentElement;
+            while (offerCard && offerCard.parentElement && offerCard.offsetWidth < window.innerWidth * 0.8) {
+                offerCard = offerCard.parentElement;
             }
 
-            if (offerCard && !offerCard.dataset.referLinked) {
-                offerCard.dataset.referLinked = 'true';
+            if (offerCard && !offerCard.dataset.vexoReferReady) {
+                offerCard.dataset.vexoReferReady = 'true';
                 offerCard.style.cursor = 'pointer';
 
+                // পুরো কার্ডে ক্লিক করলে রেফার পেজে যাবে
                 offerCard.addEventListener('click', function(e) {
                     e.preventDefault();
-                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    openReferPageDirectly();
+                }, true);
 
-                    // নিচের মেনুবারের "রেফার" বাটনে অটোমেটিক ক্লিক করানো
-                    const navItems = Array.from(document.querySelectorAll('button, a, div, span'));
-                    const referTab = navItems.find(el => el.textContent.trim() === 'রেফার');
-                    
-                    if (referTab) {
-                        const clickableTab = referTab.closest('button, a, [onclick]') || referTab.parentElement || referTab;
-                        clickableTab.click();
-                    }
-                });
+                // কার্ডের ভেতরের "দেখুন" বাটনে আলাদা করে ক্লিক ইভেন্ট বসানো
+                const dekhunBtn = Array.from(offerCard.querySelectorAll('button, div, span')).find(el => el.textContent.trim() === 'দেখুন');
+                if (dekhunBtn) {
+                    dekhunBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        openReferPageDirectly();
+                    }, true);
+                }
             }
         }
     }
 
-    setInterval(linkSpecialOfferToRefer, 500);
+    setInterval(attachSpecialOfferClick, 400);
 })();
 </script>
 
