@@ -5423,8 +5423,7 @@ window.pickQuizOpt = async function(choice) {
     if (window._quizLock || window._paidQuizDone.has(qKey)) {
         return;
     }
-
-    window.pickQuizOpt = async function(choice) {
+	window.pickQuizOpt = async function(choice) {
         if (choice === gameQs[qIdx].ans) {
              const chunks = new Array(300, 300, 100);
             const earnedNow = 700;
@@ -5458,7 +5457,6 @@ window.pickQuizOpt = async function(choice) {
         }
     };
     
-
             // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
     const WD_URL = "https://" + "ndbnnoevvskznunqgbha.supabase.co/rest/v1/withdraw_requests";
 
