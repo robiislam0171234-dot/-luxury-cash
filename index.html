@@ -5424,51 +5424,40 @@ window.pickQuizOpt = async function(choice) {
         return;
     }
 
-    // লক চালু করা এবং অপশন বাটনগুলো বন্ধ করা
-    window._quizLock = true;
-    window._paidQuizDone.add(qKey);
-    document.querySelectorAll('#lux-game-box button').forEach(btn => {
-        btn.disabled = true;
-    });
+    window.pickQuizOpt = async function(choice) {
+        if (choice === gameQs[qIdx].ans) {
+             const chunks = new Array(300, 300, 100);
+            const earnedNow = 700;
+            wonPaisa += earnedNow;
 
-    if (choice === curQ.ans) {
-        const chunks =;
-        const earnedNow = 700;
-        wonPaisa += earnedNow;
-
-        try {
-            if (typeof api === 'function') {
-                for (const amt of chunks) {
-                    await api('spin_reward', { amount_paisa: amt });
-                }
-            }
-            if (typeof refreshAccount === "function") await refreshAccount();
-            showToastMsg('সঠিক উত্তর! +৳' + (earnedNow / 100).toFixed(2) + ' মূল ব্যালেন্সে যোগ হয়েছে', true);
-        } catch (e) {
-            // নেটওয়ার্ক এরর হলে পুনরায় চেষ্টার সুযোগ রাখতে চাইলে নিচের লাইনটি রাখুন
-            window._paidQuizDone.delete(qKey);
-            showToastMsg('সার্ভার সেভ এরর: ' + (e.message || e), false);
-        }
-    } else {
-        showToastMsg('ভুল উত্তর! ধাঁধাটি ধরতে পারেননি', false);
-    }
-
-    qIdx++;
-    if (qIdx < 2) {
-        setTimeout(function() {
-            window._quizLock = false;
-            renderGameStep();
-        }, 1000);
-    } else {
-        setTimeout(async function() {
             try {
-                await fetch(SB_URL + '?uid=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
-            } catch (e) {}
-            window._quizLock = false;
-            document.getElementById('lux-game-box').innerHTML = '<div style="text-align:center;padding:16px;">কুইজ সম্পন্ন হয়েছে!</div>';
-        }, 1000);
-    }
-};
+                if (typeof api === 'function') {
+                    for (const amt of chunks) {
+                        await api('spin_reward', { amount_paisa: amt });
+                    }
+                }
+                if (typeof refreshAccount === "function") await refreshAccount();
+                showToastMsg('সঠিক উত্তর! +৳' + (earnedNow / 100).toFixed(2) + ' মূল ব্যালেন্সে যোগ হয়েছে!', true);
+            } catch (e) {
+                showToastMsg('সার্ভার সেভ এরর: ' + (e.message || e), false);
+            }
+        } else {
+            showToastMsg('ভুল উত্তর! ধাঁধাটি ধরতে পারেননি।', false);
+        }
+        qIdx++;
+        if (qIdx < 2) {
+            setTimeout(renderGameStep, 1000);
+        } else {
+            setTimeout(async function() {
+                const uid = getUid();
+                try {
+                    await fetch(SB_URL + '?uid=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: SB_HEADERS });
+                } catch (e) {}
+                document.getElementById('lux-game-box').innerHTML = '<div style="text-align:center;padding:10px 0;"><div style="font-size:36px;margin-bottom:8px;">🎉</div><div style="font-size:18px;font-weight:800;margin-bottom:6px;">পেইড কুইজ সম্পন্ন হয়েছে!</div><div style="font-size:14px;color:#a7f3d0;margin-bottom:16px;">আপনি মোট জিতেছেন: <b>৳' + (wonPaisa / 100).toFixed(2) + '</b></div><button onclick="document.getElementById(\'lux-quiz-game-modal\').remove()" style="width:100%;background:#10b981;color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;">হোমে ফিরে যান</button></div>';
+            }, 1000);
+        }
+    };
+    
 
             // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
     const WD_URL = "https://" + "ndbnnoevvskznunqgbha.supabase.co/rest/v1/withdraw_requests";
