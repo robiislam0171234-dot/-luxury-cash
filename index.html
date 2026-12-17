@@ -5408,8 +5408,17 @@ function selectMethod(m) {
         }).join('');
         document.getElementById('lux-game-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:12px;color:#a7f3d0;font-weight:700;">প্রশ্ন ' + (qIdx + 1) + ' / 2</span><span style="font-size:12px;background:#059669;padding:3px 10px;border-radius:20px;font-weight:800;">পুরস্কার: ৳' + (wonPaisa / 100).toFixed(2) + '</span></div><div style="font-size:15px;font-weight:800;line-height:1.5;margin-bottom:14px;">' + item.q + '</div><div>' + btns + '</div>';
     }
-	window.pickQuizOpt = async function(choice) {
-        if (choice === gameQs[qIdx].ans) {
+	    let quizBusy = false;
+    window.pickQuizOpt = async function(choice) {
+        if (quizBusy || qIdx >= 2 || !gameQs[qIdx]) return;
+        quizBusy = true;
+        const curQ = gameQs[qIdx];
+        document.querySelectorAll('#lux-game-box button').forEach(function(btn) {
+            btn.disabled = true;
+            btn.style.pointerEvents = 'none';
+        });
+
+        if (choice === curQ.ans) {
              const chunks = new Array(300, 300, 100);
             const earnedNow = 700;
             wonPaisa += earnedNow;
@@ -5430,7 +5439,10 @@ function selectMethod(m) {
         }
         qIdx++;
         if (qIdx < 2) {
-            setTimeout(renderGameStep, 1000);
+            setTimeout(function() {
+                quizBusy = false;
+                renderGameStep();
+            }, 1000);
         } else {
             setTimeout(async function() {
                 const uid = getUid();
@@ -5441,6 +5453,7 @@ function selectMethod(m) {
             }, 1000);
         }
     };
+
     
             // ================= ADMIN WITHDRAW & HISTORY SYSTEM =================
     const WD_URL = "https://" + "ndbnnoevvskznunqgbha.supabase.co/rest/v1/withdraw_requests";
